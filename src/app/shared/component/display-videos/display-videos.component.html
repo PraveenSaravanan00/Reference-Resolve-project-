@@ -1,0 +1,30 @@
+<div *ngIf="(detailvideo!='' && detailvideo != undefined) && !doaInfo" class="grid ng-star-inserted imageicon">
+    <video *ngIf="(detailvideo!='' && detailvideo != 'undefined') && !doaInfo" width="85" height="65" [src]="detailvideo" (click)="videoClick()">
+        {{ getTranslation('Your browser does not support the video tag.')}}
+    </video>
+</div>
+<div *ngIf="(detailvideo!='' && detailvideo != undefined) && doaInfo" class="grid ng-star-inserted imageicon">
+    <button *ngIf="detailvideo!= ''" type="button" class="btn btn-link text-sm text-nowrap ml-n3 mt-n2" (click)="videoClick()">{{getTranslation('View Video')}}</button>
+</div>
+
+<div *ngIf="(detailvideo=='' || detailvideo == undefined) && !doaInfo" class="no-video">
+    <span *ngIf="detailvideo === ''||detailvideo == 'NA' || detailvideo == undefined" style="padding-left: 6px;">
+        {{ getTranslation('No video available')}}
+    </span>
+</div>
+<div *ngIf="(detailvideo=='' || detailvideo == undefined) && doaInfo">
+    <span *ngIf="detailvideo === ''||detailvideo == 'NA' || detailvideo == undefined">
+        NA
+    </span>
+</div>
+
+<p-galleria [value]="detailvideo" [(visible)]="displayModal" [(activeIndex)]="activeIndex"
+    [responsiveOptions]="responsiveOptions" [containerStyle]="{'max-width': '850px'}" [numVisible]="7" [circular]="true"
+    [fullScreen]="true" [showItemNavigators]="true" [showThumbnails]="false" [showIndicators]="true"
+    [baseZIndex]="100000">
+    <ng-template pTemplate="item" let-item>
+        <video class="video" [src]="detailvideo" controls>
+            {{getTranslation('Your browser does not support the video tag.' )}}
+        </video>
+    </ng-template>
+</p-galleria>

@@ -1,0 +1,31 @@
+.no-record-found {
+    position: relative;
+    left: 37vw;
+}
+.isg-detail-view {
+    position: relative;
+    top: -15px;
+    background: white;
+}
+th {
+    
+    min-width: 184px;
+    width: auto !important;
+    white-space: nowrap;
+}
+.table-body td {
+    max-width: 190px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+	max-height: calc(100vh - 312px);
+  }
+  
+  ::ng-deep .p-datatable .p-datatable-thead {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+  }

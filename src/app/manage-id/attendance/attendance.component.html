@@ -1,0 +1,146 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div>
+    <div class="form-group">
+        <label class="font-weight-bold">{{getTranslation('Upload Attendance')}}</label>
+        <div class="row" style="border:1px dashed #ccc;padding: 10px;margin-left: unset;margin-right: unset;">
+            <div class="col-3 attendance-month-picker" style="display: flex;align-items: baseline;">                                    
+                <div>{{getTranslation('Month')}}: &nbsp;&nbsp;&nbsp;</div>
+                <p-calendar [(ngModel)]="monthYear" view="month" dateFormat="M-yy" [yearNavigator]="true" [minDate]="minDate" [maxDate]="maxDate" yearRange="2000:2060" [readonlyInput]="true" inputId="monthpicker"></p-calendar>
+             </div>
+            <div class="col-3">                                    
+                <div class="form-group mb-0">
+                    <label class="btn btn-primary">
+                        <i class="ri-attachment-line"  style="font-size: 14px;cursor: pointer;"></i>{{getTranslation('Browse file to upload')}}
+                        <input type="file" style="display: none;" id="pfp_file_upload" 
+                        accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+                            placeholder="{{getTranslation('Select the type')}}" (change)="onFileselected($event.target)">
+                    </label>										
+                   </div>
+                   <!-- <small class="custom-label" style="font-size: 12px;">(Max. upload size 10 MB)</small> -->
+                   <!-- <br> -->
+                   <a href="assets/files/attendance_sample.xlsx" class="link" target="_blank">{{getTranslation('Download Attendance template file')}}</a>
+             </div>
+             <div class="col-2">
+                <button class="p-button-sm px-6" type="button" pButton 
+                label="{{getTranslation('Upload')}}" (click)="uploadBulkAttendance()"><i class="ri-gallery-upload-line" style="font-size: 14px;cursor: pointer;"></i> &nbsp;</button>
+
+                    
+            </div>
+            <div class="col-12" style="line-height: 0px;">
+                <div *ngFor="let selected of uploadFileList;let index = index">
+                 <p class="filename" style="margin: unset;">
+                     <label class="text-success">{{selected.name}}</label> &nbsp;&nbsp;
+                     <i class="ri-delete-bin-6-line text-danger" style="cursor: pointer;" (click)="removeSelectedFile(index)"></i></p>
+                </div>
+            </div>
+        </div>
+        </div>
+</div>
+<label class="font-weight-bold">{{getTranslation('Mark Attendance')}}</label>
+<div style="border: 1px dashed #ccc;padding: 8px; margin-left: unset;margin-right: unset;" class="row">
+    <div class="w-100">
+        <div class="row filter-row">
+            <div *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'" class="col-3">
+                <div>{{getTranslation(commonMessages.LABEL.COUNTRY)}}</div>
+                <select class="form-control text-sm filter-control" [(ngModel)]="countryFilter"
+                    (change)="applyDropdownfilter(countryFilter, 'country', 'contains')">
+                    <option value="">{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{getTranslation(commonMessages.LABEL.COUNTRY) | lowercase}}</option>
+                    <option *ngFor="let country of countryList" [ngValue]="country.countryCode">{{
+                        country.countryCode }}</option>
+                </select>
+            </div>
+            <div *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'" class="col-3">
+                <div>{{getTranslation(commonMessages.LABEL.VENDOR)}}</div>
+                <select class="form-control text-sm filter-control" [(ngModel)]="vendorFilter"
+                    (change)="applyDropdownfilter(vendorFilter, 'primaryVendor', 'contains')">
+                    <option value="">{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{getTranslation(commonMessages.LABEL.VENDOR) | lowercase}}</option>
+                    <option [hidden]="countryFilter ?  countryFilter !== vendor.countryCode : false"
+                        *ngFor="let vendor of vendorList" [ngValue]="vendor.vendorName">{{
+                        vendor.vendorName }}</option>
+                </select>
+            </div>
+            <div *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'" class="col-3">
+                <div>{{getTranslation(commonMessages.LABEL.SUB_VENDOR)}}</div>
+                <select class="form-control text-sm filter-control" [(ngModel)]="subVendorFilter"
+                    (change)="applyDropdownfilter(subVendorFilter, 'serviceProviderId', 'contains')">
+                    <option value="">{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{getTranslation(commonMessages.LABEL.SUB_VENDOR) | lowercase}}</option>
+                    <option
+                        [hidden]="(countryFilter ?  countryFilter !== subVendor.countryCode : false) || (vendorFilter ?  vendorFilter !== subVendor.vendorName : false)"
+                        *ngFor="let subVendor of subVendorIdList" [ngValue]="subVendor.subVendorId">{{
+                        subVendor.subVendorId
+                        }}</option>
+                </select>
+            </div>
+            <div class="col-3">
+                <div>{{getTranslation(commonMessages.LABEL.FSE_LIST)}}</div>
+                <select class="form-control text-sm filter-control" [(ngModel)]="filterFSE"
+                    (change)="applyFSEfilter(filterFSE, 'fseDropdownResponse.techId', 'contains')">
+                    <option value="">{{getTranslation(commonMessages.LABEL.SELECT)}}</option>
+                    <option  [hidden]="(countryFilter ?  countryFilter !== fse.countryCode : false) || (vendorFilter ?  vendorFilter !== fse.vendorName : false)"
+                    *ngFor="let fse of assignedToList" [ngValue]="fse.fseUserName">{{fse.fseFullName}} - {{fse.leapId ?
+                        fse.leapId : fse.techId}}</option>
+                </select>
+            </div>
+        </div>
+       
+    </div>
+    <div class="col-6">
+        <div>
+            <div class="month-navigate">
+                <i class="ri-arrow-left-s-line" (click)="previousmonth()" style="font-size: 35px;cursor: pointer;"></i>
+                <div style="min-width: 105px;"><b>{{ date.format('MMMM ') }}{{ date.format('YYYY ') }}</b></div>
+                    <i class="ri-arrow-right-s-line" (click)="nextmonth()" style="font-size: 35px;cursor: pointer;" [ngClass]="{'disable-event': disableNextMonth()}"></i>
+              </div>
+            <div *ngFor="let calendarItem of calendar; let i = index">
+                <div class="flex-container flex-center" *ngIf="i === 0">
+                   
+                  <div
+                    class="week-days"
+                    [class.weekend]="day.isWeekend"
+                    [ngClass]="day.className"
+                    *ngFor="let day of calendarItem"
+                  >
+                    <div class="day-name">{{ day.dayName }}</div>
+                  </div>
+                </div>
+              </div>
+        </div>
+        <div>
+            <div *ngFor="let calendarItem of calendar; let i = index">
+                <div class="flex-container flex-center" [ngClass]="{'disable-event': isDisableEvent()}">
+                   
+                  <div
+                    class="calendar-days"
+                    [class.weekend]="day.isWeekend"
+                    [ngClass]="day.className"
+                    *ngFor="let day of calendarItem"
+                  >
+                    {{ day.day }}
+                    <div>
+                        <p-checkbox name="reviewed" inputId="reviewed" [(ngModel)]="monthlyAttendance[day.className + ':' + day.day]"
+                    [binary]="true"></p-checkbox>
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
+        </div>
+    </div>
+    <div class="col-6" style="padding-left: unset;padding-right: unset;margin-left: -15px; margin-bottom: 10px;">
+        <div style="position: absolute; bottom: 0; align-items: end;width: 100%;">
+            <div style="display: flex;align-items: end;float: inline-end">
+                <div style="width: 124px;">
+                    <div>{{getTranslation('Workorder Limit')}}</div>
+                    <input type="text" min="0" max="10" class="form-control text-sm" [(ngModel)]="woLimit" (keypress)="keyUp($event)">
+                </div>
+                <button class="p-button-sm px-6" type="button" pButton  style="margin-left: 10px;" [disabled]="(!filterFSE || isDisableEvent())"
+                label="{{getTranslation('Submit')}}" (click)="submitAttendance()"><i class="ri-gallery-upload-line" style="font-size: 14px;cursor: pointer;"></i> &nbsp;</button>
+            </div>
+        </div>
+        
+    </div>
+   
+</div>

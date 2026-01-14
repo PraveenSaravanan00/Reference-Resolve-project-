@@ -1,0 +1,141 @@
+<section>
+<ng-template #content let-modal>
+<div class="modal-header d-flex justify-content-start align-items-center px-4">
+	<div class="mr-auto">
+		<h5 class="modal-title">{{getTranslation('Filters')}}</h5>
+	</div>
+	<div>
+		<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+	</div>	
+</div>
+<div class="text-sm px-5 modal-body">
+	<form [formGroup]="filterForm">
+    	<div class="form-group">
+			<label class="text-xs font-weight-bold">{{getTranslation('Region')}}</label>
+            <select class="form-control text-sm" (change)="changeRegion($event.target)"  formControlName="region">
+                <option value="">{{getTranslation('Select')}}</option>
+                <option *ngFor="let region of regionsArray" value="{{region}}">{{region}}</option>
+        	</select>
+        </div>
+        <div class="form-group">
+			<label class="text-xs font-weight-bold">{{getTranslation('Status')}}</label>
+        	<select class="form-control text-sm" formControlName="status">
+                <option value="">{{getTranslation('Select')}}</option>
+                <option value="Active">{{getTranslation('Active')}}</option>
+                <option value="Inactive">{{getTranslation('Inactive')}}</option>
+        	</select>
+        </div>
+		<div class="mt-4 text-right">
+			<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					(click)="search(filterForm)">{{getTranslation('Submit')}}</button>
+		</div>
+	</form>
+</div>
+</ng-template>
+<!--Table Start  -->
+<div class="work-order-table">
+    <p-table #dt1 [value]="activeUserReportData" [paginator]="true" [rows]="10" class="mb-0 text-sm" [showCurrentPageReport]="true"
+      currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}" [rowsPerPageOptions]="[10,20,50,100]"
+      [autoLayout]="true" [responsive]="true" responsiveLayout="scroll" [scrollable]="true"
+      [globalFilterFields]="['fullName','userName','email','city','region','country','status']" [loading]="isLoading">
+      <ng-template pTemplate="caption">
+      	<div class="text-sm clearfix">
+	        <button class="float-right ml-2 p-button-sm p-button-outlined p-button-success" pButton (click)="downloadExcel()" type="button" label="{{getTranslation('Excel')}}" icon="pi pi-download" pTooltip="Excel"></button>
+	        <button class="float-right ml-2 p-button-sm p-button-outlined" pButton pRipple (click)="showModalDialog(content)" icon="pi pi-filter" label="{{getTranslation('Filter')}}" pTooltip="Filter"></button>
+      	</div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="fullName">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('First Name')}}
+				<p-sortIcon field="fullName"></p-sortIcon>
+			</div>
+	      </th>
+		  <th pSortableColumn="userName">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Last Name')}}
+				<p-sortIcon field="userName"></p-sortIcon>
+			</div>
+		  </th>
+          <th pSortableColumn="email">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Email')}}
+            	<p-sortIcon field="email"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="city">
+          	<div class="flex align-items-top justify-content-left text-left">{{ getTranslation('City') }}
+            	<p-sortIcon field="city"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="region">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Region')}}
+            	<p-sortIcon field="region"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="country">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Country')}}
+            	<p-sortIcon field="country"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="status">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Status')}}
+            	<p-sortIcon field="status"></p-sortIcon>
+            </div>
+          </th>
+        </tr>
+        <tr>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'fullName', 'contains')"
+              placeholder="{{getTranslation('Search by First Name')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'userName', 'contains')"
+              placeholder="{{getTranslation('Search by Last Name')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'email', 'contains')"
+              placeholder="{{getTranslation('Search by Email')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'city', 'contains')" 
+            placeholder="{{getTranslation('Search by City')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'region', 'contains')"
+              placeholder="{{getTranslation('Search by Region')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'country', 'contains')"
+              placeholder="{{getTranslation('Search by Country')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'status', 'contains')"
+              placeholder="{{getTranslation('Search by Status')}}" class="p-column-filter text-xs">
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-visit_communication>
+        <tr>
+          <td colspan="7">
+            <div class="no-record">
+				<img src="assets/images/RecordNotFound.png" width="120"
+					class="img-bg" />
+				<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+			</div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-activeUserReportData>
+        <tr>
+          <td>{{activeUserReportData?.fullName}}</td>
+          <td>{{activeUserReportData?.userName}}</td>
+          <td>{{activeUserReportData?.email}}</td>
+          <td>{{activeUserReportData?.city}}</td>
+          <td>{{activeUserReportData?.country}}</td>
+          <td>{{activeUserReportData?.region}}</td>
+          <td *ngIf="activeUserReportData?.status == 'Active'"><div class="text-sm"><label class="badge bg-success radious25 px-3">{{activeUserReportData?.status}}</label></div></td>
+          <td *ngIf="activeUserReportData?.status != 'Active'"><div class="text-sm"><label class="badge bg-warning radious25 px-3">{{activeUserReportData?.status}}</label></div></td> 
+        </tr>
+      </ng-template>
+    </p-table>
+</div>
+</section>

@@ -1,0 +1,167 @@
+.spinner-outer{
+    position: fixed;
+  	left: 0px;
+  	right: 0px;
+  	bottom: 0;
+  	top: 0;
+  	z-index: 99;
+}
+.spinner-overlay {
+    background: #ffffff;
+    opacity: 0.3;
+    right: 0;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    position: fixed;
+    z-index: -1;
+}
+.spinner-bar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.spinner-roller {
+    display: inline-block;
+  	position: relative;
+  	width: 80px;
+  	height: 80px;
+}
+.spinner-roller div {
+  animation: spinner-roller 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  transform-origin: 40px 40px;
+}
+.spinner-roller div:after {
+  content: " ";
+  display: block;
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #297fb2;
+  margin: -4px 0 0 -4px;
+}
+.spinner-roller div:nth-child(1) {
+  animation-delay: -0.036s;
+}
+.spinner-roller div:nth-child(1):after {
+  top: 63px;
+  left: 63px;
+}
+.spinner-roller div:nth-child(2) {
+  animation-delay: -0.072s;
+}
+.spinner-roller div:nth-child(2):after {
+  top: 68px;
+  left: 56px;
+}
+.spinner-roller div:nth-child(3) {
+  animation-delay: -0.108s;
+}
+.spinner-roller div:nth-child(3):after {
+  top: 71px;
+  left: 48px;
+}
+.spinner-roller div:nth-child(4) {
+  animation-delay: -0.144s;
+}
+.spinner-roller div:nth-child(4):after {
+  top: 72px;
+  left: 40px;
+}
+.spinner-roller div:nth-child(5) {
+  animation-delay: -0.18s;
+}
+.spinner-roller div:nth-child(5):after {
+  top: 71px;
+  left: 32px;
+}
+.spinner-roller div:nth-child(6) {
+  animation-delay: -0.216s;
+}
+.spinner-roller div:nth-child(6):after {
+  top: 68px;
+  left: 24px;
+}
+.spinner-roller div:nth-child(7) {
+  animation-delay: -0.252s;
+}
+.spinner-roller div:nth-child(7):after {
+  top: 63px;
+  left: 17px;
+}
+.spinner-roller div:nth-child(8) {
+  animation-delay: -0.288s;
+}
+.spinner-roller div:nth-child(8):after {
+  top: 56px;
+  left: 12px;
+}
+
+/** small spinner style **/
+.spinner-roller.small {
+  	width: 40px;
+  	height: 40px;
+}
+.spinner-roller.small div {
+  transform-origin: 20px 20px;
+}
+.spinner-roller.small div:after {
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+}
+.spinner-roller.small div:nth-child(1):after {
+  top: 31px;
+  left: 31px;
+}
+.spinner-roller.small div:nth-child(2):after {
+  top: 33px;
+  left: 28px;
+}
+.spinner-roller.small div:nth-child(3):after {
+  top: 35px;
+  left: 24px;
+}
+.spinner-roller.small div:nth-child(4):after {
+  top: 36px;
+  left: 20px;
+}
+.spinner-roller.small div:nth-child(5):after {
+  top: 35px;
+  left: 16px;
+}
+.spinner-roller.small div:nth-child(6):after {
+  top: 34px;
+  left: 12px;
+}
+.spinner-roller.small div:nth-child(7):after {
+  top: 32px;
+  left: 9px;
+}
+.spinner-roller.small div:nth-child(8):after {
+  top: 28px;
+  left: 6px;
+}
+
+@keyframes spinner-roller {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+       
+@keyframes frames {
+  0% {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(359deg);
+    transform: rotate(359deg);
+  }
+}

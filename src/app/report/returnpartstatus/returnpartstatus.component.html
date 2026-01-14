@@ -1,0 +1,250 @@
+<section>
+    <ng-template #content let-modal>
+    <div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title">{{getTranslation('Filters')}}</h5>
+		</div>
+		<div>
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+    	<form [formGroup]="filterForm">
+        	<div class="form-group">
+            	<label class="text-xs font-weight-bold">{{getTranslation('Choose Date')}}</label>
+                <input type="text"
+                ngxDaterangepickerMd
+                [(ngModel)]="getdate"
+                formControlName="calendar"
+                [showCustomRangeLabel]="true"
+                [alwaysShowCalendars]="false"
+                (ngModelChange)="onChange($event)"
+                [ranges]="ranges" autocomplete="off"
+                [linkedCalendars]="false"
+                [showClearButton]="true"
+                [maxDate]="getMaxDate()"
+                placeholder="{{ getTranslation('choose date...') }}"
+                class="form-control text-sm"
+                [locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}" name="calender">
+                <i class="fa fa-calendar form-control-feedback"></i>
+            </div>
+            <div class="form-group">
+                <label class="text-xs font-weight-bold">{{getTranslation('WO ID')}}</label>
+            	<input type="text" class="form-control text-sm" formControlName="soId" placeholder="{{getTranslation('WO ID' )}}" id="so">
+            </div>
+            <div class="form-group">
+                <label class="text-xs font-weight-bold">{{getTranslation('Return Status')}}</label>
+                <select class="form-control text-sm" formControlName="returnStatus">
+                    <option value="">{{getTranslation('Select' )}}</option>
+                    <option value="Awaiting Return">{{getTranslation('Awaiting Return')}}</option>
+                    <option value="Not Returned">{{getTranslation('Not Returned')}}</option>
+                    <option value="Chargeable">{{getTranslation('Chargeable')}}</option>
+                    <option value="Extended Return">{{getTranslation('Extended Return')}}</option>
+                </select>
+            </div>
+        	<div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					(click)="search(filterForm)">{{getTranslation('Submit')}}</button>
+			</div>
+    	</form>
+	</div>
+    </ng-template>
+
+    <!--Table Start  -->
+    <div class="work-order-table">
+        <p-table #dt1 [value]="rpsData" [paginator]="true" [rows]="10" class="mb-0 text-sm"
+            [showCurrentPageReport]="true" currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+            [rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true" [responsive]="true" responsiveLayout="scroll"
+            [scrollable]="true" [globalFilterFields]="['crmSoNumber','lenovoId','return_status','actualDeliveryDate','actualAgeIndays','dateRemainingToReturn','mtm','mtmSerialNumber',
+            'orderReference','serviceRequstedCountry','crmCustomerId','crmvendorId','commodityCode','shippedPart','shippedPartDesc','hddRetentionFlag']"
+            [loading]="isLoading">
+            <ng-template pTemplate="caption">
+                <div class="text-sm clearfix">
+                  <button class="float-right ml-2 p-button-sm p-button-outlined p-button-success" pButton (click)="downloadExcel()" type="button" label="{{getTranslation('Excel')}}" icon="pi pi-download" pTooltip="Excel"></button>
+          		  <button class="float-right ml-2 p-button-sm p-button-outlined" pButton pRipple (click)="showModalDialog(content)" icon="pi pi-filter" label="{{getTranslation('Filter' )}}" pTooltip="Filter"></button>
+                </div>
+            </ng-template>
+            <ng-template pTemplate="header">
+                <tr>
+                    <th pSortableColumn="crmSoNumber">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('CRM WO')}}
+                        	<p-sortIcon field="crmSoNumber"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="lenovoId">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Lenovo Line ID')}}
+                        	<p-sortIcon field="lenovoId"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="return_status">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Return Status')}}
+                        	<p-sortIcon field="return_status"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="actualDeliveryDate" style="min-width: 200px;">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Actual Delivered Date')}}
+                        	<p-sortIcon field="actualDeliveryDate"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="actualAgeIndays">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Aging in Days')}}
+                        	<p-sortIcon field="actualAgeIndays"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="dateRemainingToReturn" style="min-width: 210px;">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Date Remaining to Return')}}
+                        	<p-sortIcon field="dateRemainingToReturn"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="mtm">
+                    	<div class="flex align-items-top justify-content-left text-left">MTM
+                        	<p-sortIcon field="mtm"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="mtmSerialNumber">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('MTM Serial Number')}}
+                        	<p-sortIcon field="mtmSerialNumber"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="orderReference">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Order Reference')}}
+                        	<p-sortIcon field="orderReference"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="serviceRequstedCountry">
+                    	<div class="flex align-items-top justify-content-left text-left" style="min-width: 200px;">{{getTranslation('Service Request Country')}}
+                        	<p-sortIcon field="serviceRequstedCountry"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="crmCustomerId">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('CRM Customer ID')}}
+                        	<p-sortIcon field="crmCustomerId"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="crmvendorId">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('CRM Vendor ID')}}
+                        	<p-sortIcon field="crmvendorId"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="commodityCode">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Commodity Code')}}
+                        	<p-sortIcon field="commodityCode"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="shippedPart">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Shipped Part')}}
+                        	<p-sortIcon field="shippedPart"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="shippedPartDesc">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Shipped Part Des.')}}'
+                        	<p-sortIcon field="shippedPartDesc"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="hddRetentionFlag">
+                    	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('HDD Retention Flag')}}
+                        	<p-sortIcon field="hddRetentionFlag"></p-sortIcon>
+                       	</div>
+                    </th>
+                </tr>
+                <tr>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'crmSoNumber', 'contains')"
+                            placeholder="{{getTranslation('Search by CRM WO Number')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'lenovoId', 'contains')"
+                            placeholder="{{getTranslation('Search by lenovo Line ID')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'return_status', 'contains')"
+                            placeholder="{{getTranslation('Search by Return Status')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th style="min-width: 200px;">
+                        <input pInputText type="text" (input)="applyfilter($event, 'actualDeliveryDate', 'contains')"
+                            placeholder="{{getTranslation('Search by Actual Delivered Date')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'actualAgeIndays', 'contains')"
+                            placeholder="{{getTranslation('Search by Aging in Days')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th style="min-width: 210px;">
+                        <input pInputText type="text" (input)="applyfilter($event, 'dateRemainingToReturn', 'contains')"
+                            placeholder="{{getTranslation('Search by Date Remaining to Return')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'mtm', 'contains')"
+                            placeholder="{{getTranslation('Search by MTM')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'mtmSerialNumber', 'contains')"
+                            placeholder="{{getTranslation('Search by MTM Serial Number')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'orderReference', 'contains')"
+                            placeholder="{{getTranslation('Search by Order Reference')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th style="min-width: 200px;">
+                        <input pInputText type="text" (input)="applyfilter($event, 'serviceRequstedCountry', 'contains')"
+                            placeholder="{{getTranslation('Search by Service Requested Country')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'crmCustomerId', 'contains')"
+                            placeholder="{{getTranslation('Search by CRM Customer Id')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'crmvendorId', 'contains')"
+                            placeholder="{{getTranslation('Search by CRM Vendor Id')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'commodityCode', 'contains')"
+                            placeholder="{{getTranslation('Search by Commodity Code')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'shippedPart', 'contains')"
+                            placeholder="{{getTranslation('Search by Shipped Part')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'shippedPartDesc', 'contains')"
+                            placeholder="{{getTranslation('Search by Shipped Part Desc')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'hddRetentionFlag', 'contains')"
+                            placeholder="{{getTranslation('Search by HDD Retention Flag')}}" class="p-column-filter text-xs">
+                    </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage" let-visit_communication>
+                <tr>
+                    <td colspan="16">
+                        <div class="no-record">
+							<img src="assets/images/RecordNotFound.png" width="120"
+								class="img-bg" />
+							<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+						</div>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-rpsData>
+                <tr>
+                    <td>{{rpsData?.crmSoNumber}}</td>
+                    <td>{{rpsData?.lenovoId}}</td>
+                    <td>{{rpsData?.return_status}}</td>
+                    <td style="min-width: 200px;">{{rpsData?.actualDeliveryDate}}</td>
+                    <td>{{rpsData?.actualAgeIndays}}</td>
+                    <td style="min-width: 210px;">{{rpsData?.dateRemainingToReturn}}</td>
+                    <td>{{rpsData?.mtm}}</td>
+                    <td>{{rpsData?.mtmSerialNumber}}</td>
+                    <td>{{rpsData?.orderReference}}</td>
+                    <td style="min-width: 200px;">{{rpsData?.serviceRequstedCountry}}</td>
+                    <td>{{rpsData?.crmCustomerId}}</td>
+                    <td>{{rpsData?.crmvendorId}}</td>
+                    <td>{{rpsData?.commodityCode}}</td>
+                    <td>{{rpsData?.shippedPart}}</td>
+                    <td>{{rpsData?.shippedPartDesc}}</td>
+                    <td>{{rpsData?.hddRetentionFlag}}</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</section>

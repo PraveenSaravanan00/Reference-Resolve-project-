@@ -1,0 +1,41 @@
+::ng-deep .mat-pseudo-checkbox-checked {
+	background: #1D9BF0 !important;
+}
+.label {
+    font-weight: 600;
+}
+.example-boundary {
+    width: 100%;
+    max-width: 100%;
+    // position: relative;
+    .drag-container {
+        // height: 100%;
+        // position: relative;
+    }
+}
+
+.custom-gap{
+    margin-right: 20px;
+}
+
+.chart-card {
+    cursor: move;
+    padding: 10px 10px;
+    border: unset;
+}
+
+:host ::ng-deep .p-dropdown {
+    width: 14rem;
+  }
+
+  ::ng-deep ngb-modal-backdrop {
+    z-index: 9999 !important;
+}
+
+::ng-deep .cdk-overlay-container {
+    z-index: 9999 !important;
+}
+
+.h-40{
+    height: 40px;
+}

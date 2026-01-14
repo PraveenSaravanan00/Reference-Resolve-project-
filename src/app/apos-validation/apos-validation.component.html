@@ -1,0 +1,54 @@
+<div class="row">
+  <div class="col-4">
+    <div class="label text-nowrap">{{getTranslation(commonMessages.LABEL.AGENT_EMAIL_ID)}} <sup class="text-danger" style="font-size: 12px;">*</sup></div>
+    <input 
+      type="email"
+      placeholder="{{getTranslation('Enter the agent email id')}}"
+      class="form-control text-sm filter-control" 
+      [(ngModel)]="agentEmailID"
+      name="agentEmailIDInput" 
+      (input)="onInputChangeAgentMail($event)"
+      required
+      #agentEmailIDInput="ngModel"
+    />
+    <div *ngIf="formSubmitted && isAgentEmailIDError" class="text-danger d-block ml-2 mt-2 is-error">
+      <small>{{agentEmailIDErrorMessage}}</small>
+    </div>
+  </div>
+
+  <div class="pl-0 col-4">
+    <div class="label text-nowrap">{{getTranslation(commonMessages.LABEL.APOS_MSN)}}</div>
+    <input 
+      type="text" 
+      placeholder="{{getTranslation('Search by MSN')}}"
+      class="form-control text-sm filter-control" 
+      [(ngModel)]="msnValue"
+      name="msnInput" 
+      required
+      (input)="onInputChange($event)"
+      #msnInput="ngModel" 
+    />
+    <div *ngIf="isMSNError" class="text-danger d-block ml-2 mt-2 is-error">
+      <small>{{getTranslation('Please Enter the Machine Serial Number')}}</small>
+    </div>
+  </div>
+  
+  <div class="pl-0 col-2 mt-3">
+    <button 
+      class="pt-1 mr-2 p-button-sm p-button p-button-primary mt-1 fixed-button" 
+      pButton 
+      pRipple 
+      (click)="getAposValidationData(agentEmailID,msnValue)"
+      label="">&nbsp;{{getTranslation('Generate Quote')}}</button>    
+  </div>
+</div>
+  
+<div class="pt-4" *ngIf="isIframe">
+    <iframe 
+        [src]="safeUrl" 
+        sandbox="allow-scripts allow-forms allow-same-origin" 
+        class="w-100 iframe-full-height"
+        frame-ancestors>
+    </iframe>
+</div>
+<app-loader *ngIf="isLoading"></app-loader>

@@ -1,0 +1,132 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<section>
+    <div class="p-2 mb-0" [ngStyle]="{'background-color':spacePercent > 95 ? '#F8D7DA' : '#D1ECF1' }">
+      <div class="flex align-items-start flex-column lg:justify-content-between lg:flex-row">
+          <div class="flex align-items-center text-700 flex-wrap">
+              <div class="font-medium text-base">{{getTranslation('Storage')}}</div>
+              <div class="ml-5 mr-5 flex align-items-center mt-1 text-sm">{{occupiedSpace ? occupiedSpace : '- '}}/ {{totalSpace ? totalSpace : '-'}}</div>
+              <div class="ml-5 mr-5 flex align-items-center mt-1 text-sm">{{spacePercent ? spacePercent : 0}}% {{getTranslation('Space Consumed..')}}</div>
+          </div>
+      </div>
+    </div>
+    <ng-template #content let-modal data-backdrop="false" data-keyboard="false">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">{{getTranslation('Filters')}}</h4>
+        <button type="button" class="close" aria-label="getTranslation('Close')" (click)="modal.dismiss(getTranslation('Cross click'))">
+			<span aria-hidden="true">&times;</span>
+		</button>
+	</div>
+	<div class="modal-body">
+		<form [formGroup]="filterForm">
+			<div class="col-12">
+				<div class="row">
+					<div class="col-12 mb-3 pl-0 pr-0">
+						<p>
+							<b>{{getTranslation('Choose Date')}}</b>
+						</p>
+						<input type="text" formControlName="calendar" ngxDaterangepickerMd
+							[(ngModel)]="getdate" [showCustomRangeLabel]="true"
+							[alwaysShowCalendars]="false" (ngModelChange)="onChange($event)"
+							[ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+							[showClearButton]="true" [maxDate]="getMaxDate()"
+							placeholder="{{ getTranslation('choose date...') }}" class="form-control text-sm"
+							[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}"
+							name="calender"> <i
+							class="fa fa-calendar form-control-feedback"></i>
+					</div>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-12 mb-3">
+              <p><b>{{getTranslation('Status')}}</b></p>
+					<div>
+						<select class="form-control text-sm" formControlName="caseStatus">
+							<option value="">{{getTranslation('Select')}}</option>
+                  <option value="All">{{getTranslation('All')}}</option>
+							<option value="Open">{{getTranslation('Open')}}</option>
+							<option value="Closed">{{getTranslation('Closed')}}</option>
+						</select>
+					</div>
+				</div>
+			</div>
+		</form>
+	</div>
+
+	<div class="modal-footer">
+		<div class="row">
+			<div class="col-xs-3 mb-3 ml-5">
+				<label class="form-label mt-3" for="action"></label>
+            <button (click)="generateReport(filterForm.value)" class="btn btn-gene btn-primary" type="button">
+				{{getTranslation('Generate Report')}}</button>
+			</div>
+		</div>
+	</div>
+	</ng-template>
+
+	<!--Table Start  -->
+	<div class="work-order-table">
+		<p-table #dt1 [value]="bulkReportData" [paginator]="true" [rows]="10"
+			class="mb-0 text-sm" [showCurrentPageReport]="true"
+			currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+			[rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true"
+			[responsive]="true" responsiveLayout="scroll" [scrollable]="true"
+			[globalFilterFields]="['fName','fSize','fDetails']"
+			(sortFunction)="customSort($event)" [customSort]="true"
+			sortField="fDetails" [sortOrder]="-1"> 
+		<ng-template pTemplate="caption">
+          <div class="text-sm clearfix">
+            <button class="float-right ml-2 p-button-sm p-button-outlined" pButton pRipple (click)="showModalDialog(content)" icon="pi pi-filter" label="{{getTranslation('Filter')}}" pTooltip="Filter"></button>
+          </div>
+        </ng-template>
+        <ng-template pTemplate="header">
+		<tr class="mm-headerBody">
+			<th pSortableColumn="fName">{{getTranslation('File Name')}} <p-sortIcon field="fName"></p-sortIcon>
+			</th>
+			<th pSortableColumn="fSize">{{getTranslation('File Size')}} <p-sortIcon field="fSize"></p-sortIcon>
+			</th>
+			<th pSortableColumn="fDetails">{{getTranslation('Last Modified')}} <p-sortIcon
+					field="fDetails"></p-sortIcon>
+			</th>
+			<th pSortableColumn="actionEvent">{{getTranslation('Action Event')}}</th>
+		</tr>
+		<tr>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'fName', 'contains')"
+				placeholder="{{getTranslation('Search by File Name')}}" class="p-column-filter"></th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'fSize', 'contains')"
+				placeholder="{{getTranslation('Search by File size')}}" class="p-column-filter"></th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'fDetails', 'contains')"
+				placeholder="{{getTranslation('Search by Last Modified')}}" class="p-column-filter">
+			</th>
+			<th></th>
+		</tr>
+		</ng-template> <ng-template pTemplate="emptymessage" let-visit_communication>
+		<tr>
+			<td colspan="4">
+				<div class="no-record">
+					<img src="assets/images/RecordNotFound.png" width="120"
+						class="img-bg" />
+					<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND )}}</h6>
+				</div>
+			</td>
+		</tr>
+		</ng-template> <ng-template pTemplate="body" let-bulkReportData>
+		<tr>
+			<td>{{bulkReportData.fName}}</td>
+			<td>{{bulkReportData.fSize}}</td>
+			<td>{{bulkReportData.fDetails}}</td>
+			<td><span class="alert alert-info px-2 pt-2 pb-1 align-items-center">
+					<a
+					[attr.href]="bulkreporturl+'/ResolveAp/downloadFile?region='+region+'&reportType='+reportType+'&fName='+bulkReportData.fName"><i
+						class="ri-download-2-line text-info"></i></a>
+			</span> <span (click)="deleteFile(bulkReportData)"
+				class="alert alert-danger px-2 pt-2 pb-1 align-items-center ml-2">
+					<i class="ri-delete-bin-line text-danger"></i>
+			</span></td>
+
+		</tr>
+		</ng-template> </p-table>
+	</div>
+</section>

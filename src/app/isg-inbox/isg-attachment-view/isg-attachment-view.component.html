@@ -1,0 +1,33 @@
+<h5 class="py-2 mb-0 border-bottom-1 border-200 badge-position">
+	<span style="position: relative; top: 0px">{{getTranslation('Lenovo Line ID')}} - {{soId}}</span>
+	<button class="float-right ml-2 p-ripple p-element p-button-sm p-button p-component p-button-outlined" style="margin-top: -6px;"
+		(click)="close();"><i class="pi pi-angle-left"></i>{{getTranslation('Back')}}</button>
+</h5>
+<div class="isg-details-container mt-3">
+    <mat-accordion multi>
+        <mat-expansion-panel [expanded]="true" [disabled]="true" style="height: calc(100vh - 242px);">
+            <mat-expansion-panel-header>
+                <mat-panel-title class="border-bottom-1 border-200" style="color: #212529;">
+                    <h6 class="text-base line-height-1">
+                        <span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+                            style="background-color:rgba(210, 77, 146, 0.15); color: #5860BA;">
+                            <img src="assets/images/attachments.png" class="img-bg">
+                        </span>
+                        {{getTranslation('Attachment Details')}}
+                    </h6>
+                </mat-panel-title>
+            </mat-expansion-panel-header>
+            <div class="mt-3" style="width: 80%;">
+                <app-display-images [imageURL]="attachments" [inboxDetails]="true"></app-display-images>
+            </div>
+            <div class="mt-3">
+                <span>{{getTranslation('Remark')}}</span>
+                <div class="" style="display: flex;">
+                    <div style="width: 80%;">
+                        <textarea rows="6" style="width: 100%;padding: 10px;" disabled >{{remark}}</textarea>
+                    </div>
+                </div>
+            </div>
+        </mat-expansion-panel>
+    </mat-accordion>
+</div>

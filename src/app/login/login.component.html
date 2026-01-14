@@ -1,0 +1,145 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="login-container">
+  <div class="d-flex justify-content-between">
+    <img src="assets/images/logo-red.png" width="120" height="40" style="z-index: 9999;">
+    <div class="language-dropdown mr-5" *ngIf="selectedLang" style="z-index: 9999;">
+    <p-dropdown 
+    [options]="translateLanguages" 
+    [(ngModel)]="selectedLang"
+    [selectId]="selectedLang.value"
+    [ngModelOptions]="{standalone: true}"
+    optionLabel="name"
+    [showClear]="true"
+    (onChange)="onChangeLanguage($event.value.value)"
+    placeholder="">
+        <ng-template pTemplate="selectedItem">
+            <div style="width: 165px !important; height: 38px !important; " class="flex align-items-center gap-2 justify-content-center">
+              <div>
+                <img 
+              [src]="flagurlHost + selectedLang?.name + '.png'"
+              [class]="'flag flag-' + selectedLang?.value.toLowerCase()"
+              class="mt-10" />
+              </div>
+              <div class="text-base mt-10">{{selectedLang?.name }}</div>
+              <div><i class="pi pi-chevron-down mt-10"></i></div>
+            </div>
+        </ng-template>
+        <ng-template let-country pTemplate="item">
+            <div class="flex align-items-center gap-2">
+                <img 
+                    [src]="flagurlHost + country?.name + '.png'"
+                    [class]="'flag flag-' + country.value.toLowerCase()"
+                    style="width: 18px" />
+                <div>{{ country.name }}</div>
+            </div>
+        </ng-template>
+  </p-dropdown>
+  </div>
+    <!-- <div class="language-dropdown mr-5" *ngIf="selectedLang" style="z-index: 9999;">
+      <p-dropdown 
+      [options]="translateLanguages" 
+      [(ngModel)]="selectedLang"
+      [selectId]="selectedLang.value"
+      [ngModelOptions]="{standalone: true}"
+      optionLabel="name"
+      [showClear]="true"
+      (onChange)="onChangeLanguage($event.value.value)"
+      placeholder="">
+          <ng-template pTemplate="selectedItem">
+              <div class="flex align-items-center gap-2">
+                  <img 
+                      [src]="flagurlHost + selectedLang?.name + '.png'"
+                      [class]="'flag flag-' + selectedLang?.value.toLowerCase()"
+                      style="width: 18px" />
+              </div>
+          </ng-template>
+          <ng-template let-country pTemplate="item">
+              <div class="flex align-items-center gap-2">
+                  <img 
+                      [src]="flagurlHost + country?.name + '.png'"
+                      [class]="'flag flag-' + country.value.toLowerCase()"
+                      style="width: 18px" />
+                  <div style="text-transform: uppercase;" >{{ country.value }}</div>
+              </div>
+          </ng-template>
+  </p-dropdown>
+    </div> -->
+  </div>
+  <div class="form-container d-flex align-items-center justify-content-center">
+  	<marquee width="100%" direction="left" id="ServerAlert" scrollamount=4 style="top:10px; position: absolute; color: red; font-size: 15px; font-weight: bold;z-index: 999">
+    	{{warmsg}}
+    </marquee>
+    <div class="login-screen">
+      <div class="mb-3">
+        <img src="assets/images/resolve_logo.png" style="position: relative; left: 50%; transform: translate(-52%, -4%); margin-right: -50%; width:50px;">
+        <div style="font-weight: 600; font-size: 18px;  line-height: 32px; color: #000; text-align: center;">{{getTranslation('Resolve')}}</div>
+        <div style="font-size:x-small; color: black; text-align: center;">{{getTranslation('Version')}} {{app_config.version}}</div>
+      </div>
+      <form [formGroup]="loginForm">      	
+        <div class="form-group">
+          <div class="input-group-prepend">
+            <span class="input-group">
+              <i class="ri-user-line" style="position: absolute; top: 5px; left: 12px;"></i>
+            </span>
+          </div>
+          <input type="text" class="form-control logininput" formControlName="username" placeholder="{{getTranslation('Username')}}" required>
+          <span class="text-danger text-sm"
+            *ngIf="loginForm.controls.username.touched && loginForm.controls.username.errors?.required && isUsername == false">
+            {{getTranslation('Please Enter Username')}}
+          </span>
+          <div *ngIf="isUsername == true" class="text-danger text-sm">
+            <span>{{getTranslation('Username/Email Required')}}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="input-group-prepend">
+            <span class="input-group">
+              <i class="ri-lock-2-line" aria-hidden="true" style="position: absolute; top: 5px; left: 12px;"></i>
+            </span>
+          </div>
+          <input [type]="fieldTextType ? 'text' : 'password'" class="form-control logininput" formControlName="password"
+            placeholder="{{getTranslation('Password')}}" autocomplete="new-password" />
+          <span class="input-group">
+            <i style="position: absolute; top:-28px; right: 12px;" [ngClass]="{
+              'ri-eye-off-line': !fieldTextType,
+              'ri-eye-line': fieldTextType
+            }" (click)="toggleFieldTextType()"></i>
+          </span>
+          <span class="text-danger text-sm"
+            *ngIf="loginForm.controls.password.touched && loginForm.controls.password.errors?.required">
+            	{{getTranslation('Please Enter Password')}}
+          </span>
+        </div>
+
+        
+
+        <div class="mt-n2 mb-3 text-right text-secondary" *ngIf="!isNGSPUser">
+          <span (click)="forgetpwd()" class="cursor-pointer text-sm">{{getTranslation('Forgot Password?')}}</span>
+        </div>
+
+        <ngx-recaptcha2 #captchaElem [siteKey]="siteKey" formControlName="recaptcha">
+        </ngx-recaptcha2>
+        <button type="submit" style="background: #1D9BF0;color:#F5F8FA" class="mt-4 btn w-100 flex justify-content-center" pButton pRipple
+            icon="ri-arrow-right-line" (click)="loginUser()" [disabled]="!loginForm.valid">{{getTranslation('Login')}}
+            &nbsp;<i class="ri-arrow-right-line"></i></button>
+        <div class="form-group">
+          <div style="color: red;font-size: 12px;">
+          	<div class=" g-recaptcha" data-sitekey="siteKey"></div>
+            <!-- <div class=" g-recaptcha" data-sitekey="6Ldbdg0TAAAAAI7KAf72Q6uagbWzWecTeBWmrCpJ"></div>
+            <div class=" g-recaptcha" data-sitekey="6LcCeVwiAAAAAOommdJEjy4rGfLZDyKC8td1AUIB"></div>  -->
+          </div>
+        </div>
+      </form>
+
+      <div class="mt-2 text-center" *ngIf="!isNGSPUser">
+        <a href="https://www.lenovo.com/gb/en/privacy/" class="text-secondary text-sm" style="text-decoration: underline;cursor: pointer;" target="_blank">{{getTranslation('Terms & Conditions')}}</a>
+      </div>
+      <div class="mt-2 text-center" *ngIf="!isNGSPUser">
+        <a href="{{installationURL}}" class="text-secondary text-sm" style="text-decoration: underline;cursor: pointer;" target="_blank">{{getTranslation('Resolve User Guide')}}</a>
+      </div>
+    </div>
+
+    <footer class="footer">{{getTranslation('Copyright') }} &copy; {{app_config.copyright}} {{getTranslation('Lenovo. All rights reserved.')}}.</footer>
+  </div>
+</div>

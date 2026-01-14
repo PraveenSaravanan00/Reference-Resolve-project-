@@ -1,0 +1,109 @@
+<section>
+	<ng-template #content let-modal data-backdrop="false"
+		data-keyboard="false">
+	<div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title">{{getTranslation('Filters' )}}</h5>
+		</div>
+		<div>
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+		<form [formGroup]="filterForm">
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Choose Date' )}}</label>
+				<input type="text" formControlName="calendar" ngxDaterangepickerMd
+					[(ngModel)]="getdate" [showCustomRangeLabel]="true"
+					[alwaysShowCalendars]="false" (ngModelChange)="onChange($event)"
+					[ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+					[showClearButton]="true" [maxDate]="getMaxDate()"
+					placeholder="{{ getTranslation('choose date...') }}" class="form-control text-sm"
+					[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}"
+					name="calender"> <i
+					class="fa fa-calendar form-control-feedback"></i>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Status')}}</label>
+				<select class="form-control text-sm" formControlName="caseStatus">
+					<option value="">{{getTranslation('Select')}}</option>
+					<option value="Open">{{getTranslation('Open')}}</option>
+					<option value="Closed">{{getTranslation('Closed')}}</option>
+				</select>
+			</div>
+			<div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					(click)="generateReport(filterForm.value)">{{getTranslation('Submit')}}</button>
+			</div>
+		</form>
+	</div>
+	</ng-template>
+
+	<!--Table Start  -->
+	<div class="work-order-table">
+		<p-table #dt1 [value]="postPreUsageReportData" [paginator]="true"
+			[rows]="10" class="mb-0 text-sm"
+			[showCurrentPageReport]="true"
+			currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+			[rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true"
+			[responsive]="true" responsiveLayout="scroll" [scrollable]="true"
+			[globalFilterFields]="['fName','fSize','fDetails']"
+			[loading]="isLoading"> <ng-template pTemplate="caption">
+		<div class="text-sm clearfix">
+			<button class="float-right ml-2 p-button-sm p-button-outlined"
+				pButton pRipple (click)="showModalDialog(content)"
+				icon="pi pi-filter" label="{{getTranslation('Filter')}}" pTooltip="Filter"></button>
+		</div>
+		</ng-template> <ng-template pTemplate="header">
+		<tr>
+			<th pSortableColumn="fName">{{getTranslation('File Name')}} <p-sortIcon field="fName"></p-sortIcon>
+			</th>
+			<th pSortableColumn="fSize">{{getTranslation('File Size')}} <p-sortIcon field="fSize"></p-sortIcon>
+			</th>
+			<th pSortableColumn="fDetails">{{getTranslation('Last Modified')}} <p-sortIcon
+					field="fDetails"></p-sortIcon>
+			</th>
+			<th pSortableColumn="actionEvent">{{getTranslation('Action Event')}}</th>
+		</tr>
+		<tr>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'fName', 'contains')"
+				placeholder="{{getTranslation('Search by File Name')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'fSize', 'contains')"
+				placeholder="{{getTranslation('Search by File Size')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'fDetails', 'contains')"
+				placeholder="{{getTranslation('Search by Last Modified')}}"
+				class="p-column-filter text-xs"></th>
+			<th></th>
+		</tr>
+		</ng-template> <ng-template pTemplate="emptymessage" let-visit_communication>
+		<tr>
+			<td colspan="4">
+				<div class="no-record">
+					<img src="assets/images/RecordNotFound.png" width="120"
+						class="img-bg" />
+					<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+				</div>
+			</td>
+		</tr>
+		</ng-template> <ng-template pTemplate="body" let-postPreUsageReportData>
+		<tr>
+			<td>{{postPreUsageReportData?.fName}}</td>
+			<td>{{postPreUsageReportData?.fSize}}</td>
+			<td>{{postPreUsageReportData?.fDetails}}</td>
+			<td><span (click)="downloadFile(postPreUsageReportData)"
+				class="alert alert-info pb-1 p-2 align-items-center"> <a
+					[attr.href]="reporturl+'/ResolveAp/downloadFile?region='+region+'&reportType='+reportType+'&fName='+postPreUsageReportData.fName"><i
+						class="ri-download-2-line text-info"></i></a>
+			</span> <span (click)="deleteFile(postPreUsageReportData)"
+				class="cursor-pointer alert alert-danger pb-1 p-2 align-items-center ml-2">
+					<i class="ri-delete-bin-line text-danger"></i>
+			</span></td>
+		</tr>
+		</ng-template> </p-table>
+	</div>
+</section>

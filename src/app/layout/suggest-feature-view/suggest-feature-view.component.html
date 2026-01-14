@@ -1,0 +1,94 @@
+<div class="work-order-table">
+	<div class="mb-2">
+		<div>{{getTranslation('Select Date Range')}}</div>
+		<input type="text" name="calendar" #calendar="ngModel" ngxDaterangepickerMd
+						[(ngModel)]="calenderDate" [showCustomRangeLabel]="false" [alwaysShowCalendars]="false"
+						(ngModelChange)="onChange($event)" [ranges]="{}" [linkedCalendars]="false"
+						[maxDate]="getMaxDate()" [minDate]="getMinDate()" placeholder="{{getdefaultDate}}"
+						class="form-control w-12rem text-sm filter-control"
+						[locale]="{applyLabel: getTranslation(getTranslation('Apply')), format: 'YYYY/MM/DD'}">
+	</div>
+	<p-table #dt1 [value]="bugList" [paginator]="true" [rows]="10" class="mb-0 text-sm" [showCurrentPageReport]="true"
+	  currentPageReportTemplate=" {{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}" [sortField]="'dateTime'" [sortOrder]="-1"
+	  [rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true" [responsive]="true" responsiveLayout="scroll" [loading]="isLoading" (sortFunction)="customSort($event)" [customSort]="true"
+	  [globalFilterFields]="['ticketNumber','region','countryId','fseEmail','fseUserName','dateTime', 'text' ,'status' , 'requestedBy','imageAttchment', 'videoAttachment']">
+	  <ng-template pTemplate="header">
+	    <tr>
+	      <th pSortableColumn="ticketNumber" class="text-sm">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Ticket Number')}}
+	        	<p-sortIcon field="ticketNumber"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th>
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Region')}}
+	        </div>
+	      </th>
+	      <th>
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Country')}}
+	        </div>
+	      </th>
+	      <th>
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Email ID')}}
+	        </div>
+	      </th>
+	      <th>
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Vendor Name')}}
+	        </div>
+	      </th>
+	      <th pSortableColumn="dateTime">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Date/Time')}}
+	        	<p-sortIcon field="dateTime"></p-sortIcon>
+	        </div>
+	      </th>
+          <th>
+            <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Issue')}}
+          </div>
+        </th>
+        <th>
+            <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Status')}}
+          </div>
+        </th>
+		<th>
+            <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Source')}}
+          </div>
+        </th>
+          <th class="attachment">
+            <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Image Attachments')}}
+          </div>
+        </th>
+        <th class="attachment">
+            <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Video Attachment')}}
+          </div>
+        </th>
+	    </tr>
+	  </ng-template>
+	  <ng-template pTemplate="emptymessage" let-visit_communication>
+	    <tr>
+	      <td colspan="9">
+	        <div class="no-record">
+				<img src="assets/images/RecordNotFound.png" width="120"
+					class="img-bg" />
+				<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND )}}</h6>
+			</div>
+	      </td>
+	    </tr>
+	  </ng-template>
+	  <ng-template pTemplate="body" let-getManageIdReport>
+	    <tr>
+	      <td>{{getManageIdReport?.ticketNumber }}</td>
+	      <td>{{getManageIdReport?.region}}</td>
+	      <td>{{getManageIdReport?.countryId}}</td>
+	      <td [pTooltip]="(getManageIdReport?.fseEmail)" tooltipPosition="top">{{getManageIdReport?.fseEmail}}</td>
+	      <td [pTooltip]="(getManageIdReport?.fseUserName)" tooltipPosition="top">{{getManageIdReport?.fseUserName}}</td>
+	      <td>{{getManageIdReport?.dateTime}}</td>
+          <td [pTooltip]="(getManageIdReport?.text)" tooltipPosition="top">{{getManageIdReport?.text}}</td>
+          <td>{{getManageIdReport?.status}}</td>
+		  <td>{{getManageIdReport?.requestedBy}}</td>
+          <td><span *ngIf="getManageIdReport?.imageAttchment" style="cursor: pointer; color: #2196F3;" (click)="showAttachedImages(getManageIdReport?.imageAttchment)">{{getTranslation('View Images')}}</span></td>
+          <td  ><span *ngIf="getManageIdReport?.videoAttachment" style="cursor: pointer; color: #2196F3;" (click)="showAttachedVideos(getManageIdReport?.videoAttachment)">{{getTranslation('View Video')}}</span></td>
+	    </tr>
+	  </ng-template>
+	</p-table>
+</div>
+<app-display-images [imageURL]="imageUrl" [inboxDetails]="showImage"></app-display-images>
+<app-display-videos [detailvideo]="videoUrl"></app-display-videos>

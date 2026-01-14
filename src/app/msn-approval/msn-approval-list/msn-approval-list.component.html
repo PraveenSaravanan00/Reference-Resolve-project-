@@ -1,0 +1,96 @@
+<div class="work-order-table msn-approval-table gtap-table pt-6" [hidden]="this.showDetailView">
+	<p-table #dt1 [columns]="cols" [lazy]="true" [value]="tabledata" [paginator]="true" [rows]="this.pageSize"
+		[showCurrentPageReport]="true" [reorderableColumns]="true" class="mb-0 text-sm" [(first)]="this.first"
+		currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+		[(selection)]="selectedWOList" dataKey="woNumber" (onRowSelect)="onRowSelect($event)"
+		(onRowUnselect)="onRowUnselect($event)" (onHeaderCheckboxToggle)="onHeaderCheckboxToggle($event)"
+		[rowsPerPageOptions]="[20,50,100]" [totalRecords]="totalRecords" responsiveLayout="scroll" [loading]="isLoading"
+		[showPageLinks]="false" [showFirstLastIcon]="false" [customSort]="false" sortField="woNumber" [sortOrder]="-1"
+		[globalFilterFields]="['caseId', 'soNumber', 'machinceSerialNumber', 'city']" (onLazyLoad)="paginate($event)"
+		[ngStyle]="{ 'width': 'full-width'}">
+		<ng-template pTemplate="caption">
+			<div class="text-right custom-button">
+				<button class="mr-2 p-button-sm p-button p-button-primary mt-1" pButton
+					style="align-items: baseline;padding:8px;" pRipple [disabled]="selectedWOList.length === 0"
+					(click)="visibleDialog = true; isApprove = true" label="">{{ getTranslation('Approve')}}</button>
+				<button class="mr-2 p-button-sm p-button p-button-danger mt-1" pButton
+					style="align-items: baseline;padding:8px;" pRipple [disabled]="selectedWOList.length === 0"
+					(click)="visibleDialog = true ; isApprove = false" label="">{{ getTranslation('Reject')}}</button>
+			</div>
+			<div class="confirmation-dialog">
+				<p-dialog [(visible)]="visibleDialog" [modal]="true" [closable]="false" styleClass=""
+					[breakpoints]="{'960px': '60vw', '640px': '80vw'}" [style]="{'width': '27vw'}">
+					<ng-template pTemplate="header">
+						<div class="p-dialog-header-icons ng-tns-c100-16">
+							<button type="button" (click)="visibleDialog = false" pripple=""
+								class="p-ripple p-element p-dialog-header-icon p-dialog-header-close p-link"
+								tabindex="-1">
+								<span class="p-dialog-header-close-icon pi pi-times"></span>
+							</button>
+						</div>
+					</ng-template>
+					<ng-template pTemplate="content">
+						<div class="row">
+							<div class="col-md-12 text-sm">
+								<h1 class="my-1 text-center">
+									<i class="ri-information-line"></i>
+								</h1>
+								<div class="text-center">{{getTranslation(isApprove ? approveMessage : rejectMessage)}}
+								</div>
+								<div class="d-flex justify-content-center mt-4 text-center">
+									<button
+										class="d-flex justify-content-center p-button-sm p-button-outlined p-button-info mr-2 px-6"
+										type="button" pButton label="{{getTranslation('Cancel')}}"
+										(click)="visibleDialog = false"></button>
+									<button class="d-flex justify-content-center p-button-sm px-6" type="button" pButton
+										label="{{getTranslation('Okay')}}"
+										(click)="acknowledgeAcceptReject(isApprove ? 'Approved' : 'Rejected')">
+									</button>
+								</div>
+							</div>
+						</div>
+					</ng-template>
+				</p-dialog>
+			</div>
+			<div *ngIf="showAssignmentMessage && role !=='SDM'" style="position: absolute;color: #EE6F44;"><strong>Note:
+				</strong> {{getTranslation('Please filter the vendor from dropdown or select the cases belongs to same vendor for multiple case assignment.')}}</div>
+		</ng-template> <ng-template pTemplate="header" let-columns>
+			<tr>
+				<th style="width: 3rem">
+					<p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+				</th>
+				<th class="text-sm" pSortableColumn="{{col.field}}" *ngFor="let col of columns" pReorderableColumn
+					[ngStyle]="{ 'min-width': col.width }">
+					<div class="flex align-items-top justify-content-left text-left nowrap">
+						{{getTranslation(col.header)}}
+						<p-sortIcon style="transform: scale(0.8)" field="{{col.field}}"></p-sortIcon>
+					</div>
+				</th>
+			</tr>
+		</ng-template>
+		<ng-template pTemplate="body" let-tabledata let-columns="columns">
+			<tr>
+				<td>
+					<p-tableCheckbox [value]="tabledata"></p-tableCheckbox>
+				</td>
+				<td *ngFor="let col of columns" [pTooltip]="col.tooltip ? tabledata[col.tooltip] : null"
+					tooltipPosition="top" class="text-sm" [ngStyle]="{ 'min-width': col.width }">
+					<span *ngIf="col.field === 'downloadUrl'" style="cursor: pointer; color: #2196F3;" (click)="showAttachedImages(tabledata[col.field])">{{tabledata[col.field] ? getTranslation('View Images'):''}}</span>
+					<span *ngIf="col.field !== 'downloadUrl'">
+						{{tabledata[col.field]}}
+					</span>
+				</td>
+			</tr>
+		</ng-template> <ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+			<tr>
+				<td [attr.colspan]="columns.length + 1">
+					<div class="no-record">
+						<img src="assets/images/RecordNotFound.png" width="120" class="img-bg" />
+						<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND )}}</h6>
+					</div>
+				</td>
+			</tr>
+		</ng-template>
+	</p-table>
+</div>
+<app-display-images class="msn-display-image"  [imageURL]="imageUrl" [inboxDetails]="true"></app-display-images>

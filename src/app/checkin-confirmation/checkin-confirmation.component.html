@@ -1,0 +1,24 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="col-md-12">
+    <div class="row profile-header"></div>
+    <div class="card card-view embed-responsive embed-responsive-16by9">
+    	<div class="card-body">
+        	<img *ngIf="this.fseImage" class="profile-img" [src]="this.fseImage">
+         	<img  *ngIf="!this.fseImage" class="modal-chkout-img" src="assets/images/confirm-cust.png">
+         	<h5 class="card-title title" *ngIf="!isLanguageLoading">{{ getTranslationValue(isPending ? 'CheckInConfirmation-Pending' : 'CheckInConfirmation-Completed')}}</h5>
+      		<ng-container *ngIf="isPending">
+	            <div class="card-text">{{ getTranslationValue('Our agent requires your approval to complete check in process. Please click on accept to complete the check in process')}}
+	            </div>
+	            <div class="button-style">
+	                <button type="button" class="btn info-accept" (click)="acceptFse()">{{ getTranslationValue('Accept')}}</button>
+	                <button type="button" class="btn info" (click)="rejectFse()">{{  getTranslationValue('Reject')}}</button>
+	            </div>
+	        </ng-container>
+	        <ng-container *ngIf="!isPending">
+                <div class="mt-4 text-base text-success" [ngClass]="{ 'text-success': submitStatus, 'text-danger': !submitStatus }">
+                    {{getTranslationValue(duplicateMessage)}}
+                </div>
+	        </ng-container>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,16 @@
+:host ::ng-deep .confirmation-dialog {
+    .p-dialog {
+            border-radius: 10px !important;
+    
+            .p-dialog-header {
+                padding: 0.5rem 1rem 0rem;
+                border: none !important;
+                justify-content: end;
+            }
+        }
+    }
+
+.ri-information-line {
+    color: #2196F3;
+    font-size: 60px;
+}

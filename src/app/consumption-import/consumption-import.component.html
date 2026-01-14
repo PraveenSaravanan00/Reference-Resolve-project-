@@ -1,0 +1,44 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div style="position: sticky;top: 26%">
+    <div class="form-group" style="padding: 0px 100px;">
+        <div class="row">
+            <label class="col-6 font-weight-bold pb-0">{{getTranslation('Import Consumption Report')}}</label>
+            <div class="col-6 text-right"> <a href="assets/files/Consumption_report_template.xlsx" class="link"
+                target="_blank">{{getTranslation('Download Consumption Report Template File')}}</a>
+            </div>
+        </div>
+
+        <div class="row" style="border:1px dashed #ccc;padding: 10px;margin-left: unset;margin-right: unset;">
+            <div class="form-group w-100">
+                <div class="row" style="margin-left: 0px;margin-right: 0px;">
+                    <div (dragover)="$event.preventDefault();" (drop)="onFileDrag($event);$event.preventDefault()"
+                        class="attach-file text-center col-12" style="height:180px;">
+                        <label for="file_upload" class="icon_label" style="margin-top:50px;white-space: unset;">
+                            <i class="ri-gallery-upload-line" style="font-size: 16px;cursor: pointer;"></i>
+                            <br>
+                            <small style="font-size: 12px;cursor: pointer;">{{getTranslation('Choose a file or drag it here. Only 1 file is allowed to upload.')}}
+                                <br>
+                                {{getTranslation('Only MS excel (max 10MB)')}}
+                            </small>
+                        </label>
+                        <input type="file" style="display: none;cursor: pointer;" id="file_upload" #fileUpload
+                            accept=".xls,.xlsx" placeholder="Select the type" (change)="onFileSelect($event)">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <div class="row pt-2">
+            <div class="col-md-9 file_list_display">
+                <div *ngFor="let temp of uploadFileList;let index = index" class="filename" style="display: inline-flex;">
+                    <label class="padding_none">{{temp.name}}</label>
+                    <i class="ri-delete-bin-6-line text-danger cursor-pointer ml-2" (click)="removeSelectedFile(index)"></i>
+                </div>
+            </div>
+            <div class="col-md-3" style="text-align: end;">
+                <button class="p-button-sm px-6" type="button" pButton [disabled]="!uploadFileList.length"
+                    label="{{getTranslation('Import')}}" (click)="onClickSubmit()"> </button>
+            </div>
+        </div>
+    </div>
+</div>

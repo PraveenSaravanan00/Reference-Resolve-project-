@@ -1,0 +1,60 @@
+:host ::ng-deep .confirmation-dialog {
+    .p-dialog {
+            border-radius: 10px !important;
+    
+            .p-dialog-header {
+                padding: 0.5rem 1rem 0rem;
+                border: none !important;
+                justify-content: end;
+            }
+        }
+    }
+.profile-header {
+    background-image: url("/assets/images/header-banner.png");
+    background-repeat: repeat-x;
+    height: 60px;
+    width: 100%;
+    text-align: center;
+    color: #FFF;
+    padding-top: 17px;
+}
+.form-container {
+    padding: 20px 0px;
+    label {
+        margin-bottom: -3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .icon_label {
+        white-space: unset !important;
+        line-height: 15px;
+    }
+    textarea {
+        resize: none;
+        padding: 4px 10px;
+      }
+    .form-group {
+        display: grid;
+    }
+    .attach-file{
+        border: 1px dashed #ccc;
+        padding: 10px;
+      }
+    .filename {
+        padding: 0px 4px;
+        border: 1px solid #ddd;
+        border-bottom: unset;
+        i {
+            cursor: pointer;
+        }
+    }
+    .filename:last-child {
+        border-bottom: 1px solid #ddd;
+    }
+    .mandatory {
+        color: red;
+    }
+}
+
+    

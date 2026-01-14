@@ -1,0 +1,12 @@
+<div class="card chart-card">
+    <div class="card-header">
+        {{ getTranslation('Casetype Wise Count')}}
+    </div>
+    <div class="card-body">
+        <highcharts-chart
+            [Highcharts] = "Highcharts" 
+            [options] = "chartOptions"
+            style="width: 100%; display: block;">
+        </highcharts-chart>
+    </div>
+</div>

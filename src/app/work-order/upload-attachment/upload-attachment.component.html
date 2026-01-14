@@ -1,0 +1,79 @@
+
+<div class="report-issue-dialog">
+	<p-dialog [(visible)]="isVisible" [modal]="true" [closable]="false" styleClass=""
+		[breakpoints]="{'960px': '60vw', '640px': '80vw'}" [style]="{'width': '27vw'}">
+		<ng-template pTemplate="header">
+            <div class="profile-header">
+                <h4>{{getTranslation('Notes & Attachments')}} ({{selectedWO}})</h4>
+            </div>
+		</ng-template>
+		<ng-template pTemplate="content">
+            <app-loader *ngIf="isLoading"></app-loader>
+			<div class="col-md-12">
+                <form [formGroup]="uploadForm">
+                <div class="form-container">
+                    <div class="form-group">
+                        <label class="font-weight-bold">{{getTranslation('Attachments')}}</label>
+                        <div class="row" style="margin-left: 0px;margin-right: 0px;">
+                            <div  (dragover)="$event.preventDefault();" (drop)="onFileDrag($event);$event.preventDefault()"  class="attach-file text-center" [ngClass]="{'col-md-6': uploadFileList.length, 'col-md-12' : !uploadFileList.length }" style="height:180px;">
+                                <label for="file_upload" class="icon_label" style="margin-top:20px;white-space: unset;">
+                                    <i class="ri-gallery-upload-line" style="font-size: 16px;cursor: pointer;"></i>
+                                    <br>
+                                    <small style="font-size: 12px;cursor: pointer;">{{getTranslation('Choose a file or drag it here. Only 5 file is allowed to upload.')}}
+                                        <br> 
+                                        {{getTranslation('Only PDF (max 10MB), Images(max 2MB), MS word (max 10MB), MS excel (max 10MB), PPT (max 10MB), Email attachment (max 10MB)')}}
+                                    </small>
+                                </label>
+                                <input type="file" style="display: none;cursor: pointer;" id="file_upload" #fileUpload
+                                    accept="image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.msg,.MSG,.eml,.EML" placeholder="Select the type" (change)="onFileSelect($event)"
+                                    multiple>
+                            </div>
+                            <div class="col-md-6 file_list_display"  *ngIf="uploadFileList.length">
+                                <div *ngFor="let temp of uploadFileList;let index = index" class="filename">
+                                    <label class="col-md-11 padding_none">{{temp.name}}</label>
+                                    <i class="ri-delete-bin-6-line text-danger"  (click)="removeSelectedFile(index)"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">{{getTranslation('Video Attachment')}}</label>
+                        <div class="row" style="margin-left: 0px;margin-right: 0px;">
+                            <div class="attach-file text-center" (dragover)="$event.preventDefault();" (drop)="onVideoDrag($event);$event.preventDefault()" [ngClass]="{'col-md-6': uploadedVideo.length, 'col-md-12' : !uploadedVideo.length }" style="height:75px;">
+                                <label for="file_upload1" class="icon_label" style="margin-top:0px;">
+                                    <i class="ri-video-upload-line" style="font-size: 16px;cursor: pointer;"></i>
+                                    <br>
+                                    <small style="font-size: 12px;cursor: pointer;">{{getTranslation('Choose a video (max 100MB) or drag it here. Only 1 file is allowed to upload.')}}
+                                    </small>
+                                </label>
+                                <input type="file" style="display: none;cursor: pointer;" id="file_upload1" #fileUpload1
+                                    accept="video/*" placeholder="{{getTranslation('Select the type' )}}" (change)="onVideoSelect($event)">
+                            </div>
+                            <div class="col-md-6 file_list_display"  *ngIf="uploadedVideo.length">
+                                <div *ngFor="let temp of uploadedVideo;let index = index" class="filename">
+                                    <label class="col-md-11 padding_none" [pTooltip]="(temp.name)" tooltipPosition="top" >{{temp.name}}</label>
+                                    <i class="ri-delete-bin-6-line text-danger"  (click)="removeVideoFile(index)"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="font-weight-bold">{{getTranslation('Description')}}<sup class="mandatory">*</sup></label>
+                        <textarea id="w3review" name="w3review" rows="4"  formControlName="notes" maxlength="250"
+                            cols="50"></textarea>
+                        <span><strong>{{getTranslation('Note')}}:</strong> {{getTranslation('Please add at least one file or video attachment.')}}</span>
+                    </div>
+                </div>
+                <div style="text-align: end;margin-top: -8px;">
+                    <button class="p-button-sm p-button-outlined p-button-info mr-2 px-3"
+							type="button" pButton label="{{getTranslation('Cancel')}}" (click)="cancel()"> </button>
+                    <button class="p-button-sm px-6" type="button" pButton [disabled]="uploadForm.invalid || this.isSubmitForm || (!uploadedVideo.length && !uploadFileList.length)"
+                        label="{{getTranslation('Upload')}}" (click)="onClickSubmit()"> </button>
+                </div>
+                </form>
+            </div>
+		</ng-template>
+	</p-dialog>
+</div>
+
+<app-confirmation-dialog [visibleDialog]="visibleDialog" [message]="confirmationMessage" (onConfirmEvent)="onConfirmation($event)"></app-confirmation-dialog>

@@ -1,0 +1,122 @@
+<div class="loading-div" *ngIf="isLoading">
+    <div class="loading-bar">
+        <div class="lds-roller">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+        <p class="mt-3">{{getTranslation('Processing data. Please wait..')}}</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="resolve_logo">
+        <img src="assets/images/resolve_logo.png" alt="resolve_icon" style="height: 65px;">
+        <h5>{{getTranslation('Resolve')}}</h5>
+    </div>
+    <div>
+        <img class="resolve_clear" src="assets/images/logo-clear.png" alt="resolve_logo">
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col-6 left_content">
+            <div class="invc_detail">INVOICE TO:</div>
+            <div class="inv_name">HENRY LEE </div>
+            <div class="invc_detail">2400 BEACON ST UNIT 513SK</div>
+            <div class="invc_detail ticket_no">henrylee@gmail.com</div>
+        </div>
+        <div class="col-6 right_content">
+            <div class="invc_detail ticket_no">{{getTranslation('Ticket No')}}:</div>
+            <div class="invc_detail ticket_no">14B23545769nfdmk </div>
+            <div class="invc_detail">Date of invoice:</div>
+            <div class="invc_detail">2022-06-21</div>
+            <div class="invc_detail quotation_detail">Quotation Valid Period :</div>
+            <div class="invc_detail quotation_detail">10 Days remaining</div>
+        </div>
+    </div>
+    <hr>
+    <div class="row">
+        <div class="col-6 left_content">
+            <div class="invc_detail">{{getTranslation('WO Number')}}:</div>
+            <div class="invc_detail">20258Q2</div>
+            <div class="invc_detail">{{ getTranslation('City') }}: Britishlava </div>
+            <div class="invc_detail">Country & Region: SK EMEA</div>
+            <div class="invc_detail">No of Parts: 1</div>
+
+        </div>
+        <div class="col-6 right_content">
+           <div class="invc_detail">MSN Number:</div>
+           <div class="invc_detail">PF2642w7</div>
+           <div class="invc_detail">Product Name: XIC GEN7</div>
+           <div class="invc_detail">Mechine Type: 20R1</div>
+           <div class="invc_detail">{{getTranslation('Model')}}: 0011US</div>
+        </div>
+    </div>
+    <div class="row data_p">
+        <table class="table data_p">
+           
+            <tbody>
+              <tr style="background-color: gray;">
+                <td>{{getTranslation('Quantity')}}</td>
+                <td>1</td>
+              </tr>
+              <tr style="background-color: gray;">
+                <td>{{getTranslation('Part Number')}}</td>
+                <td>02DL156</td>
+              </tr>
+              <tr style="background-color: gray;">
+                <td>{{getTranslation('Part type')}}</td>
+                <td>{{getTranslation('Ac Adapter')}}</td>
+              </tr>
+              <tr style="background-color: gray;">
+                <td>{{getTranslation('Part price')}}</td>
+                <td>17.5</td>
+              </tr>
+              <tr style="background-color: gray;">
+                <td>{{getTranslation('Labour Price')}}</td>
+                <td>0</td>
+              </tr>
+              <tr style="background-color: gray;">
+                <td>{{getTranslation('Transaction Price' )}}</td>
+                <td>0</td>
+              </tr>
+              <tr style="background-color: gray;">
+                <td>WAT</td>
+                <td>9.5</td>
+              </tr>
+              <tr style="background-color: gray;">
+                <td>{{getTranslation('Total Unit Price')}}</td>
+                <td>27.5</td>
+              </tr>
+            </tbody>
+          </table>
+    </div>
+    <div class="row line_vertical">
+        <div class="col-1 line"></div>
+        <div class="col-11" style="margin-left: -30px;">
+        <h6 style="margin-top: -7px;margin-bottom: 3px;">{{getTranslation('Amount Due')}}</h6>
+        <span style="font-size: 14px;font-weight: 600;">{{getTranslation('Total Price in sep 27')}}</span>
+        </div>
+    </div>
+    <div class="download_p">
+        <button type="button" class="btn download_button" ><img  src="assets/images/download_pdf.png" class="download_icon" alt="pdf_icon">{{getTranslation('Download as PDF')}}</button>
+    </div>
+    <div class="row button_pl">
+        <div class="col-6">
+            <button type="button" class="btn buttons accept_button">{{getTranslation('Accept')}}</button>
+        </div>
+        <div class="col-6">
+            <button type="button" class="btn buttons reject_button">{{getTranslation('Reject')}}</button>
+        </div>
+    </div>
+    <div class="invc_detail">
+        <div>{{getTranslation('Terms and Conditions for Quotation:')}}</div>
+        <div>{{getTranslation('1.By Accepting the Quotation, you agree  for the OOW repair and agree to pay the amount mentioned above.')}}</div>
+        <div>{{getTranslation('2.Getech will  collect the payment  for this service  on behalf of Lenovo.')}}</div>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="col-md-12">
+    <div class="row profile-header"></div>
+    <div class="card card-view">
+        <div class="card-body body-block">
+            <img class="modal-chkout-img" src="assets/images/confirm-cust.png">
+            <!-- <h5 class="card-title title" *ngIf="!isLanguageLoading">{{ getTranslationValue(findStatus ? 'CheckOutconfirmation-Pending' : 'CheckOutconfirmation-Completed')}}</h5> -->
+            <!-- <div *ngIf="findStatus">
+                <div class="card-text">{{ getTranslationValue('Our agent requires your approval to complete checkout process. Please click on accept to complete the checkout process')}}
+                </div>
+                <div class="button-style">
+                    <button type="button" *ngIf="regionFlag" (click)="showModalDialog(content);fetchPhoto()"
+                        class="btn info-accept">{{getTranslationValue('Accept')}}</button>
+                    <button type="button" *ngIf="!regionFlag" (click)="submitRating('Accepted')"
+                        class="btn info-accept">{{getTranslationValue('Accept')}}</button>    
+                    <button type="button" class="btn info"
+                        (click)="submitReject()">{{getTranslationValue('Reject')}}</button>
+                </div>
+            </div> -->
+            <div *ngIf="!findStatus">
+                <div class="mt-4 text-base text-success">{{getTranslationValue(message)}}</div>
+            </div>
+            <ng-template #content let-modal data-backdrop="false" data-keyboard="false" class="">
+                <div class="modal-header;modal-dialogw">
+                    <h4 class="modal-title rating-title" id="modal-basic-title">{{getTranslationValue('Rate Us')}}</h4>
+                    <hr class="hr-m">
+                </div>
+                <div class="modal-body">
+                    <div class="modal-img">
+                        <img class="rounded; center profile-img" alt="agent-img" src="{{profilePic}}"
+                            style="text-align:center;">
+                    </div>
+                    <p class="rating-content">{{ getTranslation('How would you rate our agent') }} <span>{{profileName}}</span> {{ getTranslation('based on his service') }}e</p>
+                    <div class="rating-block">
+                        <ngb-rating [max]="5" [(rate)]="starRating" [readonly]="false" (rateChange)="changeRating()">
+                            <ng-template let-fill="fill" let-index="index" style="text-align: center;">
+                                <span class="star" [class.filled]="fill === 100">&#9733;</span>
+                            </ng-template>
+                        </ngb-rating>
+                    </div>
+                    <div class="" *ngIf="starRating<=3 && starRating!=0">
+                        <h6 style="font-size: 13px;text-align: center;">{{ getTranslation('Which of following, if any, should our Field Service Engineer need improve.') }}<br>
+                            </h6>
+                        <div class="form-p">
+                            <form class="form-text" #myForm="ngForm" (submit)="submitFeedbackForm(myForm)">
+                                <div *ngFor="let option of feedbackReasons; let i=index">
+                                    <div class="row Check">
+                                        <label for="feedback" class="form-label text-left">{{option.name}}</label>
+                                        <input type="checkbox" name="option.name" class="form-input"
+                                            [(ngModel)]="option.selected"
+                                            (change)="choose()">                                            
+                                    </div>                                    
+                                    <hr>
+                                </div>
+                                <label for="feedbacktext" class="text-left">{{ getTranslation('Others (please specify)') }}</label><br>
+                                <textarea class="form-input-text" [(ngModel)]="feedbacktext" id="feedbacktext"
+                                 value="feedbacktext" name="feedbacks" maxlength="150" rows="2"></textarea>
+                                <div class="rating-submit">
+                                    <button type="submit" (click)="submitRating('Accepted')"
+                                        class="btn btn-primary btn-rating"
+                                        [disabled]="!(selectedFeedbackReasons.length > 0 || feedbacktext.trim().length > 0) ">{{getTranslation('Submit')}}</button>
+                                </div>
+                                <h6 class="model-skip" (click)="modal.dismiss();submitSkip()">
+                                    {{ getTranslation('SKIP')}}
+                                </h6>
+                            </form>
+
+                        </div>
+                    </div>
+                    <div class="" *ngIf="!(starRating<=3 && starRating!=0)">
+                        <div class="rating-submit">
+                            <button type="submit" (click)="submitRating('Accepted')"
+                                class="btn btn-primary btn-rating" [disabled]="starRating<=3">{{getTranslation('Submit')}}</button>
+                        </div>
+                        <h6 class="model-skip" (click)="modal.dismiss();submitSkip()">
+                            {{getTranslation('SKIP')}}
+                        </h6>
+                    </div>
+                </div>
+            </ng-template>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+:host ::ng-deep .p-button {
+	border-radius: 15px;
+}
+.filter-control {
+	width: 175px;
+	margin-top: 5px;
+}
+th {
+	white-space: nowrap;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+	max-height: calc(100vh - 237px);
+  }
+  
+  ::ng-deep .p-datatable .p-datatable-thead {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+  }

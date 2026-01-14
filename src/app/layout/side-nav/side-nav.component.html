@@ -1,0 +1,36 @@
+<div class="sidebar">
+  <div class="header">
+      <div *ngIf="!isExpanded">
+        <img src="assets/images/white_logo.png" width="10px" alt="logo" class="logo-minimized">
+      </div>
+      <div class="text-center" *ngIf="isExpanded">
+        <img src="assets/images/white_logo.png" alt="logo" class="logo">
+        <div class="logoTitle mt-2">{{getTranslation('Resolve')}}</div>
+      </div>
+    </div>
+    <div class="main-content" *ngIf="!authService.NGSPWorkOrderId">
+      <div class="link" (click)="getRouterName(item)"  *ngFor="let item of items" >
+        <div class="content"   [routerLinkActive]="'active'" (click)="preventNavigation($event,item.routeName)" >
+          <div class="sidenavTxt" *ngIf="!isExpanded" placement="right" ngbTooltip="{{getTranslation(item.accessName)}}"><i class="{{item.icon}} paddingRght-10 line-height"></i></div>   
+          <div class="sidenavTxt" *ngIf="isExpanded" placement="right" ngbTooltip="{{getTranslation(item.accessName)}}" (click)="showSubMenu(item.accessCode)">
+            <div class="main-menu-name">
+              <i class="{{item.icon}} paddingRght-10 line-height" *ngIf="item.accessCode!=='REVDMU' && item.accessCode!=='REUSM'"></i>
+              {{getTranslation(item.accessName) }}
+            </div>
+            <div class="dropdown-icon-container" *ngIf="item.accessCode==='REVDMU' || item.accessCode ==='REUSM'">
+              <i class="pi pi-chevron-down dropdown-icon" [ngClass]="{'rotate':subMenuVisible===item.accessCode }"></i>
+            </div>
+          </div>
+          <div class="sub-menu" id={{item.accessName}}  *ngIf="subMenuVisible===item.accessCode && (item.accessCode==='REVDMU' || item.accessCode==='REUSM')">
+            <div *ngFor="let subMenu of getSubMenuList(item)">
+              <div class="sub-link" routerLink="{{subMenu.route}}" [ngClass]="{'active-sub': activeSubMenu === subMenu.route}" (click)="setActiveSubMenu(subMenu.route,$event)">
+                <i class="{{subMenu.icon}} paddingRght-10 line-height"></i>
+                <span>{{getTranslation(subMenu.action)}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"></div>

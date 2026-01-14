@@ -1,0 +1,74 @@
+.logininput {
+    padding: 2px 35px 0;;
+    font-size: 14px;
+}
+
+.form-container {  
+  background-image: url('../../assets/images/new_home.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;  
+  min-width: 100vw;
+  height: 91vh;
+  overflow: hidden;
+}
+
+.login-screen {
+  background-color: #ffffff;
+  margin-top: -150px;
+  padding: 30px;
+  height: fit-content;
+  position: fixed;
+  top: 38%;
+  right: 12%;
+  border-radius: 10px;
+  min-width: 364px;
+}
+
+:host ::ng-deep .login-container {
+  .mat-mdc-text-field-wrapper,
+  .mat-mdc-form-field-focus-overlay {
+    background: white;
+    border: none;
+  }
+  .mat-mdc-form-field-infix {
+    padding-top: 0px !important;
+    padding-bottom: 0px !important;
+    min-height: 20px !important;
+  }
+  .mdc-text-field {
+    padding: 0px !important;
+  }
+  .form-control:focus {
+    box-shadow: none !important;
+  }
+  .mat-mdc-form-field {
+    width: 4vw !important;
+  }
+  .mdc-line-ripple {
+    display: none !important;
+  }
+}
+
+.footer {
+    position: absolute;
+    bottom: 0px;
+    background: #333F48;
+    width: 100%;
+    z-index: 0;
+    height: 40px; 
+    padding: 10px;
+    font-size: 0.875rem;
+    color: #ffffff;
+}
+
+@media (max-width: 767.98px) {
+  .form-container {  
+    background-image: unset;
+    background: lightskyblue;
+  }
+  .login-screen {
+    margin-top: unset !important;
+    position: unset !important
+  }
+}

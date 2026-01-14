@@ -1,0 +1,45 @@
+<div class="card bg-container">
+    <div class="card my-4 border-card" style="max-width: 38rem;width: 95%;">
+        <div class="card-body">
+            <h5 class="card-title font-weight-bold">{{getTranslation('Customer Survey')}}</h5>
+            <div class="card-text text-sm" *ngIf="surveyPending">
+                <div class="text-500">
+                    {{ getTranslation('We would love to hear your thoughts or feedback on how to improve your experience!')}}
+                </div>
+                <div class="font-weight-bold mt-1">
+                    {{ getTranslation('Work Order ID#')}}: {{response.woNumber}} &nbsp;&nbsp; {{ getTranslation('Machine#')}}: {{response.msn}}
+                </div>
+            </div>
+            <div class="card-text text-sm" *ngIf="!surveyPending">
+                {{message}}
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4" *ngIf="surveyPending" style="max-width: 38rem; width: 95%;">
+        <div class="card-body">
+            <div class="mb-2 font-weight-bold text-sm"
+                *ngFor="let item of response.questionsArray; let questionNo=index">
+                <span *ngIf="item.options.length">{{questionNo+1}}.&nbsp;&nbsp;{{item.question}}</span>
+                <span *ngIf="!item.options.length">{{item.question}}</span>
+                <ng-container *ngIf="item.options.length">
+                    <p-selectButton [options]="item.options" (onChange)="optionChange($event,questionNo)">
+                        <ng-template let-item>
+                            <img src="assets/images/{{item}}.png" class="mr-2">
+                            <span class="text-sm">{{item}}</span>
+                        </ng-template>
+                    </p-selectButton>
+                </ng-container>
+                <ng-container *ngIf="!item.options.length">
+                    <textarea rows="3" class="w-100 mt-1 text-sm" pInputTextarea
+                        [(ngModel)]="answerArray[questionNo].answer"></textarea>
+                </ng-container>
+                <hr *ngIf="questionNo !== response.questionsArray.length - 1" class="hr" />
+            </div>
+            <button [disabled]="isSubmitDisable()" (click)="submit()"
+                class="btn btn-primary float-end float-right">{{getTranslation('Submit')}}</button>
+
+        </div>
+    </div>
+</div>
+<app-loader *ngIf="isLoading"></app-loader>

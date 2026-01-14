@@ -1,0 +1,106 @@
+.resolve_logo{
+    text-align: center;
+    margin-top: 40px;
+}
+
+.resolve_clear{
+    height: 15%;
+    background: #f43b29;
+    position: absolute;
+    z-index: 999;
+    top: 5%;
+    width: 3%;
+}
+
+.line{
+    border-left: 8px solid #34AEE7;
+  height: 45px;
+}
+.buttons{
+    width: 160px;
+}
+.accept_button{
+    background-color: #00B098 ;
+    color: white;
+}
+.reject_button{
+    background-color: #EE4455 ;
+    color: white;
+}
+.download_button{
+    background-color: #1D9BF0 ;
+    color: white;
+    margin-top: 15px;
+    padding-left: 5px;
+}
+.table, td,tr{
+    border-color: #D3D3D3;
+    background-color: #ECECEC;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.button-pdf{
+    margin-top: 15px;
+}
+.invc_detail{
+    font-weight: 500;
+    font-size: 12px;
+    margin-bottom: 3px;
+
+}
+.inv_name{
+    font-size: 15px;
+    font-weight: 700;
+}
+.ticket_no{
+    color: #34AEE7;
+}
+.right_content{
+    padding-left: 5rem;
+}
+.left_content{
+    padding-left: 1.5rem;
+    word-break: break-word;
+}
+.quotation_detail{
+    color: #F75C1E;
+}
+.line_vertical{
+    padding-left: 20px;
+}
+.button_pl{
+    padding: 1rem 0rem 1rem 1rem;
+}
+.data_p{
+    padding: 20px;
+}
+.download_p{
+    padding-left: 5px;
+}
+.download_icon{
+    padding: 0px 4px 4px 9px;;
+}
+
+
+@media all and (max-width:520px) {
+
+    .resolve_clear{
+        height: 14%;
+        background: #f43b29;
+        position: absolute;
+        z-index: 999;
+        top:2%;
+        width: 8%;
+    }
+    .buttons{
+        width: 160px;
+    }
+    .right_content{
+        padding-left: 0.5rem;
+    }
+    .left_content{
+        word-break: break-word;
+    }
+    
+}

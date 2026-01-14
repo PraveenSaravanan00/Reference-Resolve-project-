@@ -1,0 +1,246 @@
+.filter-control {
+	width: 250px;
+}
+.status-ack {
+    padding: 0.3em .6em .3em;
+    font-size: 13px;
+    font-weight: 400;
+}
+.text-primary {
+  color: #337ab7;
+  font-size: 13px;
+  font-weight: 500;
+}
+.scroller{
+  width: 100%;
+  height: 180px;
+  overflow-y: auto;
+}
+/* width */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+background: #eee;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+background: #508ac5;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+background: #508ac5;
+}
+
+.asp-attach {
+  padding:0px;
+  margin: 0px 0px 20px 0px;
+  float:left;
+}
+.dhl-attach {
+  padding:0px;
+  float:right
+}
+form {
+  font-size: 11px;
+}
+
+/**Tracking Design**/
+.track {
+  position: relative;
+  background-color: #ddd;
+  height: 7px;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  margin-bottom: 60px;
+  margin-top: 50px
+}
+
+.track .step {
+  -webkit-box-flex: 1;
+  -ms-flex-positive: 1;
+  flex-grow: 1;
+  width: 25%;
+  margin-top: -18px;
+  text-align: center;
+  position: relative
+}
+
+.track .step.active.success:before {
+  background: green
+}
+.track .step.active.question-mark:before {
+  background: black
+}
+.track .step.active.warning:before {
+  background: #ffc107;
+}
+
+.track .step.question-mark:before {
+  background: black
+}
+.track .step.warning:before {
+  background: #ffc107;
+}
+
+.track .step::before {
+  height: 7px;
+  position: absolute;
+  content: "";
+  width: 100%;
+  left: 0;
+  top: 18px
+}
+
+// .track .step.active .icon {
+//     background: #ee5435;
+//     color: #fff
+// }
+
+.track .step.active .icon.success {
+  background: green;
+  color: #fff
+}
+.track .step.active .icon.question-mark {
+  background: black;
+  color: #fff
+}
+.track .step.active .icon.warning {
+  background: #ffc107;
+  color: #fff
+}
+.track .step .icon.question-mark {
+  background: black;
+  color: #fff
+}
+.track .step .icon.warning {
+  background: #ffc107;
+  color: #fff
+}
+
+.track .icon {
+  display: inline-block;
+  width: 40px;
+  height: 38px;
+  line-height: 40px;
+  position: relative;
+  border-radius: 100%;
+  background: #ee5435;
+}
+
+.track .step.active .text {
+  font-weight: 700;
+  color: #000;
+  font-size: 10px;
+}
+
+.track .text {
+  display: block;
+  margin-top: 7px
+}
+
+.fontDropdown {
+  font-size: 14px;
+}
+
+.detail-style {
+  font-size: 11px;
+  margin:0px;
+}
+.limit-chars {
+  width: 10ch;
+}
+.imagesplit{
+  white-space: nowrap; 
+  width: 50px; 
+  overflow: hidden;
+  text-overflow: ellipsis;
+  
+}
+.noAttachLabel{
+  font-size: 12px;
+  
+  margin-top: 12px;
+}
+.imagepreview {
+  width: 100%;
+  height: 300px;
+}
+.dialog-block {
+  max-width: 45%;
+}
+
+.partInfo{
+  font-weight: 500;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.title{
+  background-color: #F5F8FA;
+}
+
+.info-detail{
+  padding: 7px 15px;
+  font-weight: 500;
+  font-size: 13px;
+  border: 1px solid #EBEBEB;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0px !important;
+}
+
+.part-details{
+  margin: 0px !important;
+
+}
+
+.image-icons{
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.imageicon{
+  padding: 0px !important;  
+  :hover {
+    cursor: pointer;
+  }
+}
+
+.revertBtn{
+  display: flex;
+  justify-content: end;
+}
+
+.modal-title{
+  font-size: 1rem !important;
+}
+
+.form-input-text{
+  outline: none !important;
+  border: 1px solid #dee2e6 !important;
+  width: 100%;
+  min-height: 100px;
+  padding: 10px;
+  resize: none;
+  font-size: 14px;
+}
+
+.submitBtn{
+  float: right;
+}
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+  max-height: calc(100vh - 273px);
+}
+
+::ng-deep .p-datatable .p-datatable-thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

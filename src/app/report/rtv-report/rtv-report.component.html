@@ -1,0 +1,207 @@
+<section>
+<ng-template #content let-modal>
+  	<div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title">{{getTranslation('Filters')}}</h5>
+		</div>
+		<div>
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+      	<form [formGroup]="filterForm">
+        	<div class="form-group">
+            	<label class="text-xs font-weight-bold">{{getTranslation('Choose Date')}}</label>
+	            <input type="text" ngxDaterangepickerMd [(ngModel)]="getdate" [showCustomRangeLabel]="true"
+	                [alwaysShowCalendars]="false" (ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off"
+	                [linkedCalendars]="false" [showClearButton]="true" [maxDate]="getMaxDate()" placeholder="  choose date..."
+	                class="form-control text-sm" [locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}" formControlName="calendar">
+	              <i class="fa fa-calendar form-control-feedback"></i>
+            </div>
+        	<div class="form-group">
+            	<label class="text-xs font-weight-bold">{{getTranslation('WO ID')}}</label>
+              	<input type="text" formControlName="soId" class="form-control text-sm" placeholder="{{getTranslation('WO ID')}}" id="so">
+            </div>
+        	<div class="form-group">
+            	<label class="text-xs font-weight-bold">AWB</label>
+              	<input type="text" formControlName="awb" class="form-control text-sm" placeholder="AWB" id="awb">
+            </div>
+        	<div class="form-group">
+            	<label class="text-xs font-weight-bold">{{getTranslation('Status Type')}}</label>
+              	<select formControlName="statusType" class="form-control text-sm">
+	                <option value="">{{getTranslation('Select')}}</option>
+	                <option value="Received">{{getTranslation('Received')}}</option>
+	                <option value="Pending">{{ getTranslation('Pending') }}</option>
+	                <option value="Not Received">{{getTranslation('Not Received')}}</option>
+	                <option value="Over Delivery">{{getTranslation('Over Delivery')}}</option>
+	                <option value="Not Match">{{getTranslation('Not Match')}}</option>
+              	</select>
+        	</div>
+	        <div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					(click)="search(filterForm)">{{getTranslation('Submit')}}</button>
+			</div>
+    	</form>
+    </div>
+</ng-template>
+
+  <!--Table Start  -->
+  <div class="work-order-table">
+    <p-table #dt1 [value]="rtvReportData" [paginator]="true" [rows]="10" [showCurrentPageReport]="true"
+      class="mb-0 text-sm"
+      currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}" [rowsPerPageOptions]="[10,20,50,100]"
+      [autoLayout]="true" [responsive]="true" responsiveLayout="scroll" [scrollable]="true"
+      [globalFilterFields]="['wayBillNo','soKey','partNumber','soCreationDate','country','rtvRecieptDate','rtvConfirmation','rtvSyncStatus']"
+      [loading]="isLoading">
+      <ng-template pTemplate="caption">
+        <div class="text-sm clearfix">
+          <button class="float-right ml-2 p-button-sm p-button-outlined p-button-success" pButton (click)="downloadExcel()" type="button" label="{{getTranslation('Excel')}}" icon="pi pi-download" pTooltip="Excel"></button>
+          <button class="float-right ml-2 p-button-sm p-button-outlined" pButton pRipple (click)="showModalDialog(content)" icon="pi pi-filter" label="{{getTranslation('Filter')}}" pTooltip="Filter"></button>
+        </div>
+      </ng-template>
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="wayBillNo" style="min-width: 190px;">
+          	<div class="flex align-items-top justify-content-left text-left">AWB#
+            	<p-sortIcon field="wayBillNo"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="soKey">
+          	<div class="flex align-items-top justify-content-left text-left">WO
+            	<p-sortIcon field="soKey"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="partNumber">
+          	<div class="flex align-items-top justify-content-left text-left">PN#
+            	<p-sortIcon field="partNumber"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="soCreationDate" style="min-width: 180px;">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Ticket Creation Date')}}
+            	<p-sortIcon field="soCreationDate"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="soCreationDate" style="min-width: 180px;">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Handover Date')}}
+            	<p-sortIcon field="actualHandoverDate"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="country" style="min-width: 200px;">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Country')}}
+            	<p-sortIcon field="country"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="rtvRecieptDate">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('RTV Receipt Date')}}
+            	<p-sortIcon field="rtvRecieptDate"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="rtvConfirmation">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('RTV Confirmation')}}
+            	<p-sortIcon field="rtvConfirmation"></p-sortIcon>
+            </div>
+          </th>
+          <th pSortableColumn="rtvSyncStatus">
+          	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('RTV Sync Status')}}
+            	<p-sortIcon field="rtvSyncStatus"></p-sortIcon>
+            </div>
+          </th>
+          <!-- <th pSortableColumn="attachmentLink">
+          	<div class="flex align-items-top justify-content-left text-left">Images Attached
+            	<p-sortIcon field="attachmentLink"></p-sortIcon>
+            </div>
+          </th> -->
+        </tr>
+        <tr>
+          <th style="min-width: 190px;">
+            <input pInputText type="text" (input)="applyfilter($event, 'wayBillNo', 'contains')" placeholder="{{getTranslation('Search by AWB')}}"
+              class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'soKey', 'contains')" placeholder="{{getTranslation('Search by WO')}}"
+              class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'partNumber', 'contains')" placeholder="{{getTranslation('Search by PN')}}"
+              class="p-column-filter text-xs">
+          </th>
+          <th style="min-width: 180px;">
+            <input pInputText type="text" (input)="applyfilter($event, 'soCreationDate', 'contains')"
+              placeholder="{{getTranslation('Search by Ticket Created Date')}}" class="p-column-filter text-xs">
+          </th>
+          <th style="min-width: 180px;">
+            <input pInputText type="text" (input)="applyfilter($event, 'actualHandoverDate', 'contains')"
+              placeholder="{{getTranslation('Search by Handover Date')}}" class="p-column-filter text-xs">
+          </th>
+          <th style="min-width: 200px;">
+            <input pInputText type="text" (input)="applyfilter($event, 'country', 'contains')"
+              placeholder="{{getTranslation('Search by Country')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'rtvRecieptDate', 'contains')"
+              placeholder="{{getTranslation('Search by RTV Receipt Date')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'rtvConfirmation', 'contains')"
+              placeholder="{{getTranslation('Search by RTV Confirmation')}}" class="p-column-filter text-xs">
+          </th>
+          <th>
+            <input pInputText type="text" (input)="applyfilter($event, 'rtvSyncStatus', 'contains')"
+              placeholder="{{getTranslation('Search by RTV Sync Status')}}" class="p-column-filter text-xs">
+          </th>
+          <!-- <th><input pInputText type="text" class="p-column-filter text-xs" style="visibility: hidden;"></th> -->
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage" let-visit_communication>
+        <tr>
+          <td colspan="8">
+            <div class="no-record">
+				<img src="assets/images/RecordNotFound.png" width="120"
+					class="img-bg" />
+				<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+			</div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-rtvReportData>
+        <tr>
+          <td style="min-width: 190px;">{{rtvReportData?.wayBillNo}}</td>
+          <td>{{rtvReportData?.soKey}}</td>
+          <td>{{rtvReportData?.partNumber}}</td>
+          <td style="min-width: 180px;">{{rtvReportData?.soCreationDate}}</td>
+          <td style="min-width: 180px;">{{rtvReportData?.actualHandoverDate}}</td>
+          <td style="min-width: 200px;">{{rtvReportData?.country}}</td>
+          <td>{{rtvReportData?.rtvRecieptDate}}</td>
+          <td>
+          	<div class="text-sm"><label class="badge alert-danger px-3"><span class="text-danger">{{rtvReportData?.caseStatus | uppercase}}</span></label></div>
+          </td>
+          <td align="center" *ngIf="rtvReportData?.synchStatus"><img src="assets/images/pending.png" class="sync-img"></td>
+          <!-- <td class="text-center" style="color:#007bff" *ngIf="rtvReportData?.attachmentLink!=''"><a (click)="showBasicDialog(contentModal,rtvReportData?.attachmentLink)"><i class="pi pi-eye"></i></a></td>
+          <td class="text-center" *ngIf="rtvReportData?.attachmentLink==='' || rtvReportData?.attachmentLink===null ||rtvReportData?.attachmentLink==='null'">NA</td> -->
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+  
+  <ng-template #contentModal let-modal>
+    <div class="modal-header"
+      style="padding-top: 5px;padding-bottom: 4px; padding-right: 5px; background-color: #3E8DDD;">
+      <h4 class="modal-title" id="modal-basic-title" style="color: #ffffff;">{{getTranslation('Images Attached')}}</h4>
+      <i class="pi pi-times-circle" (click)="close()"
+        style="cursor:pointer;outline: none; color: #ffffff; padding-right: 4px;padding-top:7px; border: 0px;"></i>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-4 imagespreview"  *ngFor="let images of attachement">
+          <div>
+            <img [src]='images' id="imagepreview" style="width: 250px; height: 250px;">
+          </div>
+          <div class="downloadpreview">
+            <a [href]="images" target="_self" download>  <i class="pi pi-download" style="padding-left: 276px;cursor:pointer"></i></a>
+          </div>
+        </div>
+        <div class="col-md-8"></div>
+      </div>
+    </div>
+  </ng-template>
+</section>

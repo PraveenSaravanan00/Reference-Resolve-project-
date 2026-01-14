@@ -1,0 +1,251 @@
+<section *ngIf="route.children.length === 0">
+	<ng-template #content let-modal>
+	<div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title">{{getTranslation('Filters')}}</h5>
+		</div>
+		<div>
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+		<form [formGroup]="filterForm">
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Choose Date')}}</label>
+				<input type="text" ngxDaterangepickerMd [(ngModel)]="getdate"
+					[showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+					(ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off"
+					[linkedCalendars]="false" [showClearButton]="true"
+					[maxDate]="getMaxDate()" placeholder="{{ getTranslation('choose date...') }}"
+					class="form-control text-sm" formControlName="calendar"
+					[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}"
+					name="calender"> <i
+					class="fa fa-calendar form-control-feedback"></i>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('WO#')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{getTranslation('WO#')}}" id="so"
+					[(ngModel)]="soNum" (input)="sendSoMsnValue($event)"
+					formControlName="so">
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">MSN#</label>
+				<input type="text" class="form-control text-sm" placeholder="MSN#"
+					[(ngModel)]="msnNum" (input)="sendSoMsnValue($event)" id="msn"
+					formControlName="msn">
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Region')}}</label>
+				<select class="form-control text-sm"
+					(change)="changeRegion($event.target)" formControlName="region">
+					<option value="">{{getTranslation('Select')}}</option>
+					<option *ngFor="let region of regionsArray" value="{{region}}">{{region}}</option>
+				</select>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Country')}}</label>
+				<select class="form-control text-sm" formControlName="country">
+					<option value="">{{getTranslation('Select')}}</option>
+					<option *ngFor="let country of countriesArray"
+						value="{{country.countryCode}}">{{country.countryName}}</option>
+				</select>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Ticket Status')}}</label>
+				<select class="form-control text-sm" formControlName="caseStatus">
+					<option value="">{{getTranslation('Select')}}</option>
+					<option value="approved">{{getTranslation('Approved')}}</option>
+					<option value="DOA Closed">{{getTranslation('DOA Closed')}}</option>
+					<option value="In Process">{{getTranslation('In Process')}}</option>
+					<option value="Need Clarification Provided">{{getTranslation('Need Clarification Provided')}}</option>
+					<option value="rejected">{{getTranslation('Rejected')}}</option>
+					<option value="pending">{{ getTranslation('Pending') }}</option>
+					<option value="closed">{{getTranslation('Closed')}}</option>
+					<option value="Service_Completed">{{getTranslation('Service Completed')}}</option>
+				</select>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Order Type')}}</label>
+				<select class="form-control text-sm" formControlName="orderType">
+					<option value="">{{getTranslation('Select')}}</option>
+					<option value="lob">lob</option>
+					<option value="Consumer">{{getTranslation('Consumer')}}</option>
+					<option value="Commercial">{{getTranslation('Commercial')}}</option>
+				</select>
+			</div>
+			<div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					(click)="search(filterForm)">{{getTranslation('Submit')}}</button>
+			</div>
+		</form>
+	</div>
+	</ng-template>
+
+	<!--Table Start  -->
+	<div class="work-order-table">
+		<p-table #dt1 [value]="reportData" [paginator]="true" [rows]="10"
+			class="mb-0 text-sm"
+			[showCurrentPageReport]="true"
+			currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+			[rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true"
+			[responsive]="true" responsiveLayout="scroll" [scrollable]="true"
+			[globalFilterFields]="globalFilterFields" [loading]="isLoading">
+		<ng-template pTemplate="caption">
+		<div class="text-sm clearfix">
+			<!-- <span class="p-input-icon-left">
+          <i class="pi pi-search"></i>
+          <input class="text-xs" pInputText type="text" (input)="applyFilterGlobal($event, 'contains')" placeholder="Search" />
+        </span> -->
+			<button
+				class="float-right ml-2 p-button-sm p-button-outlined p-button-success"
+				pButton (click)="downloadExcel()" type="button" label="{{getTranslation('Excel')}}"
+				icon="pi pi-download" pTooltip="Excel"></button>
+			<button class="float-right ml-2 p-button-sm p-button-outlined"
+				pButton pRipple (click)="showModalDialog(content)"
+				icon="pi pi-filter" label="{{getTranslation('Filter')}}" pTooltip="Filter"></button>
+		</div>
+		</ng-template> <ng-template pTemplate="header">
+		<tr>
+			<th pSortableColumn="soNumber">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('WO#')}}
+					<p-sortIcon field="soNumber"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="ticketNumber">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Ticket')}}#
+					<p-sortIcon field="ticketNumber"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="machineSerialNumber">
+				<div class="flex align-items-top justify-content-left text-left">
+					MSN#
+					<p-sortIcon field="machineSerialNumber"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="warrantyStatus" *ngIf="regionFlag">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Warranty')}}
+					<p-sortIcon field="warrantyStatus"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="region">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Region')}}
+					<p-sortIcon field="region"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="engineerFullName">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('FSE Name')}}
+					<p-sortIcon field="engineerFullName"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="lob">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Vendor Type')}}
+					<p-sortIcon field="lob"></p-sortIcon>
+				</div>
+			</th>			
+			<th pSortableColumn="systemType">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('System Type')}}
+					<p-sortIcon field="systemType"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="caseStatus">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Case Status')}}
+					<p-sortIcon field="caseStatus"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="caseType">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Case Type')}}
+					<p-sortIcon field="caseType"></p-sortIcon>
+				</div>
+			</th>
+			<th pSortableColumn="ticketStatus">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Ticket Status')}}
+					<p-sortIcon field="ticketStatus"></p-sortIcon>
+				</div>
+			</th>
+		</tr>
+		<tr>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'soNumber', 'contains')"
+				placeholder="{{getTranslation('Search by WO')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'ticketNumber', 'contains')"
+				placeholder="{{getTranslation('Search by Ticket Number')}}"
+				class="p-column-filter text-xs"></th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'machineSerialNumber', 'contains')"
+				placeholder="{{getTranslation('Search by MSN')}}" class="p-column-filter text-xs">
+			</th>
+			<th *ngIf="regionFlag"><input pInputText type="text"
+				(input)="applyfilter($event, 'warrantyStatus', 'contains')"
+				placeholder="{{getTranslation('Search by Warranty')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'region', 'contains')"
+				placeholder="{{getTranslation('Search by Region')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'engineerFullName', 'contains')"
+				placeholder="{{getTranslation('Search by FSE Name')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'lob', 'contains')"
+				placeholder="{{getTranslation('Search by Vendor Type')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'systemType', 'contains')"
+				placeholder="{{getTranslation('Search by System Type')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'caseStatus', 'contains')"
+				placeholder="{{getTranslation('Search by Case Status')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'caseType', 'contains')"
+				placeholder="{{getTranslation('Search by Case Type')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'ticketStatus', 'contains')"
+				placeholder="{{getTranslation('Search by Ticket Status')}}"
+				class="p-column-filter text-xs"></th>
+		</tr>
+		</ng-template> <ng-template pTemplate="emptymessage" let-visit_communication>
+		<tr>
+			<td colspan="9">
+				<div class="no-record">
+					<img src="assets/images/RecordNotFound.png" width="120"
+						class="img-bg" />
+					<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+				</div>
+			</td>
+		</tr>
+		</ng-template> <ng-template pTemplate="body" let-reportData>
+		<tr class="mm-dataBody">
+			<td class="cursor-pointer"
+				(click)="detailspage(reportData.soNumber,reportData.flowType,reportData.ticketNumber)"><i
+				class="pi pi-eye" style="color: #17a2b8"></i>&nbsp;&nbsp;{{reportData?.soNumber}}</td>
+			<td>{{reportData?.ticketNumber}}</td>
+			<td>{{reportData?.machineSerialNumber}}</td>
+			<td *ngIf="regionFlag">{{reportData?.warrantyStatus ? reportData?.warrantyStatus : "NA"}}</td>
+			<td>{{reportData?.region}}</td>
+			<td>{{reportData?.engineerFullName || 'NA'}}</td>
+			<td>{{reportData?.lob}}</td>
+			<td>{{reportData?.systemType}}</td>
+			<td>{{reportData?.caseStatus}}</td>
+			<td>{{reportData?.caseType}}</td>
+			<td>{{reportData?.ticketStatus}}</td>
+		</tr>
+		</ng-template> </p-table>
+	</div>
+</section>
+<router-outlet></router-outlet>

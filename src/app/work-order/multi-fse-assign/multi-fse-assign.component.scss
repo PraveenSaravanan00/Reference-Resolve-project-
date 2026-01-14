@@ -1,0 +1,39 @@
+:host ::ng-deep .fse-dialog {
+    .p-dialog .p-dialog-header {
+      padding-top: 1rem;
+      // border: 1px solid #EEEEEE;
+      border: none !important;
+      justify-content: end;
+      padding-bottom: 0px;
+      align-items: baseline;
+    }
+    .tech-list {
+        p-dropdown {
+            width: 75%;
+            .p-dropdown {
+                width: 100%;
+            }
+        }
+    }
+    .custom-spinner .p-progress-spinner-circle {
+        opacity:0.5;
+        animation: custom-progress-spinner-dash 2s ease-in-out infinite, custom-progress-spinner-color 6s ease-in-out infinite;
+    }
+  }
+  
+  @keyframes custom-progress-spinner-color {
+      100%,
+      0% {
+          stroke: #6c757d;
+      }
+      40% {
+          stroke: #6c757d;
+      }
+      66% {
+          stroke: #6c757d;
+      }
+      80%,
+      90% {
+          stroke: #6c757d;
+      }
+  }

@@ -1,0 +1,10 @@
+<div class="card chart-card">
+    <div class="card-header">
+        {{ getTranslation('Closed Work Orders') }}
+    </div>
+    <div class="d-flex flex-wrap" style="max-height: 440px;  overflow-y: scroll;">
+        <div style="min-width: 216px;" class="card-body" *ngFor="let chart of chartList">
+            <div [id]="chart.chartId"></div>
+        </div>
+    </div>
+</div>

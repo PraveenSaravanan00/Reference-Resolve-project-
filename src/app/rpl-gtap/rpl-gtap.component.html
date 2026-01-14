@@ -1,0 +1,25 @@
+<div class="w-full">
+	<div class="card">
+		<div class="card-header">
+			<p-dropdown class="mobile-nav" [options]="links" optionLabel="title" [style]="{ width: '200px' }"  [(ngModel)]="selectedRoute"
+				(onChange)="navigateTo($event.value)">
+				<ng-template let-item pTemplate="item">
+					<span>{{ item.title }}</span>
+				</ng-template>
+			</p-dropdown>
+			<ul id="tabs" class="nav desktop-nav" role="tablist">
+				<li *ngFor="let link of links" role="presentation" class="nav-item">
+					<button class="btn btn-link nav-link count-button" [routerLink]="link.fragment"
+						routerLinkActive="active" [attr.aria-selected]="router.url.endsWith(link.fragment)"
+						type="button" aria-controls="tabs-content">
+						<span *ngIf="link.fragment == 'generated' ">{{ getTranslation(link.title)}}</span>
+						<span *ngIf="link.fragment != 'generated' ">{{ getTranslation(link.title)}} - {{link.count > 99 ? '99+' : link.count}}</span>
+					</button>
+				</li>
+			</ul>
+		</div>
+		<div class="mt-0">
+			<router-outlet></router-outlet>
+		</div>
+	</div>
+</div>

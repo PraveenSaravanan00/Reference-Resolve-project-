@@ -1,0 +1,228 @@
+stages:
+  - build
+  - deploy
+
+#----- Dev Deployment test----# 
+
+Build-DEV:
+  stage: build 
+  only:
+    - DEV
+  when: manual
+  script: 
+    - npm install --force
+    - npm run build
+    - cd dist\resolve
+    - jar -cvf ROOT.war * 
+  after_script:
+    - cp dist\resolve\ROOT.war C:\CI_Build
+  artifacts:
+    paths:
+      - dist\resolve\ROOT.war
+    expire_in: 1 week
+  environment:
+    name: DEV
+  tags:
+    - build-dev
+
+Deploy-DEV:
+  stage: deploy
+  only:
+    - DEV
+  when: manual
+  script:
+    - cp $(pwd)/dist/resolve/ROOT.war "C:\Program Files\Apache Software Foundation\Tomcat 9.0\webapps\"
+
+  environment: 
+    name: DEV
+    url: https://resolve-dev.lenovo.com/
+  tags:
+    - deploy-dev
+
+#----- QA Deployment-----#
+
+Build-QA:
+  stage: build 
+  only:
+    - sprint-44-qa
+  script: 
+    - $env:Path = "F:\BuildTools\node-v16.20.2-win-x64;" + $env:Path
+    - npm install --legacy-peer-deps
+    - npm run build
+    - cd dist\resolve
+    - jar -cvf ROOT.war * 
+  after_script:
+    - cp dist\resolve\* C:\CI_Build
+  artifacts:
+    paths:
+      - dist\resolve\ROOT.war
+    expire_in: 1 week
+  environment:
+    name: QA
+  tags:
+    - build-qa
+
+Deploy-QA:
+  stage: deploy
+  only:
+    - sprint-44-qa
+  when: manual
+  script:
+    - cp C:\CI_Build\* "C:\Program Files\Apache Software Foundation\TomcatQA\webapps\"
+
+  environment: 
+    name: QA
+    url: https://resolve-qa.lenovo.com/
+  tags:
+    - deploy-qa
+
+#----- PROD QA Deployment-----#
+
+Build-PROD-QA:
+  stage: build 
+  only:
+    - PROD-QA
+  when: manual
+  script: 
+    - npm install --force
+    - npm run build
+    - cd dist\resolve
+    - jar -cvf ROOT.war * 
+  after_script:
+    - cp dist\resolve\ROOT.war C:\CI_Build_PROD
+  artifacts:
+    paths:
+      - dist\resolve\ROOT.war
+    expire_in: 1 week
+  environment:
+    name: PROD-QA
+  tags:
+    - build-qaprod
+
+Deploy-PROD-QA:
+  stage: deploy
+  only:
+    - PROD-QA
+  when: manual
+  script:
+    - cp C:\CI_Build_PROD\ROOT.war "C:\Program Files\Apache Software Foundation\TomcatQA\webapps\"
+  environment: 
+    name: PROD-QA
+    url: https://resolve-prodqa.lenovo.com
+  tags:
+    - deploy-qaprod
+
+
+#----- UAT Deployment-1----# 
+Build-UAT-1:
+  stage: build 
+  only:
+    - UAT 
+  script: 
+    # Use Node.js 16 from E: drive
+    - $env:Path = "E:\BuildTools\node-v16.20.2-win-x64;" + $env:Path
+    - node -v
+    - npm -v
+    - npm install --force
+    - npm run build
+    - cd dist/resolve
+    - jar -cvf ROOT.war *
+    - mkdir -Force C:\CI_Build
+    - cp ROOT.war C:\CI_Build
+  artifacts:
+    paths:
+      - dist/resolve/ROOT.war
+    expire_in: 1 week
+  environment:
+    name: UAT
+  tags:
+    - build-uat-1
+
+Deploy-UAT-1:
+  stage: deploy
+  only:
+    - UAT
+  when: manual
+  script:
+    - cp C:\CI_Build\ROOT.war "C:\Program Files\Apache Software Foundation\Tomcat 9.0\webapps\"
+  environment: 
+    name: UAT
+    url: https://resolve-uat.lenovo.com/
+  tags:
+    - deploy-uat-1
+
+
+
+#----- Prodution Deployment-1----# 
+Build-Prod-1:
+  stage: build 
+  only:
+    - sprint-39-release
+  when: manual
+  script: 
+    - npm install --legacy-peer-deps
+    - npm run build
+    - cd dist\resolve
+    - jar -cvf ROOT.war * 
+  after_script:
+    - cp dist\resolve\ROOT.war C:\CI_Build
+  artifacts:
+    paths:
+      - dist\resolve\ROOT.war
+    expire_in: 1 week
+  environment:
+    name: Production
+  tags:
+    - build-prod-1
+
+Deploy-prod-1:
+  stage: deploy
+  only:
+    - sprint-39-release
+  when: manual
+  before_script: 
+    - cp "C:\Program Files\Apache Software Foundation\Tomcat 9.0\webapps\ROOT.war" E:\CI_Backup\
+  script:
+    - cp C:\CI_Build\ROOT.war "C:\Program Files\Apache Software Foundation\Tomcat 9.0\webapps\"
+  environment: 
+    name: Production
+    url: https://resolve-prod.lenovo.com/
+  tags:
+    - deploy-prod-1
+
+#----- Prodution Deployment-2----# 
+Build-Prod-2:
+  stage: build 
+  only:
+    - sprint-39-release
+  when: manual
+  script: 
+    - npm install --legacy-peer-deps
+    - npm run build
+    - cd dist\resolve
+    - jar -cvf ROOT.war * 
+  after_script:
+    - cp dist\resolve\ROOT.war C:\CI_Build
+  artifacts:
+    paths:
+      - dist\resolve\ROOT.war
+    expire_in: 1 week
+  environment:
+    name: Production
+  tags:
+    - build-prod-2
+
+Deploy-prod-2:
+  stage: deploy
+  only:
+    - sprint-39-release
+  when: manual
+  before_script: 
+    - cp "C:\Program Files\Apache Software Foundation\Tomcat 9.0\webapps\ROOT.war" E:\CI_Backup\
+  script:
+    - cp C:\CI_Build\ROOT.war "C:\Program Files\Apache Software Foundation\Tomcat 9.0\webapps\"
+  environment: 
+    name: Production
+    url: https://resolve-prod.lenovo.com/
+  tags:
+    - deploy-prod-2

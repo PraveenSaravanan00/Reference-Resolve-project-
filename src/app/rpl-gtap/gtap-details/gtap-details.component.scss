@@ -1,0 +1,157 @@
+.custom-marker {
+    display: flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    border-radius: 50%;
+    z-index: 1;
+    /* background-color: #4F9CF0; */
+  }
+  
+  .text-break {
+    white-space: pre-line;
+  }
+  .badge-p {
+      padding: 0.4em; min-width: 80px;
+  }
+  ::ng-deep {
+    .p-timeline-event-content,
+    .p-timeline-event-opposite {
+      line-height: 1;
+    }
+    .p-timeline-event-content {
+      padding-right: 0 !important;
+    }
+    .p-timeline.p-timeline-vertical .p-timeline-event-opposite {
+      padding: 0 !important;
+      flex: 0 !important;
+    }
+    .p-dialog .p-dialog-header {
+      padding: 1rem;
+      border: 1px solid #EEEEEE;
+    }
+  }
+  
+  @media screen and (max-width: 960px) {
+    ::ng-deep {
+      .customized-timeline {
+        .p-timeline-event:nth-child(even) {
+          flex-direction: row !important;
+  
+          .p-timeline-event-content {
+            text-align: left !important;
+          }
+        }
+  
+        .p-card {
+          margin-top: 1rem;
+        }
+      }
+    }
+  }
+  
+  :host ::ng-deep .work-expansion {
+    .mat-expansion-panel-body {
+      padding: 0;
+    }
+    .mat-expansion-panel-header {
+      padding-right: 3px;
+      padding-left: 0;
+      height: 50px;
+    }
+    .mat-expansion-panel:not([class*=mat-elevation-z]) {
+      box-shadow: none;  
+    }
+    .mat-expansion-panel-header-title {
+      margin-right: 0;
+    }
+    .mat-expansion-panel-spacing {
+      margin : 5px 0;
+    }
+  }
+  
+  :host ::ng-deep .dialogTable {
+    .p-datatable-thead>tr>th {
+      padding: 0.8rem;
+      width: 20%;
+      white-space: nowrap ;
+    }
+  
+    .p-datatable-tbody>tr>td {
+      padding: 0.8rem;
+      font-size: 0.875rem;
+      flex: 0 0 1!important;
+      width: 40%;
+      word-break: break-word;
+    } 
+  
+    display: block;
+  }
+  
+  :host ::ng-deep .dialogTable .product{
+    .p-datatable-thead>tr>th {
+      padding: 0.8rem;
+      width: 15%;
+      white-space: nowrap ;
+    }
+  
+    .p-datatable-tbody>tr>td {
+      padding: 0.8rem;
+      font-size: 0.875rem;
+      flex: 0 0 1!important;
+      width: 15%;
+      word-break: break-word;
+    } 
+    display: block;
+  }
+  
+  .badge-position label {
+    position: relative;
+    top: 1px;
+  }
+  
+  .user-location {
+    padding: 10px 20px;
+    height: 400px;
+    iframe {
+      height: 100% !important;
+    }
+  }
+  
+  .valid-barcode {
+    color: green;
+    font-weight: bold;
+  }
+  
+  .invalid-barcode {
+    color: red;
+    font-weight: bold;
+  }
+  
+  .feedback-table {
+    table { width: 100%; border-collapse: collapse; border-spacing: 0; }
+          th { background: var(--surface-100) !important; color: #000000; text-align: center;}
+          td, th {  padding: 5px; border: 1px solid #ccc; }
+  }
+  
+  .customer-status {
+    float: inline-end;
+    position: absolute;
+    right: 9px;
+    font-weight: 700;
+    bottom: 50px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 767.98px) {
+    :host ::ng-deep .work-expansion {
+      padding-right: 0px !important;
+    }
+    .badge-position {
+      margin-top: 15px;
+      font-size: small;
+      font-weight: 600;
+    }
+  }

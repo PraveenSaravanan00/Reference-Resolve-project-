@@ -1,0 +1,24 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="col-md-12">
+    <div class="row profile-header">
+    </div>
+    <div class="card card-view embed-responsive embed-responsive-16by9">
+        <div class="card-body body-block">
+            <img class="reschedule-icon" src="assets/images/reschedule.png">
+            <h5 class="card-title title">{{ getTranslationValue(findStatus ? 'RescheduleConfirmation-Pending' : 'RescheduleConfirmation-Pending')}}</h5>
+            <ng-container *ngIf="findStatus">
+                <p class="card-text">{{getTranslationValue("As per your request #{WONUMBER} has been rescheduled for #{Date & Time} by our agent #{Engineer's name}")}}</p>
+                <!-- <p style="margin-bottom: 0px;"><b>{{getTranslationValue('Old Date:')}}&nbsp;</b>{{oldDate}}&nbsp;&nbsp;{{oldTime}}</p> -->
+                <p><b>{{getTranslationValue('New Date:')}}&nbsp;</b>{{newDate}}&nbsp;&nbsp;{{newTime}}</p>
+                <div class="button-style">
+                    <button type="button" class="btn info-accept cursor-pointer" (click)="submit('Accepted')">{{getTranslationValue('Accept')}}</button>
+                    <button type="button" class="btn info cursor-pointer" (click)="submit('Rejected')">{{getTranslationValue('Reject')}}</button>
+                </div>
+            </ng-container>
+
+            <ng-container *ngIf="!findStatus">
+                <h6 class="modal-title text-green title" id="modal-basic-title">{{getTranslationValue(message)}}</h6>
+            </ng-container>
+        </div>
+    </div>
+</div>

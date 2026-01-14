@@ -1,0 +1,12 @@
+<form [formGroup]="timeForm" class="form-control">
+  <select formControlName="hour" style="border: none;" class="text-xs">
+    <option *ngFor="let hour of hours" [value]="hour">{{hour}}</option>
+  </select>
+  <select formControlName="minute" style="border: none;" class="text-xs">
+    <option *ngFor="let minute of minutes" [value]="minute">{{minute}}</option>
+  </select>
+  <select *ngIf="timeForm.value.imperial" formControlName="anteMeridiem" style="border: none;" class="text-xs">
+    <option [value]="false">AM</option>
+    <option [value]="true">PM</option>
+  </select>
+</form>

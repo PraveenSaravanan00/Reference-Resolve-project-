@@ -1,0 +1,231 @@
+<div class="work-order-table">
+	<p-table #dt1 [value]="getManageIdReport" [paginator]="true" [rows]="10" class="mb-0 text-sm" [showCurrentPageReport]="true"
+	  currentPageReportTemplate=" {{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+	  [rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true" [responsive]="true" responsiveLayout="scroll" [loading]="isLoading"
+	  (sortFunction)="customSort($event)" [customSort]="true"
+	  [globalFilterFields]="['fullName','region','country','market','emailId','userName','engineerSubvendorID','requestedOn']">
+	  <ng-template pTemplate="header">
+	    <tr>
+	      <th pSortableColumn="edit">
+	      	<div class="flex align-items-top justify-content-left text-left" style="min-width: 30px;">{{getTranslation('Edit')}}</div>
+	      </th>
+	      <th pSortableColumn="fullName" class="text-sm">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Engineer Name')}}
+	        	<p-sortIcon field="fullName"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="region">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Region')}}
+	        	<p-sortIcon field="region"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="country">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Country')}}
+	        	<p-sortIcon field="country"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="market">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Market')}}
+	        	<p-sortIcon field="market"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="city">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('City') }}
+	        	<p-sortIcon field="city"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="emailId">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Email ID')}}
+	        	<p-sortIcon field="emailId"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="vendorName">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Vendor Name')}}
+	        	<p-sortIcon field="vendorName"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="engineerSubvendorID">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation('Vendor ID')}}
+	        	<p-sortIcon field="engineerSubvendorID"></p-sortIcon>
+	        </div>
+	      </th>
+	      <th pSortableColumn="requestedOn">
+	      	<div class="flex align-items-top justify-content-left text-left">{{ getTranslation('Request Date')}}
+	        	<p-sortIcon field="requestedOn"></p-sortIcon>
+	        </div>
+	      </th>
+	    </tr>
+	    <tr>
+	      <th>&nbsp;</th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'fullName', 'contains')"
+	          placeholder="{{getTranslation('Search by Engineer Name')}}" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'region', 'contains')"
+	          placeholder="{{getTranslation('Search by Region')}}" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'country', 'contains')"
+	          placeholder="{{getTranslation('Search by Country')}}" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'market', 'contains')"
+	          placeholder="{{getTranslation('Search by Market')}}" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'city', 'contains')" placeholder="{{getTranslation('Search by City')}}"
+	          class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'emailId', 'contains')"
+	          placeholder="{{getTranslation('Search by E-mail ID')}}" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'vendorName', 'contains')"
+	          placeholder="{{getTranslation('Search by Vendor Name')}}" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'engineerSubvendorID', 'contains')"
+	          placeholder="{{getTranslation('Search by Vendor ID')}}" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'requestedOn', 'contains')"
+	          placeholder="{{getTranslation('Search by Request Date')}}" class="p-column-filter text-xs">
+	      </th>
+	    </tr>
+	  </ng-template>
+	  <ng-template pTemplate="emptymessage" let-visit_communication>
+	    <tr>
+	      <td colspan="9">
+	        <div class="no-record">
+				<img src="assets/images/RecordNotFound.png" width="120"
+					class="img-bg" />
+				<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+			</div>
+	      </td>
+	    </tr>
+	  </ng-template>
+	  <ng-template pTemplate="body" let-getManageIdReport>
+	    <tr>
+	      <td><label class="badge surface-200 mb-0 p-1 cursor-pointer"
+				(click)="showBasicDialog(content,getManageIdReport.fullName,getManageIdReport.region,getManageIdReport.country,getManageIdReport.market,getManageIdReport.city,getManageIdReport.emailId,getManageIdReport.vendorName,getManageIdReport.engineerSubvendorID,getManageIdReport.requestedOn,getManageIdReport.contactNumber,getManageIdReport.userName,getManageIdReport.techId,getManageIdReport.engineerVendorUserName)"><i
+					class="pi pi-pencil"></i></label></td>
+	      <td>{{getManageIdReport?.fullName}}</td>
+	      <td>{{getManageIdReport?.region}}</td>
+	      <td>{{getManageIdReport?.country}}</td>
+	      <td>{{getManageIdReport?.market}}</td>
+	      <td>{{getManageIdReport?.city}}</td>
+	      <td>{{getManageIdReport?.emailId}}</td>
+	      <td>{{getManageIdReport?.vendorName}}</td>
+	      <td>{{getManageIdReport?.engineerSubvendorID}}</td>
+	      <td>{{getManageIdReport?.requestedOn}}</td>
+	    </tr>
+	  </ng-template>
+	</p-table>
+</div>
+<ng-template #content let-modal>
+    <div class="modal-header"
+		style="padding-top: 5px; padding-bottom: 4px; padding-right: 5px; background-color: #3E8DDD;">
+		<h5 class="modal-title" id="modal-basic-title" style="color: #ffffff;">{{getTranslation('Engineer Info')}}</h5>
+		<i class="pi pi-times-circle" (click)="close()"
+			style="cursor: pointer; outline: none; color: #ffffff; padding-right: 4px; padding-top: 7px; border: 0px;"></i>
+	</div>
+    <div class="modal-body">
+      <app-loader *ngIf="isLoading_popup"></app-loader>
+      <form [formGroup]="engineerForm">
+		<div class="flex flex-row flex-wrap gap-3 mb-3 text-sm">
+	        <div>
+				<div>{{getTranslation('User ID')}}</div>
+	            <input type="text" class="form-control text-sm" value="{{username}}" readonly>
+	        </div>
+	        <div>
+				<div>{{ getTranslation('Region')}}</div>
+	          	<input type="text" class="form-control text-sm" value="{{region}}" readonly>
+	        </div>
+	        <div>
+				<div>{{getTranslation('Country')}}</div>
+				<input type="text" class="form-control text-sm" value="{{country}}" readonly>
+	        </div>
+	        <div>
+				<div>{{getTranslation('Market')}}</div>
+	          	<input type="text" class="form-control text-sm" value="{{market}}" readonly>
+	        </div>
+	        <div>
+				<div>{{ getTranslation('City') }}</div>
+	          	<input type="text" class="form-control text-sm" value="{{city}}" readonly>
+	        </div>
+	        <div>
+				<div>{{getTranslation('Email ID')}}</div>
+				<input type="text" class="form-control text-sm" value="{{emailid}}" readonly>
+	        </div>
+	        <div>
+				<div>{{getTranslation('Vendor Name')}}</div>
+				<input type="text" class="form-control text-sm" value="{{vendorName}}" readonly>
+	        </div>
+	        <div>
+				<div>{{ getTranslation('Vendor Id')}}</div>
+				<input type="text" class="form-control text-sm" value="{{vendorId }}" readonly>
+	        </div>
+			<div>
+				<div>{{getTranslation('Manager Name')}}</div>
+				<select class="form-control text-sm pl-2" style="min-width: 208px; max-width: 208px;"
+						formControlName="managerId" (change)="man($event)">
+						<option value="">{{getTranslation('Select')}}</option>
+						<option *ngFor="let manager of manager"
+							value="{{manager.managerUserName}}">{{manager.managerName}}</option>
+				</select>
+				<div *ngIf="manerror">
+					<p class="form-text text-sm" style="color: red">{{getTranslation('Manager is required')}}</p>
+				</div>
+			</div>
+        	<div>
+				<div>{{getTranslation('Access Type')}}</div>
+				<p-multiSelect class="custom-ms text-sm" [options]="accesscode" formControlName="accessname"
+						[(ngModel)]="accesscodearray" defaultLabel="{{getTranslation('Select')}}"
+						optionLabel="accessCode" selectedItemsLabel="{0} items selected"></p-multiSelect>
+        	</div>
+        	<div>
+				<div>{{getTranslation('Contact No')}}</div>
+		        <input type="text" class="form-control text-sm"  (keypress)="restrictTypeChars($event)" formControlName="contactNo" >
+		        <p  class="form-text" style="color:red"
+		          *ngIf="engineerForm.controls.contactNo.touched && engineerForm.controls.contactNo.errors?.required  || engineerForm.controls.contactNo.invalid   ">
+				  {{getTranslation('Contact number is required')}}</p>
+        	</div>
+        	<div>
+				<div>{{getTranslation('Engineer Name')}}</div>
+          		<input type="text" class="form-control text-sm" formControlName="fullName" >
+          		<p class="form-text" style="color:red"
+          		*ngIf="engineerForm.controls.fullName.touched && engineerForm.controls.fullName.errors?.required  || engineerForm.controls.fullName.invalid ">
+				  {{getTranslation('Engineer name is required')}}</p>
+        	</div>
+        	<div>
+				<div>{{getTranslation('Tech ID')}}</div>
+          		<input type="text" class="form-control text-sm" formControlName="techId" >
+		        <p  class="form-text" style="color:red"
+		          *ngIf="engineerForm.controls.techId.touched && engineerForm.controls.techId.errors?.required || engineerForm.controls.techId.invalid ">
+				  {{getTranslation('Tech ID is required')}}</p>
+        	</div>
+		</div>
+      </form>
+      <div class="row"  [hidden]=isHide>
+      	<div class="col-md-12">
+			<div class="text-sm">{{getTranslation('Reason')}}<span style="color: red">*</span></div>
+			<textarea [(ngModel)]="reason" id="reason"
+					(keydown)="reasonres($event)" class="form-control text-sm bg-light form-input-text"
+					rows="4" required></textarea>
+          	<div *ngIf="disableReasonButton" style="color: red">{{getTranslation('Please enter reason')}}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+		<button type="submit" *ngIf="isHide" [disabled]="engineerForm.invalid" (click)="upadateeng()"
+			class="btn btn-primary btn-sm mr-2">{{getTranslation('Approve')}}</button>
+		<button type="submit" *ngIf="isHide" [disabled]="engineerForm.invalid" (click)="deleteeng()"
+			class="btn btn-danger btn-fw btn-sm">{{getTranslation('Reject')}}</button>
+		<button type="submit" *ngIf="!isHide" [disabled]="engineerForm.invalid" (click)="isHide = true; this.reason = ''"
+			class="btn btn-secondary btn-sm mr-2">{{getTranslation('Cancel')}}</button>
+		<button type="submit" *ngIf="!isHide" [disabled]="engineerForm.invalid" (click)="deleteeng()"
+			class="btn btn-primary btn-fw btn-sm">{{getTranslation('Submit')}}</button>
+    </div>
+</ng-template>

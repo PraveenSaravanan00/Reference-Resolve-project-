@@ -1,0 +1,954 @@
+<h5 class="py-2 mb-0 border-bottom-1 border-200 badge-position">
+	<span style="position: relative; top: 5px">{{getTranslation('Work Order')}} - {{selecetedWoItem?.soNumber}}</span>
+	<label
+		*ngIf="selecetedWoItem?.msdStatusCode == statusCode.fse_rejected || selecetedWoItem?.msdStatusCode == statusCode.accepted"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color:rgba(238, 111, 68, 0.15);color: #EE6F44;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label *ngIf="selecetedWoItem?.msdStatusCode == statusCode.customer_contacted_fse_allocated"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color:rgba(238, 111, 68, 0.15);color: #EE6F44;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label *ngIf="selecetedWoItem?.msdStatusCode == statusCode.fse_accepted"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color:rgba(0, 176, 152, 0.15);color: #00B098;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label *ngIf="selecetedWoItem?.msdStatusCode == statusCode.awaiting_customer_approval"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color:rgba(170,104,184,0.15); color: #AA68B8;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label *ngIf="selecetedWoItem?.msdStatusCode == statusCode.on_site"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color:rgba(95,194,174,0.15); color: #73a107;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label
+		*ngIf="selecetedWoItem?.msdStatusCode == statusCode.en_route || selecetedWoItem?.msdStatusCode == statusCode.active_accepted"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color:rgba(226, 239, 33, 0.15); color: #babd36;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label *ngIf="selecetedWoItem?.msdStatusCode == statusCode.customer_reschedule"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color:rgba(6, 1, 19, 0.15); color: #033E3E;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label *ngIf="selecetedWoItem?.msdStatusCode == statusCode.fixed"
+		class="badge badge-p mb-0 ml-2 text-xs font-normal"
+		style="background-color: rgba(0, 176, 152, 0.1); color: #00B098;">
+		{{selecetedWoItem?.msdStatusLabel | uppercase}}</label>
+	<label class="ml-3 text-xs badge badge-p bg-blue-100 font-normal">{{selecetedWoItem?.priority | uppercase}}</label>
+	<button class="float-right ml-2 p-ripple p-element p-button-sm p-button p-component p-button-outlined"
+		(click)="back(selecetedWoItem.searchReqtype);"><i class="pi pi-angle-left"></i>{{getTranslation('Back')}}</button>
+	<button class="float-right ml-2 p-ripple p-element p-button-sm p-button p-component"
+		(click)="viewDetails(selecetedWoItem);">{{getTranslation('Service History')}}</button>
+		<button class="float-right ml-2 p-ripple p-element p-button-sm p-button p-component" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'"
+		(click)="onClickServiceReport();"><i class="mr-1 cursor-pointer pi pi-file-pdf"></i> {{getTranslation('Service Report')}}</button>
+</h5>
+<div class="row mx-0">
+	<div class="col-8 pr-3 pl-0 border-right-1 border-200 work-expansion">
+		<div class="text-right mt-1">
+			<button mat-button color="primary" (click)="accordion.openAll()" class="text-13 mr-3">+ {{getTranslation('Expand all')}}</button>
+			<button mat-button color="primary" (click)="accordion.closeAll()" class="text-13">- {{getTranslation('Collapse all')}}</button>
+		</div>
+		<mat-accordion multi>
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(236,140,107,0.15); color: #EC8C6B;">
+								<img src="assets/images/Customer Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Customer Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<ng-container  *ngFor="let ci of customerInfo">
+						<div class="sm:col-12 md:col-6 lg:col-4"  *ngIf="ci.id !== 'fseCustomerFeedBackReason' && ci.id !== 'caseTitle'">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ci.label)}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ci.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ci.id === 'fseCustomerFeedBackReason'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ci.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ci.value}}</div>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(95,194,174,0.15); color: #5FC2AE;">
+								<img src="assets/images/Machine Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Machine Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<div class="sm:col-12 md:col-6 lg:col-4" *ngFor="let mi of machineInfo">
+						<div class="flex border-1 border-200 h-100">
+							<div
+								class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+								{{getTranslation(mi.label)}}</div>
+							<div
+								class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+								{{ mi.id === 'warrantyStartDate' ? (mi.value | date:'dd-MMM-yyyy') : mi.id ===
+								'warrantyEndDate' ? (mi.value | date:'dd-MMM-yyyy') : mi.value}}</div>
+						</div>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(170,104,184,0.15); color: #AA68B8;">
+								<img src="assets/images/Issues Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Issues Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<ng-container *ngFor="let ii of issuesInfo; let i =index; let first = first">
+							<div *ngIf="!first && ii.id !== 'problemDescription' && ii.id !== 'barcodeReason' && ii.id !== 'repairNotes' && ii.id !== 'diagnosticNotes' && ii.id !== 'diagnosticReason' && ii.id !== 'caseTitle' && (isClosedTab && ii.id === 'esdBandDetect')" class="sm:col-12 md:col-6 lg:col-4">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label )}}</div>
+								<div *ngIf="ii.id !== 'esdBandDetect'"
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+								<div *ngIf="ii.id === 'esdBandDetect' && ii.value"
+									class="valid-barcode text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+								<div *ngIf="ii.id === 'esdBandDetect' && !ii.value"
+									class="invalid-barcode text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="!first && ii.id !== 'problemDescription' && ii.id !== 'barcodeReason' && ii.id !== 'repairNotes' && ii.id !== 'diagnosticNotes' && ii.id !== 'diagnosticReason' && ii.id !== 'caseTitle' && ii.id !== 'esdBandDetect'" class="sm:col-12 md:col-6 lg:col-4">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label )}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'caseTitle' && selecetedWoItem?.searchReqtype !== 'Closed'" class="col-8">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-7 md:col-4 lg:col-3 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'caseTitle' && selecetedWoItem?.searchReqtype === 'Closed'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'diagnosticReason'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="!first && selecetedWoItem?.searchReqtype === 'Closed' && ii.id === 'barcodeReason'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'diagnosticNotes'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label )}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'repairNotes'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'problemDescription'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="first" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label)}}</div>
+								<div
+									class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+				<div style="font-weight: bold;" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'">{{getTranslation('Pre-Repair')}}</div>
+				<div class="grid grid-nogutter mb-3 text-13" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'">
+					<ng-container *ngFor="let ii of preIssuesInfo; let i =index; let first = first">
+						<div *ngIf="ii.id === 'preLscCode'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="!first && ii.id !== 'preLscResultMessage'&&  ii.id !== 'preLscResult' && ii.id !== 'macIdImage' && selecetedWoItem?.searchReqtype === 'Closed'" class="sm:col-12 md:col-6 lg:col-4">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label)}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="!first && ii.id === 'macIdImage'" class="sm:col-12 md:col-6 lg:col-4">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2 macid-image" style="padding: 0 !important;">
+									<app-display-images [imageURL]="macIdImage" [inboxDetails]="isDetailPage"></app-display-images>
+								</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'preLscResult'" class="sm:col-12 md:col-6 lg:col-4">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label)}}</div>
+								<div *ngIf="ii.value === 'Valid'"
+									class="valid-barcode text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+								<div *ngIf="ii.value !== 'Valid'"
+									class="invalid-barcode text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="!first && ii.id === 'preLscResultMessage'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+				<div style="font-weight: bold;" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'">{{getTranslation('Post-Repair')}}</div>
+				<div class="grid grid-nogutter mb-3 text-13" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'">
+					<ng-container *ngFor="let ii of postIssuesInfo; let i =index; let first = first">
+						<div *ngIf="ii.id === 'postRepairDiagCodeQR'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="!first && ii.id !== 'lscResultMessage' && ii.id !== 'lscCodeResult' && selecetedWoItem?.searchReqtype === 'Closed'" class="sm:col-12 md:col-6 lg:col-4">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label)}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ii.id === 'lscCodeResult'" class="sm:col-12 md:col-6 lg:col-4">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ii.label)}}</div>
+								<div *ngIf="ii.value === 'Valid'"
+									class="valid-barcode text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+								<div *ngIf="ii.value !== 'Valid'"
+									class="invalid-barcode text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ii.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="!first && ii.id === 'lscResultMessage'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ii.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ii.value}}</div>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="true"
+				*ngIf="selecetedWoItem?.searchReqtype === 'Assigned' || selecetedWoItem?.searchReqtype === 'Closed'">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(210, 77, 146, 0.15); color: #D24D92;">
+								<img src="assets/images/FSE Info.png" class="img-bg">
+							</span>
+							{{getTranslation('FSE Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<div class="sm:col-12 md:col-6 lg:col-4" *ngFor="let fi of fseInfo">
+						<div class="flex border-1 border-200 h-100">
+							<div
+								class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+								{{getTranslation(fi.label)}}</div>
+							<div
+								class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+								{{fi.value}}</div>
+						</div>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="false">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:transparent; color: #D24D92;">
+								 <img src="../../../assets/images/partDetailsIcon.png" class="img-bg" style="width:36px; height:36px">
+							</span>
+							{{getTranslation('Part Details')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-sm dialogTable">
+					<div class="product">
+						<p-table [columns]="productsCols" [value]="products" [scrollable]="true" scrollDirection="both">
+							<ng-template pTemplate="header" let-columns>
+								<tr>
+									<th *ngFor="let col of columns" style="font-size:0.875em;"
+										[style]="{'width': col.width}">
+										{{getTranslation(col.header)}}
+									</th>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="body" let-rowData let-columns="columns">
+								<tr>
+									<td *ngFor="let col of columns" [style]="{'width': col.width}">
+										<span *ngIf="col.field !== 'fseImages' && col.field !== 'fseVideo'">
+											{{rowData[col.field] !== null? rowData[col.field]: 'NA' }}
+										</span>
+										<span *ngIf="col.field === 'fseImages'">
+											<app-display-images [doaInfo]="doaInfo" [imageURL]="rowData[col.field]" [inboxDetails]="isDetailPage"></app-display-images>
+										</span>
+										<span *ngIf="col.field === 'fseVideo'">
+											<app-display-videos [doaInfo]="doaInfo" [detailvideo]="rowData[col.field]"></app-display-videos>
+										</span>
+									</td>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+								<tr>
+									<td [attr.colspan]="columns.length + 1">
+										<div class="no-record text-center">
+											<img src="assets/images/RecordNotFound.png" width="60" class="img-bg" />
+											<h6 class="text-sm mt-2 ml-n3">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}
+											</h6>
+										</div>
+									</td>
+								</tr>
+							</ng-template>
+						</p-table>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="false">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(210, 77, 146, 0.15); color: #D24D92;">
+								<img src="assets/images/Service Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Services')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-sm dialogTable">
+					<div>
+						<p-table [columns]="servicesCols" [value]="services" [scrollable]="true" scrollDirection="both"
+							scrollWidth="100%">
+							<ng-template pTemplate="header" let-columns>
+								<tr>
+									<th *ngFor="let col of columns" style="font-size:0.875em;"
+										[style]="{'width': col.width}">
+										{{getTranslation(col.header)}}
+									</th>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="body" let-rowData let-columns="columns">
+								<tr>
+									<td *ngFor="let col of columns" [style]="{'width': col.width}">
+										{{rowData[col.field] !== null? rowData[col.field]: 'NA' }}
+									</td>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+								<tr>
+									<td [attr.colspan]="columns.length + 1">
+										<div class="no-record text-center">
+											<img src="assets/images/RecordNotFound.png" width="60" class="img-bg" />
+											<h6 class="text-sm mt-2 ml-n3">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}
+											</h6>
+										</div>
+									</td>
+								</tr>
+							</ng-template>
+						</p-table>
+					</div>
+				</div>
+			</mat-expansion-panel>
+			<mat-expansion-panel [expanded]="false">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning bg-white"
+								style="background-color:rgba(95,194,174,0.15); color: #5FC2AE;">
+								<img src="assets/images/Keydates.png" class="img-bg">
+							</span>
+							{{getTranslation('Key Dates')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<div class="sm:col-12 md:col-6 lg:col-6" *ngFor="let kd of keyDatesInfo">
+						<div class="flex border-1 border-200 h-100">
+							<div
+								class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+								{{getTranslation(kd.label)}}</div>
+							<div
+								class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+								{{kd.value}}</div>
+						</div>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel *ngIf="selecetedWoItem?.searchReqtype === 'Closed' && partInfo.length" [expanded]="false">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(210, 77, 146, 0.15); color: #5860BA;">
+								<img src="assets/images/Part Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Part Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div *ngFor="let part of partInfo; let i = index" class="flex border-bottom pb-3 pt-3">
+					<div class="col-12 dialogTable">
+						<div class="mb-3">
+							<p-table [columns]="partTable1" [value]="part?.partData" [scrollable]="true" scrollDirection="both"
+								scrollWidth="100%">
+								<ng-template pTemplate="header" let-columns>
+									<tr>
+										<th *ngFor="let col of columns" style="font-size:0.875em;" [style]="{'width': col.width}">
+											{{getTranslation(col.header)}}
+										</th>
+									</tr>
+								</ng-template>
+								<ng-template pTemplate="body" let-rowData let-columns="columns">
+									<tr>
+										<td *ngFor="let col of columns" [style]="{'width': col.width}">
+											<span *ngIf="col.field !== 'validateBarcode'">{{rowData[col.field] !== null? rowData[col.field]: 'NA' }}</span>
+											<span *ngIf="col.field === 'validateBarcode'" [ngStyle]="{
+												 	'color': rowData[col.field] === 'true' ? 'green' :
+															rowData[col.field] === 'false' ? 'red' : 'black'
+												}">
+												{{ rowData[col.field] === 'true' ? 'Valid' : rowData[col.field] === 'false' ? 'Invalid' : 'NA' }}
+											</span>
+										</td>
+									</tr>
+								</ng-template>
+								<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+									<tr>
+										<td [attr.colspan]="columns.length + 1">
+											<div class="no-record text-center">
+												<img src="assets/images/RecordNotFound.png" width="60" class="img-bg" />
+												<h6 class="text-sm mt-2 ml-n3">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}
+												</h6>
+											</div>
+										</td>
+									</tr>
+								</ng-template>
+							</p-table>
+						</div>
+						<div class="mb-3">
+							<p-table [columns]="partTable4" [value]="part?.partData" [scrollable]="true" scrollDirection="both"
+								scrollWidth="100%">
+								<ng-template pTemplate="header" let-columns>
+									<tr>
+										<th *ngFor="let col of columns" style="font-size:0.875em;" [style]="{'width': col.width}">
+											{{getTranslation(col.header)}}
+										</th>
+									</tr>
+								</ng-template>
+								<ng-template pTemplate="body" let-rowData let-columns="columns">
+									<tr>
+										<td *ngFor="let col of columns" [style]="{'width': col.width}">
+											<span *ngIf="col.field !== 'macIdImage' && col.field !== 'macIdResult'">
+												{{rowData[col.field] ? rowData[col.field]: 'NA' }}
+											</span>
+											<span *ngIf="col.field === 'macIdImage'">
+												<app-display-images [imageURL]="getImageUrlList(rowData[col.field])" [inboxDetails]="isDetailPage"></app-display-images>
+											</span>
+											<span *ngIf="col.field === 'macIdResult'"
+												[ngStyle]="{
+													'color': rowData[col.field] === 'true' ? 'green' :
+															rowData[col.field] === 'false' ? 'red' : 'black'
+												}">
+												{{ rowData[col.field] === 'true' ? 'Valid' : rowData[col.field] === 'false' ? 'Invalid' : 'NA' }}
+											</span>
+										</td>
+									</tr>
+								</ng-template>
+								<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+									<tr>
+										<td [attr.colspan]="columns.length + 1">
+											<div class="no-record text-center">
+												<img src="assets/images/RecordNotFound.png" width="60" class="img-bg" />
+												<h6 class="text-sm mt-2 ml-n3">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}
+												</h6>
+											</div>
+										</td>
+									</tr>
+								</ng-template>
+							</p-table>
+						</div>
+						<!-- <div class="mb-3">
+							<p-table [columns]="partTable2" [value]="part?.productsResponse" [scrollable]="true" scrollDirection="both"
+								scrollWidth="100%">
+								<ng-template pTemplate="header" let-columns>
+									<tr>
+										<th *ngFor="let col of columns" style="font-size:0.875em;" [style]="{'width': col.width}">
+											{{getTranslation(col.header)}}
+										</th>
+									</tr>
+								</ng-template>
+								<ng-template pTemplate="body" let-rowData let-columns="columns">
+									<tr>
+										<td *ngFor="let col of columns" [style]="{'width': col.width}">
+											<span *ngIf="col.field !== 'barcodeResult'">
+												{{rowData[col.field] ? rowData[col.field]: 'NA' }}
+											</span>
+											<span *ngIf="col.field === 'barcodeResult'"
+												[ngStyle]="{
+													'color': rowData[col.field] === 'true' ? 'green' :
+															rowData[col.field] === 'false' ? 'red' : 'black'
+												}">
+												{{ rowData[col.field] === 'true' ? 'Valid' : rowData[col.field] === 'false' ? 'Invalid' : 'NA' }}
+											</span>
+										</td>
+									</tr>
+								</ng-template>
+								<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+									<tr>
+										<td [attr.colspan]="columns.length + 1">
+											<div class="no-record text-center">
+												<img src="assets/images/RecordNotFound.png" width="60" class="img-bg" />
+												<h6 class="text-sm mt-2 ml-n3">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}
+												</h6>
+											</div>
+										</td>
+									</tr>
+								</ng-template>
+							</p-table>
+						</div> -->
+						<p-table [columns]="partTable3" [value]="part?.partData" [scrollable]="true" scrollDirection="both"
+							scrollWidth="100%">
+							<ng-template pTemplate="header" let-columns>
+								<tr>
+									<th *ngFor="let col of columns" style="font-size:0.875em;" [style]="{'width': col.width}">
+										{{getTranslation(col.header)}}
+									</th>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="body" let-rowData let-columns="columns">
+								<tr>
+									<td *ngFor="let col of columns" [style]="{'width': col.width}">
+										<span *ngIf="col.field !== 'newBarcode'"> {{rowData[col.field] ? rowData[col.field]: 'NA'
+											}}</span>
+										<ng-container *ngIf="col.field === 'newBarcode'">
+											<span style="color: green" *ngIf="rowData.validateBarcode=='true'">{{rowData.newBarcode}}
+												<img src="assets/images/Frame.png" style="height: 22px;">
+											</span> <span style="color: red" *ngIf="rowData.validateBarcode=='false'">{{rowData.newBarcode}}
+												<img src="assets/images/Frame1.png" style="height: 22px;">
+											</span> <span *ngIf="rowData.validateBarcode == 'NA'">{{rowData.newBarcode}}</span>
+										</ng-container>
+									</td>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+								<tr>
+									<td [attr.colspan]="columns.length + 1">
+										<div class="no-record text-center">
+											<img src="assets/images/RecordNotFound.png" width="60" class="img-bg" />
+											<h6 class="text-sm mt-2 ml-n3">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}
+											</h6>
+										</div>
+									</td>
+								</tr>
+							</ng-template>
+						</p-table>
+					</div>
+					<!-- <div class="col-3">						
+						<div class="mb-5">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+							<div class="mt-3">
+								<app-display-images [imageURL]="imageURL[i]" [inboxDetails]="isDetailPage"></app-display-images>
+							</div>
+						</div>
+						<div class="mb-5">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Video Attachments')}}</strong>
+							<div class="mt-3">
+								<app-display-videos [detailvideo]="part?.communicationData[0]?.videoFile"></app-display-videos>
+							</div>
+						</div>
+						<div class="mb-3">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Good Part Images')}}</strong>
+							<div class="mt-3">
+								<app-display-images [imageURL]="getNewBarcodeImages(part?.communicationData[i]?.newBarcodeAttachments)" [inboxDetails]="isDetailPage"></app-display-images>
+							</div>
+						</div>
+					</div> -->
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="false">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(210, 77, 146, 0.15); color: #5860BA;">
+								<img src="assets/images/attachments.png" class="img-bg">
+							</span>
+							{{getTranslation('Attachments')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="flex border-bottom pb-0 pt-2">
+					<div class="col-12">					
+						<div class="mb-2">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Notes & Attachments')}}</strong>
+							<div  *ngIf="notes?.length" class="pl-3 pr-3  mt-2" style="border: 1px solid #ddd;border-bottom: unset;">
+								<div class="row" style="display: flex;border-bottom: 1px solid #ddd;">
+									<div class="col-3 pl-2 pr-2" style="border-right: 1px solid #ddd;">
+										<strong>{{getTranslation('Attachments')}}</strong>
+									</div>
+									<div class="col-2 pl-2 pr-2" style="border-right: 1px solid #ddd;">
+										<strong>{{getTranslation('Date/Time')}}</strong>
+									</div>
+									<div class="col-2 pl-2 pr-2" style="border-right: 1px solid #ddd;">
+										<strong>{{getTranslation('Uploaded By')}}</strong>
+									</div>
+									<div class="col-5 pl-2 pr-2">
+										<strong>{{getTranslation('Notes')}}</strong>
+									</div>
+								</div>
+								<div class="row" style="display: flex;border-bottom: 1px solid #ddd;" *ngFor="let note of this.notes">
+									<div class="col-3 pl-2 pr-2" style="border-right: 1px solid #ddd;display: grid;align-items: center;">
+										<div *ngFor="let file of getAttachmentList(note)">
+											<a href="{{file}}" target="_blank"><span style="word-break: break-all;">{{getFileName(file)}}</span></a>
+										</div>
+									</div>
+									<div class="col-2 pl-2 pr-2" style="border-right: 1px solid #ddd;display: grid;align-items: center;">
+										{{note.timeZone}}
+									</div>
+									<div class="col-2 pl-2 pr-2" style="border-right: 1px solid #ddd;display: grid;align-items: center;">
+										{{note.userType}}
+									</div>
+									<div class="col-5 pl-2 pr-2" style="display: grid;align-items: center;">
+										{{note.notes}}
+									</div>
+								</div>
+							</div>
+							<div class="col-12" *ngIf="!notes?.length">{{getTranslation('No attachment available.')}}</div>
+						</div>
+					</div>
+				</div>
+				<div class="flex border-bottom pb-0 pt-2" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'">
+					<div class="col-12">					
+						<div class="mb-2">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Pre-Checklist Image Attachments')}}</strong>
+							<div class="row pl-3 pr-3">
+								<div class="col-6 mt-3" style="display: inline-block;">
+									<strong class="ml-2">{{getTranslation('Defective Part Images')}}</strong>
+									<div class="mt-3">
+										<app-display-images [imageURL]="preCheckListImages" [inboxDetails]="isDetailPage"></app-display-images>
+									</div>
+								</div>
+								<div class="col-6 mt-3" style="display: inline-block;">
+									<strong class="ml-2">{{getTranslation('Good Part Images')}}</strong>
+									<div class="mt-3">
+										<app-display-images [imageURL]="preCheckListGoodPartImages" [inboxDetails]="isDetailPage"></app-display-images>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="mb-3">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Pre-Checklist Video Attachments')}}</strong>
+							<div class="mt-3">
+								<app-display-videos [detailvideo]="preCheckListVideos"></app-display-videos>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="flex border-bottom pb-0 pt-2" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'">
+					<div class="col-12">					
+						<div class="mb-2">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Post-Checklist Image Attachments')}}</strong>
+							<div class="mt-3" style="display: flex;">
+								<div>
+									<app-display-images [imageURL]="postCheckListImages" [inboxDetails]="isDetailPage"></app-display-images>
+								</div>
+							</div>
+						</div>
+						<div class="mb-3">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Post-Checklist Video Attachments')}}</strong>
+							<div class="mt-3">
+								<app-display-videos [detailvideo]="postCheckListVideos"></app-display-videos>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="flex border-bottom pb-0 pt-2" *ngIf="selecetedWoItem?.searchReqtype === 'Closed'">
+					<div class="col-6">					
+						<div class="mb-2">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Checkin Image Attachments')}}</strong>
+							<div class="mt-3" style="display: flex;">
+								<div>
+									<app-display-images [imageURL]="msnImage" [inboxDetails]="isDetailPage"></app-display-images>
+								</div>
+								<div class="ml-4" *ngIf="msnImage.length" [ngClass]="{'disable-icon': msnValue != null}"> 
+									<span class="icon-background like-icon" *ngIf="(msnValue == null || msnValue == 'true')" (click)="likeDislikeESDorMSN('msn', true)">
+  										<img width="40" height="40" style="cursor: pointer;" src="assets/images/like.png" >
+									</span>
+
+									<span class="icon-background dislike-icon" *ngIf="(msnValue == null || msnValue == 'false')" (click)="likeDislikeESDorMSN('msn', false)">
+  										<img width="45" height="45" style="cursor: pointer;" src="assets/images/dislike.png">
+									</span>
+								</div>
+							</div>
+							<div>
+								<div *ngIf="msnImage.length && msnValidationResult" style="color: green; margin-left: 30px; margin-top: 5px;">{{getTranslation('MSN validated')}}</div>
+								<div *ngIf="msnImage.length && !msnValidationResult" style="color: red;margin-left: 30px; margin-top: 5px;">{{getTranslation('MSN validation failed')}}</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-6">
+						<div class="mb-2">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('ESD Image Attachments')}}</strong>
+							<div class="mt-3" style="display: flex; align-items: baseline;">
+								<div>
+									<app-display-images [imageURL]="esdImage" [inboxDetails]="isDetailPage"></app-display-images>
+								</div>
+								<div class="ml-4" *ngIf="esdImage.length" [ngClass]="{'disable-icon': esdValue != null}"> 
+									<span class="icon-background like-icon" *ngIf="(esdValue == null || esdValue == 'true')" (click)="likeDislikeESDorMSN('esd', true)">
+  										<img width="40" height="40" style="cursor: pointer;" src="assets/images/like.png" >
+									</span>
+
+									<span class="icon-background dislike-icon" *ngIf="(esdValue == null || esdValue == 'false')" (click)="likeDislikeESDorMSN('esd', false)">
+  										<img width="45" height="45" style="cursor: pointer;" src="assets/images/dislike.png">
+									</span>
+								</div>
+							</div>
+							<div>
+								<div *ngIf="esdImage.length && esdBandDetect" style="color: green; margin-left: 30px; margin-top: 5px;">{{getTranslation('Wrist band detected')}}</div>
+								<div *ngIf="esdImage.length && !esdBandDetect" style="color: red;margin-left: 30px; margin-top: 5px;">{{getTranslation('Wrist band not detected')}}</div>
+							</div>
+							
+							
+						</div>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel *ngIf="selecetedWoItem?.searchReqtype === 'Closed'" [expanded]="false">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+							style="background-color:rgba(170,104,184,0.15); color: #AA68B8;">
+								<img src="assets/images/Issues Info.png" class="img-bg">
+							</span>
+							{{getTranslation('FSE Feedback')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="flex border-bottom pb-0 pt-2">
+					<div class="col-12">
+						<div class="mb-2"><img src="assets/images/Issues Info.png" style="height: 10px; width: 10px;"> <strong class="ml-2">{{getTranslation('About Lenovo')}}</strong></div>
+						<div class="mb-3 ml-3" *ngIf="!aboutLenovo?.length">{{getTranslation('There is no feedback available.')}}</div>
+						<div class="mb-3 ml-3 feedback-table" *ngIf="aboutLenovo.length">
+							<table>
+								<tr>
+									<th [width]="40">{{getTranslation('Reason')}}</th>
+									<th [width]="60">{{getTranslation('Comments')}}</th>
+								</tr>
+								<tr *ngFor="let item of aboutLenovo">
+									<td [width]="40">{{item.reason}}</td>
+									<td [width]="60">{{item.comments}}</td>
+								</tr>
+							</table>	
+						</div>				
+						<div class="mb-3 ml-3">
+							<img src="assets/images/attachments.png" style="height: 10px; width: 10px;"> <strong class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+							<div class="mt-3" style="display: flex;">
+								<div>
+									<app-display-images [imageURL]="fseFeedBackAboutLenovoImages" [inboxDetails]="isDetailPage"></app-display-images>
+								</div>
+							</div>
+						</div>
+						<div class="mb-3 ml-3">
+							<img src="assets/images/attachments.png" style="height: 10px; width: 10px;"> <strong class="ml-2">{{getTranslation('Video Attachments')}}</strong>
+							<div class="mt-3">
+								<app-display-videos [detailvideo]="fseFeedBackAboutLenovoVideos"></app-display-videos>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="flex border-bottom pb-0 pt-2">
+					<div class="col-12">	
+						<div class="mb-2"><img src="assets/images/Issues Info.png" style="height: 10px; width: 10px;"> <strong class="ml-2">{{getTranslation('About Customer')}}</strong></div>				
+						<div class="mb-3 ml-3" *ngIf="!aboutCustomer?.length">{{getTranslation('There is no feedback available.')}}</div>
+						<div class="mb-3 ml-3 feedback-table" *ngIf="aboutCustomer.length">
+							<table>
+								<tr>
+									<th [width]="40">{{getTranslation('Reason' )}}</th>
+									<th [width]="60">{{getTranslation('Comments')}}</th>
+								</tr>
+								<tr *ngFor="let item of aboutCustomer">
+									<td [width]="40">{{item.reason}}</td>
+									<td [width]="60">{{item.comments}}</td>
+								</tr>
+							</table>	
+						</div>
+						<div class="mb-3 ml-3">
+							<img src="assets/images/attachments.png" style="height: 10px; width: 10px;"> <strong class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+							<div class="mt-3" style="display: flex;">
+								<div>
+									<app-display-images [imageURL]="fseFeedBackAboutCustomerImages" [inboxDetails]="isDetailPage"></app-display-images>
+								</div>
+							</div>
+						</div>
+						<div class="mb-3 ml-3">
+							<img src="assets/images/attachments.png" style="height: 10px; width: 10px;"> <strong class="ml-2">{{getTranslation('Video Attachments')}}</strong>
+							<div class="mt-3">
+								<app-display-videos [detailvideo]="fseFeedBackAboutCustomerVideos"></app-display-videos>
+							</div>
+						</div>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel *ngIf="selecetedWoItem?.searchReqtype === 'Closed' && checkoutLongitude && checkoutLatitude" [expanded]="false">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(170,104,184,0.15); color: #AA68B8;">
+								<i class="ri-user-location-fill"></i>
+							</span>
+							{{getTranslation('FSE Checkout Location')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="user-location">
+					<div class="grid grid-nogutter mb-3 text-13">
+						<div class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="wflex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation('Customer Service Report Email')}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{this.fseJobDetails?.customerAlternateEmail ? this.fseJobDetails.customerAlternateEmail : (this.fseJobDetails?.customerEmail || 'NA')}}</div>
+							</div>
+						</div>
+					</div>
+					<iframe *ngIf="this.mapsURL" style="height: calc(100vh - 66px);" [src]='mapsURL | safe' width="100%" height="100%" frameborder="0"
+        				allowfullscreen webkitallowfullscreen mozallowfullscreen>
+    				</iframe>
+					<div id="map" *ngIf="!this.mapsURL" style="width:100%;height:400px;"></div>
+				</div>
+			</mat-expansion-panel>
+		</mat-accordion>
+	</div>
+
+	<div class="col-4 pl-4 pt-3 pr-0">
+		<h6 class="mb-3">{{getTranslation('Case/WO Change Log')}}</h6>
+		<p-timeline [value]="historyDetails" align="left">
+			<ng-template pTemplate="marker" let-history>
+				<span class="custom-marker">
+					<!-- <i class="pi pi-calendar"></i> -->
+					<img src="assets/images/dot.png" width="55px" />
+				</span>
+			</ng-template>
+			<ng-template pTemplate="content" let-history>
+				<div class="surface-100 border-400 mb-4 shadow-2 border-left-3 border-round-md p-3">
+					<div class="mb-2 text-900 text-sm">
+						<span class="font-weight-bold">{{getTranslation('Updated By')}}: </span>
+						<span> {{history.updatedBy}}</span>
+					</div>
+					<div class="mb-2 text-900 text-sm">
+						<span class="font-weight-bold">{{getTranslation('Status')}}: </span>
+						<span> {{history.msdStatusLabel}}</span>
+					</div>
+					<div class="mb-2 text-900 text-13 text-primary"><i class="pi pi-calendar"></i> {{history.timeZone}}
+					</div>
+					<div class="mb-2 text-900 text-sm" *ngIf="history.initialAppointmentDateTime">
+						<span class="font-weight-bold">{{getTranslation('Initial Appointment Date')}}: </span>
+						<span> {{history.initialAppointmentDateTime}}</span>
+					</div>
+					<div class="mb-2 text-900 text-sm" *ngIf="history.rescheduledInputDateTime">
+						<span class="font-weight-bold">{{getTranslation('Rescheduled Input Date')}}: </span>
+						<span> {{history.rescheduledInputDateTime}}</span>
+					</div>
+					<!-- <div class="mb-1 text-900 text-13 text-primary"><i class="pi pi-calendar"></i> {{history.appoinmentDate}}, {{history.appoinmentTime}}</div> -->
+					<div class="mt-2 mb-1 text-900 text-13" style="width: 82%;">
+						<div  *ngIf="history.reason || history.reasonOthers">
+							<span class="font-weight-bold">{{getTranslation('Reason')}}: </span>
+							<span> {{showReason(history)}}</span>
+						</div>
+					</div>
+					<div><span class="customer-status" [ngStyle]="{ 'color': history?.customerAction === 'Rejected' ? 'red' : (history?.customerAction === 'Accepted' ? 'green' : '#007bff')  }" >{{history?.customerAction}}</span></div>
+					<div class="mt-2 mb-1 text-900 text-13" style="width: 72%;" *ngIf="history.notes">
+						<div>
+							<span class="font-weight-bold">{{getTranslation('Notes')}}: </span>
+							<span> {{history.notes}}</span>
+						</div>
+					</div>
+				</div>
+			</ng-template>
+		</p-timeline>
+	</div>
+</div>
+<work-order-dialog *ngIf="woDialog" [woDialog]="woDialog" [fseJobDetails]="this.fseJobDetails" [historyDetails]="this.historyDetails" [woItem]="woItem"
+	(notify)="hideDialog($event)"></work-order-dialog>
+<app-loader *ngIf="isLoading"></app-loader>

@@ -1,0 +1,162 @@
+<div class="work-order-table">
+	<p-table #dt1 [value]="userList"  [lazy]="true"  [paginator]="true" [rows]="this.pageSize" class="mb-0 text-sm" [showCurrentPageReport]="true" [(first)]="this.first"
+	  currentPageReportTemplate=" {{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+	  [rowsPerPageOptions]="[20,50,100]" [totalRecords]="totalRecords" responsiveLayout="scroll" [loading]="isLoading" [autoLayout]="true" [responsive]="true" [showPageLinks]="false" [showFirstLastIcon]="false"
+	  [customSort]="false" (onLazyLoad)="paginate($event)">
+      <ng-template pTemplate="caption">
+        <div class="flex flex-row flex-wrap column-gap-3 row-gap-2 mb-1 text-sm">
+			<div>
+				<div>{{getTranslation(commonMessages.LABEL.ISSUES_DATE)}}</div>
+				<input type="text" name="calendar" #calendar="ngModel" ngxDaterangepickerMd
+					[(ngModel)]="calenderDate" [showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+					(ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+					[maxDate]="getMaxDate()" [minDate]="getMinDate()" placeholder="{{getdefaultDate}}"
+					class="form-control w-12rem text-sm filter-control"
+					[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}">
+			</div>
+			<div>
+				<div>{{getTranslation(commonMessages.LABEL.APOS_FILTER )}}</div>
+				<input type="text" (keyup)="applyCombineFilter(combinedFilter, 'contains')"
+					placeholder="{{getTranslation(commonMessages.LABEL.SEARCH )}} {{getTranslation(commonMessages.LABEL.APOS_FILTER )}}"
+					class="form-control text-sm filter-control" [(ngModel)]="combinedFilter">
+			</div>
+            <div *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'">
+                <div>{{getTranslation(commonMessages.LABEL.VENDOR)}}</div>
+                <select class="form-control text-sm filter-control" [(ngModel)]="vendorFilter"
+                    (change)="applyDropdownfilter(vendorFilter, 'primaryVendor', 'contains')">
+                    <option value="">{{getTranslation(commonMessages.LABEL.SELECT )}}
+                        {{ getTranslation(commonMessages.LABEL.VENDOR ) | lowercase }}</option>
+                    <option [hidden]="countryFilter ?  countryFilter !== vendor.countryCode : false"
+                        *ngFor="let vendor of vendorList" [ngValue]="vendor.vendorName">{{
+                        vendor.vendorName }}</option>
+                </select>
+            </div>
+            <div *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'">
+                <div>{{getTranslation(commonMessages.LABEL.SUB_VENDOR)}}</div>
+                <select class="form-control text-sm filter-control" [(ngModel)]="subVendorFilter"
+                    (change)="applyDropdownfilter(subVendorFilter, 'serviceProviderId', 'contains')">
+                    <option value="">{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{ getTranslation(commonMessages.LABEL.SUB_VENDOR ) | lowercase}}</option>
+                    <option
+                        [hidden]="(countryFilter ?  countryFilter !== subVendor.countryCode : false) || (vendorFilter ?  vendorFilter !== subVendor.vendorName : false)"
+                        *ngFor="let subVendor of subVendorIdList" [ngValue]="subVendor.subVendorId">{{
+                        subVendor.subVendorId
+                        }}</option>
+                </select>
+            </div>
+            <div>
+                <div>&nbsp;</div>
+                <button style="padding-bottom: 0.36rem !important;"
+                    class="pt-1 p-button-sm p-button-outlined p-button-secondary border-300 text-900 mt-1" pButton
+                    pRipple (click)="reset()" icon="ri-refresh-line text-base" label=""
+                    pTooltip="{{getTranslation(commonMessages.LABEL.RESET)}}"></button>
+            </div>
+            <div>
+                <div>&nbsp;</div>
+                <button style="padding-bottom: 0.36rem !important;"
+                    class="pt-1 p-button-sm p-button-outlined p-button-secondary border-300 text-900 mt-1" pButton
+                    pRipple (click)="getAPOSDate(true)" icon="ri-download-2-line text-base" label=""
+                    pTooltip="{{getTranslation('Excel')}}"></button>
+            </div>
+        </div>
+      </ng-template>
+	  <ng-template pTemplate="header">
+	    <tr>
+	      <th pSortableColumn="wo" class="text-sm">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.wo)}}
+	        </div>
+	      </th>
+	      <th pSortableColumn="msn">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.msn)}}
+	        </div>
+	      </th>
+	      <th pSortableColumn="fseName">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.fseName)}}
+	        </div>
+	      </th>
+	      <th pSortableColumn="vendorId">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.vendorId)}}
+	        </div>
+	      </th>
+	      <th pSortableColumn="vendorName">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.vendorName )}}
+	        </div>
+	      </th>
+	      <th pSortableColumn="customerName">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.customerName)}}
+	        </div>
+	      </th>
+		  <th pSortableColumn="customerEmail">
+			<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.customerEmail)}}
+		  </div>
+		</th>
+	      <th pSortableColumn="customerMobileNo">
+	      	<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.customerMobileNo )}}
+	        </div>
+	      </th>
+		  <th pSortableColumn="requestedDatetime">
+			<div class="flex align-items-top justify-content-left text-left">{{getTranslation(tableHeader.requestedDatetime)}}
+		  </div>
+		</th>
+	    </tr>
+	    <!-- <tr>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'userFullName', 'contains')"
+	          placeholder="Search by Engineer Name" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'userRegion', 'contains')"
+	          placeholder="Search by Region" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'userCountryId', 'contains')"
+	          placeholder="Search by Country" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'userCity', 'contains')" placeholder="Search by City"
+	          class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input style="min-width: 200px;" pInputText type="text" (input)="applyfilter($event, 'userEmail', 'contains')"
+	          placeholder="Search by E-mail ID" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input style="min-width: 150px;" pInputText type="text" (input)="applyfilter($event, 'userName', 'contains')"
+	          placeholder="Search by Vendor Name" class="p-column-filter text-xs">
+	      </th>
+	      <th>
+	        <input pInputText type="text" (input)="applyfilter($event, 'userSubvendorId', 'contains')"
+	          placeholder="Search by Vendor ID" class="p-column-filter text-xs">
+	      </th>
+		  <th style="min-width: 100px;">
+	        <input style="min-width: 100px;" pInputText type="text" (input)="applyfilter($event, 'status', 'contains')"
+	          placeholder="Search by Status" class="p-column-filter text-xs">
+	      </th>
+	    </tr> -->
+	  </ng-template>
+	  <ng-template pTemplate="emptymessage" let-visit_communication>
+	    <tr>
+	      <td colspan="9">
+	        <div class="no-record">
+				<img src="assets/images/RecordNotFound.png" width="120"
+					class="img-bg" />
+				<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+			</div>
+	      </td>
+	    </tr>
+	  </ng-template>
+	  <ng-template pTemplate="body" let-getManageIdReport>
+	    <tr>
+	      <td>{{getManageIdReport?.wo}}</td>
+	      <td>{{getManageIdReport?.msn}}</td>
+	      <td>{{getManageIdReport?.fseName}}</td>
+	      <td>{{getManageIdReport?.vendorId}}</td>
+		  <td [pTooltip]="getManageIdReport?.vendorName" tooltipPosition="top">{{getManageIdReport?.vendorName}}</td>
+	      <td [pTooltip]="getManageIdReport?.customerName" tooltipPosition="top">{{getManageIdReport?.customerName}}</td>
+	      <td [pTooltip]="getManageIdReport?.customerEmail" tooltipPosition="top">{{getManageIdReport?.customerEmail}}</td>
+	      <td>{{getManageIdReport?.customerMobileNo}}</td>
+		  <td>{{getManageIdReport?.requestedDatetime}}</td>
+	    </tr>
+	  </ng-template>
+	</p-table>
+</div>

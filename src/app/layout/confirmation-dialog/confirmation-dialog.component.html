@@ -1,0 +1,28 @@
+<div class="confirmation-dialog">
+	<p-dialog [(visible)]="visibleDialog" [modal]="true" [closable]="false" styleClass=""
+		[breakpoints]="{'960px': '60vw', '640px': '80vw'}" [style]="{'width': '27vw'}">
+		<ng-template pTemplate="header">
+			<div class="p-dialog-header-icons ng-tns-c100-16">
+				<button type="button" (click)="cancel()" pripple="" class="p-ripple p-element p-dialog-header-icon p-dialog-header-close p-link" tabindex="-1">
+					<span class="p-dialog-header-close-icon pi pi-times"></span>
+				</button>
+			</div>
+		</ng-template>
+		<ng-template pTemplate="content">
+			<div class="row">
+				<div class="col-md-12 text-sm">
+					<h1 class="my-1 text-center">
+						<i class="ri-information-line"></i>
+					</h1>
+					<div class="text-center">{{getTranslation(message)}}</div>
+					<div class="mt-4 text-center">
+						<button class="p-button-sm p-button-outlined p-button-info mr-2 px-6"
+							type="button" pButton label="{{getTranslation('No')}}" (click)="cancel()"> </button>
+						<button class="p-button-sm px-6" type="button" pButton
+							label="{{getTranslation('yes' )}}" (click)="onConfirm()"> </button>
+					</div>
+				</div>				
+			</div>
+		</ng-template>
+	</p-dialog>
+</div>

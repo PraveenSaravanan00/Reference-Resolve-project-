@@ -1,0 +1,234 @@
+<section *ngIf="route.children.length === 0">
+<ng-template #content let-modal>
+<div class="modal-header d-flex justify-content-start align-items-center px-4">
+	<div class="mr-auto">
+		<h5 class="modal-title">{{getTranslation('Filters')}}</h5>
+	</div>
+	<div>
+		<!-- <span class="text-info cursor-pointer mr-2" (click)="clear()">{{getTranslation('Reset')}}</span> -->
+		<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+	</div>	
+</div>
+<div class="text-sm px-5 modal-body">
+    <form [formGroup]="filterForm">
+    	<div class="form-group">
+			<label class="text-xs font-weight-bold">{{getTranslation('Choose Date')}}</label>
+	    	<input type="text" formControlName="calendar" readonly ngxDaterangepickerMd
+	           [(ngModel)]="getdate" [showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+	           (ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+	           [showClearButton]="false" [maxDate]="disabledDate" placeholder="  choose date..."
+	           class="form-control text-sm" [locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}"
+	           name="calender">
+	       <i class="fa fa-calendar form-control-feedback"></i>
+		</div>
+        <div class="form-group">
+			<label class="text-xs font-weight-bold">MSN#</label>
+			<input type="text" class="form-control text-sm" placeholder="MSN#" id="msn" formControlName="msn">
+		</div>
+		<div class="form-group">
+			<label class="text-xs font-weight-bold">{{getTranslation('WO#')}}</label>
+         	<input type="text" class="form-control text-sm" placeholder="{{getTranslation('WO#')}}" id="wo" formControlName="wo">
+		</div>
+		<div class="form-group">
+            <label class="text-xs font-weight-bold">{{getTranslation('Vendors')}}</label>
+	        <select class="form-control text-sm" formControlName="vendor">
+	            <option value="">{{getTranslation('Select')}}</option>
+	            <option *ngFor="let vendor of filters?.vendorList" value="{{vendor}}">
+	                {{vendor}}</option>
+	        </select>
+		</div>
+		<div class="mt-4 text-right">
+			<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+				(click)="search(filterForm)">{{getTranslation('Submit')}}</button>
+		</div>
+	</form>
+</div>
+</ng-template>
+    <!--Table Start  -->
+    <div class="work-order-table">
+        <p-table #dt1 [value]="reportData" [paginator]="true" [rows]="10" class="mb-0 text-sm"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+            [rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true" [responsive]="true" responsiveLayout="scroll"
+            [scrollable]="true" [loading]="isLoading" (sortFunction)="customSort($event)" [customSort]="true" 
+            sortField="surveyGeneratedDate" [sortOrder]="-1">
+            <ng-template pTemplate="caption">
+                <div class="table-header clearfix">
+                    <button style="padding-bottom: 0.36rem !important;" class="float-right pt-1 p-button-sm p-button-outlined p-button-secondary mt-1 ml-2" pButton style="align-items: baseline;"
+					    pRipple (click)="clear(true)" label="" icon="ri-refresh-line" pTooltip="Reset"></button>
+                    <button class="float-right ml-2 p-button-sm p-button-outlined p-button-success" pButton
+                        (click)="downloadExcel()" type="button" label="{{getTranslation('Excel')}}" icon="pi pi-download"></button>
+                    <button class="float-right ml-2 p-button-sm p-button-outlined" pButton pRipple
+                        (click)="showModalDialog(content)" icon="pi pi-filter" label="{{getTranslation('Filter')}}"></button>
+                </div>
+            </ng-template>
+            <ng-template pTemplate="header">
+                <tr>
+                    <th pSortableColumn="workOrder">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Work Order#')}}'
+                            <p-sortIcon field="workOrder"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="msn">
+                        <div class="flex align-items-top justify-content-left text-left">MSN#
+                            <p-sortIcon field="msn"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="customerName">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Customer Name')}}
+                            <p-sortIcon field="customerName"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="emailId">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Email ID')}}
+                            <p-sortIcon field="emailId"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="surveyGeneratedDate">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Date')}}
+                            <p-sortIcon field="surveyGeneratedDate"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="fseName">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('FSE Name')}}
+                            <p-sortIcon field="fseName"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="fseCountry">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Country')}}
+                            <p-sortIcon field="fseCountry"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="region">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Region')}}
+                            <p-sortIcon field="region"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th pSortableColumn="vendorName">
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Vendor Name')}}
+                            <p-sortIcon field="vendorName"></p-sortIcon>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Question 1')}}
+                            <img src="assets/images/question-tooltip.png" width="20px" placement="top"
+                                class="cursor-pointer pl-1 align-self-center" triggers="click" [autoClose]="'outside'"
+                                [ngbTooltip]="questions.question1" container="body" tooltipClass="question-tooltip" />
+                        </div>
+                    </th>
+                    <th>
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Question 2')}}
+                            <img src="assets/images/question-tooltip.png" width="20px" placement="top"
+                                class="cursor-pointer pl-1 align-self-center" triggers="click" [autoClose]="'outside'"
+                                [ngbTooltip]="questions.question2" container="body" tooltipClass="question-tooltip" />
+                        </div>
+                    </th>
+                    <th>
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Question 3')}}
+                            <img src="assets/images/question-tooltip.png" width="20px" placement="top"
+                                class="cursor-pointer pl-1 align-self-center" triggers="click" [autoClose]="'outside'"
+                                [ngbTooltip]="questions.question3" container="body" tooltipClass="question-tooltip" />
+                        </div>
+                    </th>
+                    <th>
+                        <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Comments')}}
+                        </div>
+                    </th>
+                </tr>
+                <tr>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'workOrder', 'contains')"
+                            placeholder="{{getTranslation('Search by WO')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'msn', 'contains')"
+                            placeholder="{{getTranslation('Search by MSN')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'customerName', 'contains')"
+                            placeholder="{{getTranslation('Search by Customer Name')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'emailId', 'contains')"
+                            placeholder="{{getTranslation('Search by Email ID')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'surveyGeneratedDate', 'contains')"
+                            placeholder="{{getTranslation('Search by Date')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'fseName', 'contains')"
+                            placeholder="{{getTranslation('Search by FSE Name')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'fseCountry', 'contains')"
+                            placeholder="{{getTranslation('Search by Country Name')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'region', 'contains')"
+                            placeholder="{{getTranslation('Search by Region Name')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'vendorName', 'contains')"
+                            placeholder="{{getTranslation('Search by Vendor Name')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'question1', 'contains')"
+                            placeholder="{{getTranslation('Search by Question 1')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'question2', 'contains')"
+                            placeholder="{{getTranslation('Search by Question 2')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText type="text" (input)="applyfilter($event, 'question3', 'contains')"
+                            placeholder="{{getTranslation('Search by Question 3')}}" class="p-column-filter text-xs">
+                    </th>
+                    <th>
+                        <input pInputText style="min-width: 300px;" type="text"
+                            (input)="applyfilter($event, 'comments', 'contains')" placeholder="{{getTranslation('Search by Comments')}}"
+                            class="p-column-filter text-xs">
+                    </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage" let-visit_communication>
+                <tr>
+                    <td colspan="9">
+                        <div class="no-record">
+						<img src="assets/images/RecordNotFound.png" width="120"
+							class="img-bg" />
+						<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+					</div>
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-reportData>
+                <tr>
+                    <td>{{reportData?.workOrder}}</td>
+                    <td>{{reportData?.msn}}</td>
+                    <td>{{reportData?.customerName}}</td>
+                    <td>{{reportData?.emailId}}</td>
+                    <td>{{reportData?.surveyGeneratedDate}}</td>
+                    <td>{{reportData?.fseName}}</td>
+                    <td>{{reportData?.fseCountry}}</td>
+                    <td>{{reportData?.region}}</td>
+                    <td>{{reportData?.vendorName}}</td>
+                    <td>{{reportData?.question1}}</td>
+                    <td>{{reportData?.question2}}</td>
+                    <td>{{reportData?.question3}}</td>
+                    <td style="min-width: 300px;">
+                        <span *ngIf="reportData.comments?.length > 50" class="cursor-pointer"
+                            [ngbTooltip]="reportData?.comments" tooltipClass="tooltip-comments" placement="top"
+                            triggers="click" [autoClose]="'outside'" container="body">
+                            {{reportData?.comments | slice: 0:50}} {{reportData?.comments.length > 50 ? '...': null}}
+                        </span>
+                        <span *ngIf="reportData.comments?.length <= 50">
+                            {{reportData?.comments || 'NA'}}
+                        </span>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</section>
+<router-outlet></router-outlet>

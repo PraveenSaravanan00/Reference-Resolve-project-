@@ -1,0 +1,90 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<form [formGroup]="vendorForm"  *ngIf="Role==='Approver'">
+	<div class="flex flex-row mb-4 text-sm">
+		<div>
+			<div class="mb-1">{{getTranslation('Vendor Name')}}</div>
+			<select class="form-control text-sm filter-control pl-2" formControlName="vendorName" [(ngModel)]="vendorname"
+				(change)="applist($event)">
+				<option value="">{{getTranslation('Select')}}</option>
+				<option *ngFor="let list of list" value="{{list}}">{{list}}</option>
+			</select>
+			<div *ngIf="applisterror">
+				<p class="form-text" style="color: red">{{getTranslation('Vendor Name is Required')}}</p>
+			</div>
+		</div>
+		<div class="ml-2">
+			<div class="mb-1">&nbsp;</div>
+			<button class="btn btn-primary text-sm" type="submit"
+				[disabled]="vendorForm.invalid" (click)="vendor()">
+				<span class="pi pi-search"></span> {{getTranslation('Search')}}
+			</button>
+		</div>
+	</div>
+</form>
+<div class="pb-3" style="min-height: 380px !important;" *ngIf="show">
+	<form [formGroup]="searchvendorForm">
+		<div class="flex flex-row mb-4 text-sm">
+			<div>
+				<input type="text" class="form-control text-sm filter-control" formControlName="vendor" placeholder="{{getTranslation('Search by Vendor ID')}}">
+			</div>
+			<div class="ml-2">
+				<button class="btn btn-primary text-sm" type="button" [disabled]="searchvendorForm.invalid"  (click)="getSubVendorrFields()"><span class="pi pi-search"></span> {{getTranslation('Search')}}</button>
+			</div>
+		</div>
+	</form>
+  	<div *ngIf="subvendorBox === true">
+    	<form [formGroup]="subvendorForm">
+			<div class="row">
+			    <div class="col-md-6">
+			        <label class="text-sm">{{ getTranslation('City') }}</label>
+			        <input type="text" class="form-control text-sm" placeholder="City" formControlName="city">
+			        <span  class="form-text" style="color:red;font-size:14px"
+			        *ngIf="subvendorForm.controls.city.touched && subvendorForm.controls.city.errors?.required ">
+			        {{getTranslation('City is Required')}}
+			      </span>
+			    </div>
+			    <div class="col-md-6">
+			        <label class="text-sm">{{getTranslation('Vendor Type')}}</label>
+			       <select class="form-control text-sm" formControlName="vendorType" [(ngModel)]="vendorType1" (change)="venType($event)" >
+			        <option value="">{{getTranslation('Select')}}</option>
+			        <option value="consumer">{{getTranslation('Consumer')}}</option>
+			         <option value="commercial">{{getTranslation('Commercial')}}</option>
+			         <option value="both">{{getTranslation('Both')}}</option>
+			       </select>
+			       <span *ngIf="venTypeerror">
+			        <p class="form-text" style="color:red">{{getTranslation('Vendor Type is Required')}}</p>
+			       </span>
+			    </div>
+    		</div>
+    		<div class="row mt-3">
+			    <div class="col-md-6">
+			    	<label class="text-sm">{{getTranslation('Vendor System Type')}}</label>
+			       	<select class="form-control text-sm" formControlName="vendorsystype" [(ngModel)]="vendorsystype1"  (change)="vensysType($event)">
+			       		<option value="">{{getTranslation('Select')}}</option>
+			        	<option value="AP">AP</option>
+			         	<option value="AWSP">AWSP</option>
+			         	<option value="MSD">MSD</option>
+			         	<option value="MTSA">MTSA</option>
+			       	</select>
+			       	<div *ngIf=" vensysTypeerror">
+			        	<p class="form-text" style="color:red">{{getTranslation('Vendor System Type is Required')}}</p>
+			      	</div>
+			    </div>
+    			<div class="col-md-6">
+			        <label class="text-sm">{{getTranslation('Email ID')}}</label>
+			        <input type="text" class="form-control text-sm" placeholder="{{getTranslation('Email ID')}}" formControlName="email">
+			        <span  class="form-text" style="color:red;font-size:14px"
+			        *ngIf="subvendorForm.controls.email.touched && subvendorForm.controls.email.errors?.required ">
+			        {{getTranslation('Email ID is Required')}}
+			      	</span>
+    				<span  class="form-text"  style="color:red;font-size:14px" *ngIf="subvendorForm.controls.email.errors?.pattern ">
+						{{getTranslation('Please Enter Valid Email ID')}}
+    				</span>
+      			</div>
+      			<div class="col-md-12 mt-4">
+        			<button type="submit" style="background: #3E8DDD;float: right;" class="btn btn-primary" [disabled]="subvendorForm.invalid" (click)="addSubVendor()">{{getTranslation('Submit')}}</button>
+      			</div>
+   			</div>
+  		</form>  
+	</div>
+</div>

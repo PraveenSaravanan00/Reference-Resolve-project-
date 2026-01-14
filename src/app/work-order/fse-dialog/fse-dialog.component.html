@@ -1,0 +1,49 @@
+<div class="fse-dialog">
+    <p-dialog [(visible)]="fseDialog" [modal]="true" styleClass="" [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+        [style]="{'width': '33vw'}" (onHide)="cancel()">
+        <!-- <ng-template pTemplate="header"> -->
+            <!-- <h6 class="mb-0">{{ woItemDetail.profiencyMatch ? workOrderMessages.LABEL.FSE_ASSIGN :
+                workOrderMessages.LABEL.ATTENTION}}
+            </h6> -->
+        <!-- </ng-template> -->
+        <ng-template pTemplate="content">
+            <div class="row">
+                <div class="col-md-12 text-sm" *ngIf="!woItemDetail.profiencyMatch">
+                    <h6 class="mb-1 mt-2 text-center"><i class="pi pi-exclamation-triangle text-7xl text-danger"></i></h6>
+                    <h6 class="mb-2 text-center">
+                        {{ woItemDetail.profiencyMatch ? getTranslation(workOrderMessages.LABEL.FSE_ASSIGN) :
+                        getTranslation(workOrderMessages.LABEL.ATTENTION)}}
+                    </h6>
+                    
+                    <div *ngIf="woItemDetail.searchReqtype === 'Assigned'" class="text-center fw-bolder mb-2"
+                        style="font-weight: bold;">{{getTranslation(workOrderMessages.MESSAGE.NEW_FSE_ASSIGN_MSG)}}</div>
+                    <div class="text-center px-2" style="font-size: 13px;">{{getTranslation(workOrderMessages.MESSAGE.FSE_ATTENTION_MSG)}}</div>
+                    <div class="mt-3 text-center">
+                        <button class="p-button-sm p-button-outlined p-button-info px-2 mr-2 text-xs" type="button"
+                            pButton label="{{getTranslation(workOrderMessages.LABEL.SELECT_ANOTHER_FSE)}}" (click)="cancel()"> </button>
+                        <button class="p-button-sm px-2 text-xs" type="button" pButton
+                            label="{{getTranslation(workOrderMessages.LABEL.CONTINUE_FSE)}}" (click)="assignedFSE()"> </button>
+                    </div>
+                </div>
+                <div class="col-md-12 text-sm" *ngIf="woItemDetail.profiencyMatch">
+                	<h6 class="mb-1 mt-2 text-center"><i class="pi pi-check text-7xl text-success"></i></h6>
+                    <h6 class="text-center mb-4 text-success">{{getTranslation(workOrderMessages.LABEL.PROFICIENCY_MATCHED)}}
+                    </h6>
+                    <div *ngIf="woItemDetail.searchReqtype === 'Assigned'" class="text-center mb-2"
+                        style="font-weight: bold;">{{getTranslation(workOrderMessages.MESSAGE.NEW_FSE_ASSIGN_MSG)}}</div>
+                    <div class="text-center px-3">{{woItemDetail.searchReqtype === 'Assigned' ?
+                        getTranslation(workOrderMessages.MESSAGE.FSE_ASSIGN_MSG1) : getTranslation(workOrderMessages.MESSAGE.FSE_ASSIGN_MSG )}}</div>
+                    <div class="mt-5 text-center">
+                        <button *ngIf="woItemDetail.searchReqtype === 'Assigned'"
+                            class="p-button-sm p-button-outlined p-button-info mr-2 px-6" type="button"
+                            pButton label="{{getTranslation(commonMessages.LABEL.NO)}}" (click)="cancel()"></button>
+                        <button class="p-button-sm px-6" type="button" pButton
+                            label="{{woItemDetail.searchReqtype === 'Assigned' ? getTranslation(commonMessages.LABEL.YES ) :  getTranslation(commonMessages.LABEL.SUBMIT )}}"
+                            (click)="assignedFSE()"></button>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+        <app-loader *ngIf="isLoading"></app-loader>
+    </p-dialog>
+</div>

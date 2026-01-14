@@ -1,0 +1,358 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="flex flex-row mb-3 text-sm">
+	<div>
+		<input placeholder="{{getTranslation('WO#')}}" class="form-control text-sm filter-control" name="sonumber" [(ngModel)]="sonumber">
+	</div>
+	<div class="ml-2">
+		<button class="btn btn-primary text-sm" type="button" (click)="loadSoSearch()">
+			<span class="pi pi-search"></span> {{getTranslation('Search')}}
+		</button>
+	</div>
+</div>
+<!-- Table View -->
+<div class="work-order-table">
+    <p-table #dt1 [value]="rplReportData" [paginator]="true" [rows]="10" class="mb-0 text-sm"
+        [showCurrentPageReport]="true" currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+        [rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true" [responsive]="true" responsiveLayout="scroll"
+        [scrollable]="true" (sortFunction)="customSort($event)" [customSort]="true" sortField="caseRequestDate" [sortOrder]="-1">
+
+        <ng-template pTemplate="header">
+            <tr>
+                <th pSortableColumn="machineSerialNumber">
+                    <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Serial Number')}}
+                        <p-sortIcon field="machineSerialNumber"></p-sortIcon>
+                    </div>
+                </th>
+                <th pSortableColumn="soNumber">
+                    <div class="flex align-items-top justify-content-left text-left">{{getTranslation('WO Number')}}
+                        <p-sortIcon field="soNumber"></p-sortIcon>
+                    </div>
+                </th>
+                <th pSortableColumn="machineTypeFourdigital">
+                    <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Machine Type')}}
+                        <p-sortIcon field="machineTypeFourdigital"></p-sortIcon>
+                    </div>
+                </th>
+                <th pSortableColumn="caseRequestDate" style="min-width: 185px;">
+                    <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Request Date & Time')}}
+                        <p-sortIcon field="caseRequestDate"></p-sortIcon>
+                    </div>
+                </th>
+                <th pSortableColumn="milkwayRunStatus">
+                    <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Milk Run')}}
+                        <p-sortIcon field="milkwayRunStatus"></p-sortIcon>
+                    </div>
+                </th>
+                <th pSortableColumn="city">
+                    <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Location')}}
+                        <p-sortIcon field="city"></p-sortIcon>
+                    </div>
+                </th>
+                <th pSortableColumn="actionCount" style="min-width: 210px;">
+                    <div class="flex align-items-top justify-content-left text-left">{{getTranslation('Action Taken / Total Parts')}}
+                        <p-sortIcon field="actionCount"></p-sortIcon>
+                    </div>
+                </th>
+                <th pSortableColumn="finalCaseStatus">
+                    <div class="flex align-items-top justify-content-left text-left">cols
+                        <p-sortIcon field="finalCaseStatus"></p-sortIcon>
+                    </div>
+                </th>
+            </tr>
+            <tr>
+                <th>
+                    <input pInputText type="text"
+                        (input)="applyfilter($event, 'machineSerialNumber', 'contains')"
+                        placeholder="{{getTranslation('Search by Serial Number')}}" class="p-column-filter text-xs">
+                </th>
+                <th>
+                    <input pInputText type="text" (input)="applyfilter($event, 'soNumber', 'contains')"
+                        placeholder="{{getTranslation('Search by WO Number')}}" class="p-column-filter text-xs">
+                </th>
+                <th>
+                    <input pInputText type="text"
+                        (input)="applyfilter($event, 'machineTypeFourdigital', 'contains')"
+                        placeholder="{{getTranslation('Search by Machine Type')}}" class="p-column-filter text-xs">
+                </th>
+                <th>
+                    <input pInputText type="text" (input)="applyfilter($event, 'caseRequestDate', 'contains')"
+                        placeholder="{{getTranslation('Search by Request Date & Time')}}" class="p-column-filter text-xs">
+                </th>
+                <th>
+                    <input pInputText type="text" (input)="applyfilter($event, 'milkwayRunStatus', 'contains')"
+                        placeholder="{{getTranslation('Search by Milk Run')}}" class="p-column-filter text-xs">
+                </th>
+                <th>
+                    <input pInputText type="text" (input)="applyfilter($event, 'city', 'contains')"
+                        placeholder="{{getTranslation('Search by Location')}}" class="p-column-filter text-xs">
+                </th>
+                <th style="min-width: 185px;">
+                     <input pInputText type="text" (input)="applyfilter($event, 'actionCount', 'contains')"
+                         placeholder="{{getTranslation('Search by Action Taken / Total Parts' )}}" class="p-column-filter text-xs">
+                 </th>
+                 <th>
+                     <input pInputText type="text" (input)="applyfilter($event, 'finalCaseStatus', 'contains')"
+                         placeholder="{{getTranslation('Search by Case Status')}}" class="p-column-filter text-xs">
+                 </th>
+             </tr>
+         </ng-template>
+         <ng-template pTemplate="emptymessage" let-visit_communication>
+             <tr>
+                 <td colspan="8">
+                     <div class="no-record">
+	<img src="assets/images/RecordNotFound.png" width="120"
+		class="img-bg" />
+	<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+</div>
+                 </td>
+             </tr>
+         </ng-template>
+         <ng-template pTemplate="body" let-rplReportData>
+             <tr>
+                 <td>
+                 	<label class="badge surface-200 mb-0"><i class="cursor-pointer pi pi-eye" (click)="viewRplDetails(rplReportData?.soNumber)"></i></label>
+                    &nbsp; {{rplReportData?.machineSerialNumber}}
+                 </td>
+                 <td>{{rplReportData?.soNumber}}</td>
+                 <td>{{rplReportData?.machineTypeFourdigital}}</td>
+                 <td>{{rplReportData?.caseRequestDate}}</td>
+                 <td>{{rplReportData?.milkwayRunStatus ? rplReportData?.milkwayRunStatus : "NA"}}</td>
+                 <td>{{rplReportData?.city}}</td>
+		<td style="min-width: 185px;">{{rplReportData?.actionCount}} / {{rplReportData?.soKeyCount}}</td>
+		<td>{{rplReportData?.finalCaseStatus}}</td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+
+<!-- Static Data -->
+<div class="row pt-2">
+    <div class="col-md-3">
+        <p><strong>{{getTranslation('Part Details')}} </strong>&nbsp;&nbsp;{{getTranslation('Total Parts')}} :&nbsp;{{rplPartLength}} </p>
+    </div>
+    <div class="col-md-9">
+        <div style="float:right">
+            <strong class="text-success status-ack"><i class="pi pi-circle-fill"></i>&nbsp;{{getTranslation('Proceeded')}}</strong>
+            <strong class="text-primary status-ack"><i class="pi pi-circle-fill"></i>&nbsp;{{getTranslation('Skipped To RDC')}}</strong>
+            <strong class="text-warning status-ack"><i class="pi pi-circle-fill"></i>&nbsp;{{getTranslation('Parts Not correct')}}</strong>
+            <strong class="text-dark status-ack"><i class="pi pi-circle-fill"></i>&nbsp;{{getTranslation('Pending For Action')}}</strong>
+        </div>
+	</div>
+</div>
+<!-- Part Details Description starts here -->
+<div class="mb-4 border" [hidden]="ishide" *ngFor="let rplDetail of rplDetails; let i = index">
+    <div class="flex flex-wrap bg-primary-100 py-2">
+        <div class="col-md-6">
+            <div class="font-semibold">{{getTranslation('WO Number')}}: {{rplDetail.soNumber}}</div>
+            <div class="font-semibold">{{getTranslation('WO Key')}}: {{rplDetail.soKey}}</div>
+            <div class="font-semibold">{{getTranslation('Machine Type')}}: {{machineType}}</div>
+        </div>
+        <div class="col-md-6">
+            <div class="font-semibold">{{getTranslation('Request Date & Time')}}: {{requestDateTime}}</div>
+            <div class="font-semibold">{{getTranslation('Status')}}: {{status}}</div>
+        </div>
+    </div>
+    <div class="flex flex-wrap mt-3">
+        <!-- Part Desc -- Column Part Details -->
+        <div class="col-md-3 text-xs">
+            <div class="text-primary font-semibold mb-1">{{getTranslation('Part ID')}}: {{rplDetail.soNumber}}</div>
+            <ul class="pl-3">
+                <li class="pb-2"><span class="text-600">{{getTranslation('FSE Input Barcode')}}:</span> {{rplDetail.fseBarcode}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('Part Name')}}:</span> {{rplDetail.partName}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('Part Number')}}:</span> {{rplDetail.partNumber}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('ASP Input Barcode')}}:</span> {{rplDetail.aspScannedPartBarcode}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('DHL Input Barcode')}}:</span> {{rplDetail.dhlScannedPartBarcode}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('ASP Input Comments')}}:</span> {{rplDetail.aspComments}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('DHL Input Comments')}}:</span> {{rplDetail.dhlComments}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('Reverted Date')}}:</span> {{rplDetail.revertedDateTime}}</li>
+	            <li class="pb-2"><span class="text-600">{{getTranslation('Admin Comments')}}:</span> {{rplDetail.adminComment}}</li>
+            </ul>
+        </div>
+         <!-- Part Desc -- Column Attachment Details -->
+        <div class="col-md-5">
+            <div class="text-primary font-semibold mb-1">{{getTranslation('Attachment Details')}}</div>
+            <div class="col-md-12" style="padding:0px">
+                <div class="col-md-4 scroller asp-attach pr-3">
+                    <p class="detail-style"><b>{{getTranslation('ASP Attachments')}}</b></p>
+                    <ul class="text-xs" *ngFor="let images of rplDetail.imagesAsp; let i=index">
+                        <ng-container *ngFor="let item of images | keyvalue">
+                            <li>
+                                <p class="detail-style limit-chars imagesplit">{{item.key}}</p> <span><a type="button"
+                                (click)="openImage(item.value)" class="detail-style">{{getTranslation('View')}}</a></span>
+                            </li>
+                        </ng-container>
+                    </ul>
+                    <p class="noAttachLabel" *ngIf="rplDetail.imagesAsp.length == 0"><b>{{getTranslation('No Attachment Available' )}}</b></p>
+                </div>
+                <div class="col-md-4 asp-attach pr-3">
+                    <p class="detail-style"><b>{{getTranslation('FSE Attachments')}}</b></p>
+                    <!-- <ul class="text-xs" *ngFor="let images of rplDetail.imagesFse; let i=index">
+                        <ng-container *ngFor="let item of images | keyvalue">
+                            <li>
+                                <p class="detail-style limit-chars imagesplit">{{item.key}}</p> <span><a type="button"
+                                (click)="openImage(item.value)" class="detail-style">{{getTranslation('View')}}</a></span>
+                            </li>
+                        </ng-container>
+                    </ul> -->
+                    <div class="mt-4 rpl-barcode-images">
+                        <app-display-images [imageURL]="getImages(rplDetail.imagesFse)" [inboxDetails]="true"></app-display-images>
+                    </div>
+                    <p class="noAttachLabel" *ngIf="!rplDetail.imagesFse"><b>{{getTranslation('No Attachment Available' )}}</b></p>
+                </div>
+                <div class="col-md-4 scroller dhl-attach">
+                    <p class="detail-style"><b>{{getTranslation('DHL Attachments')}}</b></p>
+                    <ul class="text-xs" *ngFor="let images of rplDetail.imagesDhl;let i = index; ">
+                        <ng-container *ngFor="let item of images | keyvalue">
+                                <li>
+                                    <p class="detail-style limit-chars imagesplit">{{item.key}}</p> <span><a type="button"
+                                    (click)="openImage(item.value)" class="detail-style">{{getTranslation('View')}}</a></span>
+                                </li>
+                        </ng-container>
+                    </ul>
+                    <p class="noAttachLabel" *ngIf="rplDetail.imagesDhl.length == 0"><b>{{getTranslation('No Attachment Available')}}</b></p>
+                </div>
+            </div>
+        </div>
+
+         <!-- Creates the bootstrap modal where the image will appear -->
+        <!-- <div [style.display]="showModal ? 'block' : 'none'" class="modal" id="imagemodal" tabindex="-1"
+         role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+            <div class="modal-dialog dialog-block">
+                <div class="modal-content">
+                    <div class="modal-body">
+                        <img src={{modalImage}} class="imagepreview">
+                    </div>
+                    <div class="modal-footer">
+                        <a [href]= 'modalImage' target="_self" download>  <i class="pi pi-download" style="cursor:pointer"></i></a>
+                        <button type="button" class="btn btn-default" data-dismiss="modal"
+                            (click)="hide()">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>   -->
+
+        <!-- Part Desc -- Column Form Details -->
+        <div class="col-md-4">
+        	<ng-container *ngIf="rplDetails[i].acknowledgeRdc == 'NA'">
+	            <div class="text-primary font-semibold mb-1">{{getTranslation('Acknowledge Status')}}</div>
+	            <form class="text-xs" [formGroup]="rplForm" (ngSubmit)="onSubmit($event)">
+	                <div class="form-group mb-1">
+	                    <label for="name"><b>{{getTranslation('Part Check-Ok?')}}': &nbsp; &nbsp; &nbsp;</b></label>
+	                    <input type="radio" name="partValue" value="YES"
+	                    [checked]="rplDetails[i].partCheckRDC == 'YES'"> {{getTranslation('Yes')}} &nbsp; 
+	                    <input type="radio" name="partValue" value="NO"
+	                    [checked]="rplDetails[i].partCheckRDC == 'NO'"> {{getTranslation('No')}}  &nbsp; 
+	                    <input type="radio" name="partValue" value="NA"
+	                    [checked]="rplDetails[i].partCheckRDC == 'NA'"> NA
+	                </div>
+	                <div class="form-group mb-1">
+	                    <label for="name"><b>{{getTranslation('Part Condition?')}}':&nbsp; &nbsp; &nbsp;</b></label>
+	                    <input type="radio" name="partCond" value="CID"
+	                    [checked]="rplDetails[i].partCondition == 'CID'"> CID  &nbsp; 
+	                    <input type="radio" name="partCond" value="Wrong Part"
+	                    [checked]="rplDetails[i].partCondition == 'Wrong Part'"> {{getTranslation('Wrong Part')}}  &nbsp; 
+	                    <input type="radio" name="partCond" value="NA"
+	                    [checked]="rplDetails[i].partCondition== 'NA'"> NA
+	                </div>
+	
+	                <div class="form-group mb-1">
+	                    <label for="name"><b>{{getTranslation('Discrepancy From?')}}:&nbsp; &nbsp; &nbsp;</b></label>
+	                    <input type="radio" name="discrepancyFrom" value="ASP"
+	                    [checked]="rplDetails[i].discrepancyFrom == 'ASP'"> ASP  &nbsp; 
+	                    <input type="radio" name="discrepancyFrom" value="DHL"
+	                    [checked]="rplDetails[i].discrepancyFrom == 'DHL'"> DHL  &nbsp; 
+	                    <input type="radio" name="discrepancyFrom" value="NA"
+	                    [checked]="rplDetails[i].discrepancyFrom == 'NA'"> NA
+	                </div>
+	
+	                <div>
+	                    <input type="hidden" name="soNumber" [value]=rplDetails[i].soNumber>
+	                    <input type="hidden" name="soKey" [value]= rplDetails[i].soKey>
+	                    <input type="hidden" name="partNumber"  [value]=rplDetails[i].partNumber />
+	                </div>
+	
+	                <div class="form-group mb-1">
+	                    <label class="m-0" for="name"><b>{{getTranslation('Reason')}}</b></label>
+	                    <select class="form-control fontDropdown" name="reason"
+	                    (change)="onChange($event.target)"
+	                    [value]="rplDetails[i].pilferageReason">
+	                        <option value="NA">NA</option>
+	                        <option value="{{rplCategory}}"  [selected]="rplCategory==rplDetails[i].pilferageReason" *ngFor="let rplCategory of rplCategories">
+	                            {{rplCategory}}</option>
+	                    </select>
+	                </div>
+	                <div class="form-group">
+	                    <label class="m-0" for="name"><b>{{getTranslation('Comments')}}</b></label>
+	                    <textarea rows="2" class="form-control form-input-text" style="min-height: 80px;" type="textarea" name="comments" [value]=rplDetails[i].pilferageComments></textarea>
+	                </div>
+	                <div class="col-md-4 pull-right mt-2 p-0">
+	                    <button type="submit" class="btn btn-primary btn-sm">{{getTranslation('Submit')}}</button>
+	                </div>
+	            </form>
+            </ng-container>
+	        <div *ngIf="rplDetails[i].acknowledgeRdc == 'yes' && role === 'RDC_ADMIN' && rplDetails[i].revertedFlag == 1" class="revertBtn">
+                <button class="btn btn-primary p-1 px-2" type="button" (click)="openDialog(content,rplDetails[i].soKey)">{{getTranslation('Revert')}}</button>
+            </div>
+	        <div  *ngIf="rplDetails[i].acknowledgeRdc == 'yes'" style="margin: auto;margin: auto; position:relative; top: 42%;">                        
+	            <h5 style="text-align: center;">{{getTranslation('Already Actioned')}}</h5>
+	         </div>
+        </div>
+        <div class="col-md-12" style="float:right">
+            <h6>{{getTranslation('Track Details')}}</h6>
+            <div class="track">
+                <div class="step active success">
+                    <span class="icon success">
+                        <i class="pi pi-check"></i>
+                    </span> 
+                    <span class="text"> {{getTranslation('Pick up')}} </span>
+                </div>
+                <div class="step" [ngClass]="getRDLCss(rplDetail.acknowledgeAsp,1)">
+                    <span class="icon" [ngClass]="getRDLCss(rplDetail.acknowledgeAsp,2)">
+                        <i class="pi" [ngClass]="getRDLCss(rplDetail.acknowledgeAsp,3)"></i>
+                    </span> 
+                    <span class="text"> {{getTranslation('ASP Acknowledged')}} </span>
+                </div>
+                <div class="step" [ngClass]="getRDLCss(rplDetail.acknowledgeDhl,1)">
+                    <span class="icon" [ngClass]="getRDLCss(rplDetail.acknowledgeDhl,2)">
+                        <i class="pi" [ngClass]="getRDLCss(rplDetail.acknowledgeDhl,3)"></i>
+                    </span> 
+                    <span class="text"> {{getTranslation('DHL Acknowledged')}} </span>
+                    <div *ngIf="rplDetail.dhlActionedDateTime" class="text-xs">
+                    	<label class="badge ng-star-inserted" style="background-color: grey; border-color: grey; color: white;">{{rplDetail.dhlActionedDateTime}}</label>
+                    </div>
+                </div>
+                <div class="step" [ngClass]="getRDLCss(rplDetail.acknowledgeRdc,1)">
+                    <span class="icon" [ngClass]="getRDLCss(rplDetail.acknowledgeRdc,2)">
+                        <i class="pi" [ngClass]="getRDLCss(rplDetail.acknowledgeRdc,3)"></i>
+                    </span> 
+                    <span class="text"> {{getTranslation('RDC Acknowledged')}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<ng-template #content let-modal>
+    <div class="modal-header">
+        <div class="row col-md-8">
+            <h4 class="modal-title" id="modal-basic-title">{{getTranslation('Super Admin Comment')}}</h4>
+        </div>
+        <div class="row col-md-4">                
+            <button type="button" class="close" aria-label="getTranslation('Close')" (click)="modal.dismiss(getTranslation('Cross click'))">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    </div>
+    <div class="modal-body">
+        <div class="mb-2">
+            <p>{{getTranslation('Comment')}}</p>
+            <textarea class="form-input-text" [(ngModel)]="adminComment" id="adminComment"
+                                value="adminComment" name="comments" rows="4"></textarea>
+        </div>
+        <div class="submitBtn">
+            <label class="form-label mt-3" for="action"></label>
+            <button class="btn roundradious btn-primary" type="submit" (click)="submitAdminComment()">
+                {{getTranslation('Submit')}}</button>
+        </div>
+    </div>
+</ng-template>

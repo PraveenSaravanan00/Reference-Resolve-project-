@@ -1,0 +1,43 @@
+.p-component, .bg-container {
+	font-family: LatoWeb, Roboto, "Helvetica Neue", sans-serif !important;
+}
+.card{
+    align-items: center;
+}
+.bg-container {
+    background: #F4F8FA;
+    min-height: 100vh;
+}
+
+.border-card {
+    border-top: 6px #1D9BF0 solid;
+}
+
+:host ::ng-deep .p-selectbutton {
+	.p-button {
+	    margin-right: 10px;
+	    margin-top: 7px;
+	    border-right: 1px solid #ced4da !important;
+	    border-radius: 5px !important;
+	}
+	.p-button.p-highlight, .p-button.p-highlight:hover, .p-button:not(.p-disabled):not(.p-highlight):hover {
+		background: #E5F5FE;
+	    border-color: #00B6F5 !important;
+	    color: #495057;
+	}
+}
+
+
+textarea {
+    border: 1px solid #ced4da;
+    resize: none;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    pointer-events: all !important;
+}
+
+.card-body {
+    align-self: stretch;
+}

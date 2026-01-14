@@ -1,0 +1,8 @@
+<div>
+    <div *ngIf="message" class="wo-message"><i class="ri-information-line"></i> {{message}}</div>
+    <div *ngIf="this.lastUpdated" class="mt-2 mb-2 p-2" style="font-size: 18px;"><span style="font-weight: 700;">{{getTranslation('Last Updated Time' )}}: </span>
+        {{lastUpdated | date: "dd-MM-yyyy hh:mm a"}}</div>
+    <iframe style="height: calc(100vh - 66px);" [src]='mapsURL | safe' width="100%" height="315" frameborder="0"
+        allowfullscreen webkitallowfullscreen mozallowfullscreen>
+    </iframe>
+</div>

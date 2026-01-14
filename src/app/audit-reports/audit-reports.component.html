@@ -1,0 +1,127 @@
+<div class="container-fluid pt-3">
+	<div class="flex flex-wrap mb-2 text-sm w-100">
+		<div class="col-2 px-0">
+            <div class="mb-1"><b>{{ getTranslation('Date') }}</b></div>
+            <input type="text" ngxDaterangepickerMd [showCustomRangeLabel]="true" [(ngModel)]="filters.date"
+                [alwaysShowCalendars]="false" (datesUpdated)="changeDates($event)" [ranges]="ranges" autocomplete="off"
+                [linkedCalendars]="false" [showClearButton]="true" [maxDate]="getMaxDate()"
+                placeholder="{{ getTranslation('choose date...') }}" class="form-control text-sm" [dateLimit]="dateLimit"                        
+                [locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}" name="calender">
+            <i class="fa fa-calendar"></i>
+        </div>
+        <div class="col-2 pr-0">
+            <div class="mb-1"><b>{{getTranslation('Region')}}</b></div>                    
+            <select class="form-control text-sm" [(ngModel)]="filters.region"
+            (change)="applyDropdownfilter(filters.region, 'region')">
+                <option value="">{{ getTranslation('Region')}}</option>
+                <option *ngFor="let region of regionsList" [ngValue]="region">{{region}}</option>
+            </select>
+        </div>
+        <div class="col-2 pr-0">
+        	<div class="mb-1"><b>{{ getTranslation('City') }}</b></div>                    
+           	<select class="form-control text-sm" [(ngModel)]="filters.city"
+           	(change)="applyDropdownfilter(filters.city, 'city')">
+            	<option value="">{{ getTranslation('City') }}</option>
+               	<option *ngFor="let city of citiesList" [ngValue]="city">{{city | uppercase}}</option>
+           	</select>
+    	</div>
+    	<div class="col-2 pr-0">
+            <div class="mb-1"><b>{{getTranslation('KADM')}}</b></div>                    
+            <select class="form-control text-sm" [(ngModel)]="filters.KADM"
+            (change)="applyDropdownfilter(filters.KADM, 'managerName')">
+                <option value="">{{getTranslation('KADM' )}}</option>
+                <option *ngFor="let kadm of KADM_List" [ngValue]="kadm">{{kadm | uppercase}}</option>
+            </select>
+        </div>
+        <div class="col-2 pr-0">
+            <div class="mb-1"><b>{{ getTranslation('SDE')}}</b></div>                    
+            <select class="form-control text-sm" [(ngModel)]="filters.SDE"
+            (change)="applyDropdownfilter(filters.SDE, 'engineerSde')">
+                <option value="">{{ getTranslation('SDE')}}</option>
+                <option *ngFor="let sde of SDE_List" [ngValue]="sde">{{sde | uppercase}}</option>
+            </select>
+        </div>
+        <div class="col-2 pr-0">
+            <div class="mb-1"><b>{{ getTranslation('Audit Type') }}</b></div>
+            <select class="form-control text-sm" [(ngModel)]="filters.auditType"
+            (change)="applyDropdownfilter(filters.auditType, 'productType')">
+                <option value="">{{ getTranslation('Type') }}</option>
+                <option *ngFor="let type of auditTypes" [ngValue]="type">{{type}}</option>
+            </select>
+        </div>
+	</div>
+    <div class="elements my-3">
+        <div>
+            <p><b>{{ getTranslation('Search Details') }}</b></p>
+        </div>
+        <div class="row">
+            <button class="float-right p-button-sm p-button-outlined" pButton pRipple (click)="downloadSummary()"
+                icon="pi pi-download" label="{{ getTranslation('Download Summary') }}" pTooltip="{{getTranslation('Download Summary')}}"></button>
+            <button class="float-right p-button-sm p-button-outlined" pButton pRipple (click)="downloadAllReports()"
+                icon="pi pi-download" label="{{ getTranslation('Download All Reports') }}" pTooltip="{{getTranslation('Download All Reports')}}"></button>
+        </div>
+    </div>
+
+    <div class="card" id="content">
+      <app-loader *ngIf="isLoading"></app-loader>
+        <p-table #dt1 [value]="auditData" [scrollable]="true" [resizableColumns]="true"
+            styleClass="p-datatable-gridlines" [rows]="10" [showCurrentPageReport]="true" 
+            [rowsPerPageOptions]="[10,20,50,100]" [paginator]="true" [tableStyle]="{'min-width': '100%'}"
+            [globalFilterFields]="['date','region','city','userName','managerName']" 
+            currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}">
+            <ng-template pTemplate="header" id="excel-table">
+                <tr>
+                    <th pResizableColumn style="min-width:200px;">{{ getTranslation('Date/Time')}}</th>
+                    <th pResizableColumn>{{ getTranslation('Report') }}</th>
+                    <th pResizableColumn>{{ getTranslation('KADM')}}</th>
+                    <th pResizableColumn>{{ getTranslation('SDE')}}</th>
+                    <th pResizableColumn>{{ getTranslation('Pudo') }}</th>
+                    <th pResizableColumn>{{ getTranslation('Pudo Code') }}</th>
+                    <th pResizableColumn>{{ getTranslation('Region')}}</th>
+                    <th pResizableColumn>{{ getTranslation('City') }}</th>
+                    <th pResizableColumn>{{ getTranslation('Scored/Total')}}</th>
+                    <!-- <th pResizableColumn>Scored %</th> -->
+                    <th pResizableColumn>{{ getTranslation('Audit Status') }}</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-data>
+                <tr>
+                    <td style="min-width:200px;">{{data.date | date:'dd-MMM-yyyy h:mm a'}}</td>
+                    <td style="min-width:200px;">
+                        <label *ngIf="data.productType == 'Mobile'" class="text-xs badge font-normal"
+                            style="margin-bottom: 0px;">{{getTranslation('Moto audits')}}_{{data.pudoId}}_{{data.date | date:'ddMMyyyy'}}</label>
+                        <label *ngIf="data.productType != 'Mobile'" class="text-xs badge font-normal"
+                        style="margin-bottom: 0px;">{{getTranslation('CCI audits')}}_{{data.pudoId}}_{{data.date | date:'ddMMyyyy'}}</label>                        
+                    </td>
+                    <td>{{data.managerName}}</td>
+                    <td>{{data.engineerSde}}</td>
+                    <td>{{data.pudoName}}</td>
+                    <td>{{data.pudoId}}</td>
+                    <td>{{data.region}}</td>
+                    <td>{{data?.city | uppercase}}</td>
+                    <td>{{data.totalScore? data.totalScore : 'NA'}}</td>
+                    <!-- <td>{{data.scored}}</td> -->
+                    <td>
+                        <label *ngIf="data.auditStatus == 'Completed'" class="text-xs badge font-normal"
+                            style="background-color:rgba(95,194,174,0.15); color: #5FC2AE; margin-bottom: 0px;">{{ getTranslation('Completed') }}</label>
+                        <label *ngIf="data.auditStatus != 'Completed'" class="text-xs badge font-normal"
+                        style="background-color:rgba(236,140,107,0.15); color: #EC8C6B;margin-bottom: 0px;">{{ getTranslation('Pending') }}</label>
+                        <!-- <label *ngIf="data.auditStatus === 'Pending'" class="text-xs badge font-normal"
+                        style="background-color:rgba(170,104,184,0.15); color: #AA68B8;margin-bottom: 0px;"></label> -->
+                    </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                	<td [attr.colspan]="10">
+                   		<div class="no-record text-center">
+							<img src="assets/images/RecordNotFound.png" width="120"
+								class="img-bg" />
+							<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND )}}</h6>
+						</div>
+                   	</td>
+                </tr>
+              </ng-template>
+        </p-table>
+    </div>
+</div>

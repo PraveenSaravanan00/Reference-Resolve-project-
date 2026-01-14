@@ -1,0 +1,13 @@
+<div class="card chart-card ">
+    <div class="card-header">
+        {{ getTranslation('Service Completion wise Count')}}
+    </div>
+    <div class="card-body">
+        <highcharts-chart
+            [Highcharts] = "Highcharts" 
+            [options]="chartOptions"
+            [(update)]="updateFlag"
+            style="width: 100%; display: block;">
+        </highcharts-chart>
+    </div>
+</div>

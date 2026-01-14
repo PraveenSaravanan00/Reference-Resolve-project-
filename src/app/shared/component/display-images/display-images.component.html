@@ -1,0 +1,59 @@
+<div *ngIf="imageURL?.length > 0" class="grid ng-star-inserted">
+  <ng-container *ngIf="!doaInfo">
+    <div *ngFor="let item of imageURL; let index = index;" class="col-md-2 imageicon" key="index">
+      <img *ngIf="inboxDetails" [src]="item" (click)="imageClick(index)" />
+      <img *ngIf="!inboxDetails" class="work-order-images" [src]="item" (click)="imageClick(index)" />
+    </div>
+  </ng-container>
+  <ng-container *ngIf="doaInfo">
+    <button type="button" class="btn btn-link text-sm text-nowrap ml-n2" (click)="imageClick(0)">{{ getTranslation('View Image')}}</button>
+  </ng-container>
+</div>
+<div *ngIf="imageURL?.length === 0 && !doaInfo" class="no-image"><span style="padding-left: 6px;">{{ getTranslation('No Images available')}}</span></div>
+<div *ngIf="imageURL?.length === 0 && doaInfo"><span>NA</span></div>
+
+<p-galleria [value]="imageURL" [(visible)]="imagePopupFlag" [(activeIndex)]="activeIndex" panelWidth="100"
+  [maskClass]="modalFlag ? 'w71' : 'w100'" [responsiveOptions]="responsiveOptions"
+  [containerStyle]="{'max-width': '850px'}" [numVisible]="7" [circular]="true" [fullScreen]="true"
+  [showItemNavigators]="true" [showThumbnails]="false" [showIndicators]="true" [baseZIndex]="1000">
+  <ng-template pTemplate="header">
+    <div class="zoomIcons" [ngClass]="modalFlag ? 'popup' : 'nopopup'">
+      <i class="pi pi-search-minus" (click)="zoomOut()" pTooltip="Zoom-out"></i>
+      <i class="pi pi-search-plus" (click)="zoomIn()" pTooltip="Zoom-in"></i>
+      <i *ngIf="inboxDetails && modalFlag" class="pi pi-angle-right" (click)="showModalDialog(false)"></i>
+      <i *ngIf="inboxDetails && !modalFlag" class="pi pi-angle-left" (click)="showModalDialog(true)"></i>
+    </div>
+  </ng-template>
+  <ng-template pTemplate="item" let-item class="image-container">
+    <div>
+      <div class="zoom-layer" #container>
+        <img [src]="item" style="width: 100%; display: block;transition: all .3s;"
+          [ngStyle]="{transform: 'scale(' + scale / 100 + ')','transform-origin': left + 'px ' + top + 'px'}"
+          (mousedown)="onMouseDown($event)" (mousemove)="mouseMoveHandler($event)" #img />
+      </div>
+
+    </div>
+  </ng-template>
+  <ng-template pTemplate="thumbnail" let-item>
+    <div class="grid grid-nogutter justify-content-center">
+      <img [src]="item" style="display: block;height:200px" />
+    </div>
+  </ng-template>
+</p-galleria>
+
+<ng-template #ticketDetails let-modal>
+  <div class="modal-header">
+    <div class="info-title">
+      <mat-icon>desktop_windows</mat-icon>
+      <span>DETAILS</span>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="row" *ngFor="let di of detailsDescription">
+      <ng-container *ngIf="di.value">
+        <div class="col-md-6 title info-detail">{{getTranslation(di.label )}}</div>
+        <div class="col-md-6 info-detail">{{di.value}}</div>
+      </ng-container>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,26 @@
+.sync-img {
+  margin-left: auto;
+  margin-right: auto;
+}
+.tableview{
+  display: flex;
+  justify-content: center;
+}
+.imagespreview{
+position:relative;
+}
+.downloadpreview{
+  position: absolute;
+    top: 10px;
+    right: 90px;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+  max-height: calc(100vh - 312px);
+}
+
+::ng-deep .p-datatable .p-datatable-thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

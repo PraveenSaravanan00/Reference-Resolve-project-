@@ -1,0 +1,267 @@
+<div class="work-order-table" [hidden]="this.showDetailView">
+    <p-table #dt1 [columns]="cols" [lazy]="true" [value]="tabledata" [paginator]="true" [rows]="this.pageSize"
+        [showCurrentPageReport]="true" [reorderableColumns]="true" class="mb-0 text-sm" [(first)]="this.first"
+        currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+        [rowsPerPageOptions]="[20,50,100]" [totalRecords]="totalRecords"  responsiveLayout="scroll" [loading]="isLoading" [showPageLinks]="false" [showFirstLastIcon]="false"
+        [customSort]="true" sortField="createdDateAndTime" [sortOrder]="-1"
+        [globalFilterFields]="['caseId', 'soNumber', 'machinceSerialNumber', 'city']" (onLazyLoad)="paginate($event)"
+        [ngStyle]="{ 'width': 'full-width'}"> <ng-template pTemplate="caption">
+            <div class="text-right custom-button" style="margin-top: -60px;position: absolute;right: 0; width: 70%;">
+                <input type="text" placeholder="{{getTranslation(commonMessages.LABEL.SEARCH )}} {{getTranslation(commonMessages.LABEL.COMBINED_FILTER )}}"
+								class="form-control text-sm search-input" name="combinedFilter" [(ngModel)]="combinedFilter" (keydown.enter)="getTableData()">
+				<button class="pt-1 mr-2 p-button-sm p-button p-button-primary mt-1" pButton style="align-items: baseline; border-radius: 0rem 0.25rem 0.25rem 0rem;"
+								pRipple icon="ri-search-line text-base" (click)="getTableData()"></button>
+				<button class="pt-1 mr-2 p-button-sm p-button-outlined p-button-secondary mt-1" pButton style="align-items: baseline;"
+								pRipple (click)="addRemoveColumns()" icon="ri-table-line text-base" label="">&nbsp; {{getTranslation('Edit Columns')}}</button>
+                <button class="pt-1 mr-2 p-button-sm p-button-outlined mt-1" pButton style="align-items: baseline;" [ngClass]="{'filter-applied': isFilterApplied()}"
+								pRipple (click)="showModalDialog(content)" icon="{{isFilterApplied() ? 'ri-filter-line' : 'ri-filter-off-line'}} text-base" label="">&nbsp; {{ getTranslation('Filter')}}</button>
+				<button class="mr-2 p-button-sm p-button p-button-outlined p-button-secondary mt-1 mr-2" pButton icon="ri-refresh-line" pTooltip="{{getTranslation('Reset')}}" style="align-items: baseline;"
+								pRipple (click)="reset(true)" ></button>
+                <button style="padding-bottom: 0.36rem !important;" class="pt-1 p-button-sm p-button-outlined p-button-secondary mt-1" pButton style="align-items: baseline;"
+								pRipple (click)="getTableData(true)" icon="ri-download-2-line text-base" label="" pTooltip="{{getTranslation('Excel')}}"></button>
+            </div>
+            <ng-template #content let-modal>
+                <div class="modal-header d-flex justify-content-start align-items-center px-4">
+					<div class="mr-auto">
+						<h5 class="modal-title">{{ getTranslation('Filters')}}</h5>
+					</div>
+					<div>
+						<!-- <span class="text-info cursor-pointer mr-2" (click)="reset()">{{ getTranslation('Reset')}}</span> -->
+						<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+					</div>	
+				</div>
+				<div class="text-sm px-5 modal-body">
+                    <div class="form-group">
+                        <label class="text-xs font-weight-bold">{{getTranslation(commonMessages.LABEL.ISSUES_DATE)}}</label>
+                        <input type="text" name="calendar" #calendar="ngModel" ngxDaterangepickerMd
+                            [(ngModel)]="calenderDate" [showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+                            (ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+                            [maxDate]="getMaxDate()" [minDate]="getMinDate()" placeholder="{{getdefaultDate}}"
+                            class="form-control text-sm"
+                            [locale]="{applyLabel: 'Apply', format: 'YYYY/MM/DD'}">
+                    </div>
+                    <div class="form-group" *ngIf="role !== 'SDM' && role !== 'Primary Vendor' && role !== 'Central Vendor'">
+                        <label class="text-xs font-weight-bold">{{getTranslation(commonMessages.LABEL.PRIORITY)}}</label>
+                        <mat-select class="form-control text-sm" placeholder="{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{getTranslation(commonMessages.LABEL.PRIORITY) | lowercase}}"   (selectionChange)="applyDropdownfilter(priorityFilter, 'priority', 'contains')" multiple  [(ngModel)]="priorityFilter">
+                            <mat-option *ngFor="let priority of priorityList" [value]="priority">{{
+                                priority }}</mat-option>
+                        </mat-select>
+                    </div>
+                    <div class="form-group" *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'">
+                        <label class="text-xs font-weight-bold">{{getTranslation(commonMessages.LABEL.COUNTRY)}}</label>
+                        <mat-select class="form-control text-sm" placeholder="{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{getTranslation(commonMessages.LABEL.COUNTRY) | lowercase}}"   (selectionChange)="applyDropdownfilter(countryFilter, 'country', 'contains')" multiple  [(ngModel)]="countryFilter">
+                            <mat-option *ngFor="let country of countryList" [value]="country.countryCode">{{
+                                country.countryCode }}</mat-option>
+                        </mat-select>
+                    </div>
+                    <div class="form-group" *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'">
+                        <label class="text-xs font-weight-bold">{{getTranslation(commonMessages.LABEL.VENDOR)}}</label>
+                        <mat-select class="form-control text-sm" placeholder="{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{getTranslation(commonMessages.LABEL.VENDOR) | lowercase}}"   (selectionChange)="applyDropdownfilter(vendorFilter, 'primaryVendor', 'contains')" multiple  [(ngModel)]="vendorFilter">
+                            <mat-option [hidden]="countryFilter.length && !countryFilter.includes(vendor.countryCode)" *ngFor="let vendor of vendorList" [value]="vendor.vendorName">{{vendor.vendorName}}</mat-option>
+                        </mat-select>
+                    </div>
+                    <div class="form-group" *ngIf="role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor'">
+                        <label class="text-xs font-weight-bold">{{getTranslation(commonMessages.LABEL.SUB_VENDOR)}}</label>
+                        <mat-select class="form-control text-sm" placeholder="{{getTranslation(commonMessages.LABEL.SELECT)}}
+                        {{getTranslation(commonMessages.LABEL.SUB_VENDOR) | lowercase}}"   (selectionChange)="applyDropdownfilter(subVendorFilter, 'serviceProviderId', 'contains')" multiple  [(ngModel)]="subVendorFilter">
+                            <mat-option [hidden]="(countryFilter.length && !countryFilter.includes(subVendor.countryCode)) || (vendorFilter.length && !vendorFilter.includes(subVendor.vendorName))"
+                            *ngFor="let subVendor of subVendorIdList" [value]="subVendor.subVendorId">{{subVendor.subVendorId}}</mat-option>
+                        </mat-select>
+                    </div>
+                    <div class="form-group">
+                        <label class="text-xs font-weight-bold">{{getTranslation(commonMessages.LABEL.ASSIGNED_TO)}}</label>
+                        <mat-select class="form-control text-sm" placeholder="{{getTranslation(commonMessages.LABEL.SELECT)}}"
+                          (selectionChange)="applyDropdownfilter(filterFSE, 'fseDropdownResponse.techId', 'contains')" multiple  [(ngModel)]="filterFSE">
+                            <mat-option *ngFor="let fse of assignedToList" [value]="fse.fseUserName">{{fse.fseFullName}} - {{fse.leapId ?
+                                fse.leapId : fse.techId}}</mat-option>
+                        </mat-select>
+                    </div>
+                    <div class="mt-4 text-right">
+						<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+						 (click)="getTableData()">{{getTranslation('Submit')}}</button>
+					</div>
+                </div>
+            </ng-template>
+        </ng-template> <ng-template pTemplate="header" let-columns>
+            <tr>
+                <th class="text-sm align-items-center justify-content-left"
+                    style="flex: 0 0 0; text-align: left; min-width: 65px;">{{getTranslation(commonMessages.LABEL.ACTION)}}</th>
+                <th class="text-sm" pSortableColumn="{{col.field}}" *ngFor="let col of columns" pReorderableColumn
+                    [style.min-width]="col.width">
+                    <div class="flex align-items-top justify-content-left text-left nowrap">
+                        {{getTranslation(col.header)}}
+                        <p-sortIcon style="transform: scale(0.8)" field="{{col.field}}"></p-sortIcon>
+                    </div>
+                </th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-tabledata let-columns="columns">
+            <tr>
+                <td class="text-sm align-items-center justify-content-left flex-initial" style="text-align: left; width: 40px;">
+                    <label class="badge mb-0 ml-n2">
+                        <i class="surface-200 p-2 cursor-pointer pi pi-eye" (click)="detailspage(tabledata)"></i>
+                        <i class="surface-200 p-2 ml-2 cursor-pointer pi pi-upload" *ngIf="roleType != 'DA'" (click)="OnUploadClick(tabledata);"  style="color: #2196F3;"></i>
+                        <i class="surface-200 p-2 ml-2 cursor-pointer pi pi-file-pdf" *ngIf="roleType != 'DA'" (click)="downloadPDF(tabledata)"></i>
+                    </label>
+                </td>
+                <td *ngFor="let col of columns" [pTooltip]="col.tooltip ? tabledata[col.tooltip] : null" tooltipPosition="top" class="text-sm" [style.min-width]="col.width"><span
+                        *ngIf="(col.field === 'proficiency' || col.field === 'assignedFse' || col.field === 'msdStatusCode' || col.field === 'scheduledDateAndTime' || col.field === 'priority' || col.field === 'partDeliveredDateAndTime' || col.field === 'partStatus' || col.field ==='releaseDateAndTime'); else noView">
+                        <span *ngIf="col.field === 'proficiency'">
+                            <label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('master')"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(3,137,94,0.1); color: #03895E;">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('elite')"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(0,179,156,0.1); color: #00B39C;">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label
+                                *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('advance')"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(255,102,53,0.1); color: #FF6635;">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase()=== 'core+'"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(83,96,185,0.1); color: #5360B9;">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase() === 'core'"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(231,66,141,0.1); color: #E7428D;">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label
+                                *ngIf="tabledata[col.field] && !tabledata[col.field].toLowerCase().includes('master') && !tabledata[col.field].toLowerCase().includes('elite') && !tabledata[col.field].toLowerCase().includes('advance') && !tabledata[col.field].toLowerCase().includes('core')"
+                                class="badge badge-p mb-0 surface-200">{{tabledata[col.field]
+                                | uppercase}}</label>
+                        </span>
+                        <span *ngIf="col.field === 'msdStatusCode'">
+                            <label *ngIf="tabledata.msdStatusCode == statusCode.fixed || tabledata.msdStatusCode == statusCode.submitted" class="badge badge-p1 mb-0"
+                                style="background-color: rgba(0, 176, 152, 0.1); color: #00B098;">{{tabledata.msdStatusLabel
+                                | uppercase}}</label>
+                        </span>
+                        <label *ngIf="col.field === 'priority'" class="badge badge-p font-normal mb-0"
+                            style="background-color: #E5F5FE; color: #13171A">{{tabledata.priority | uppercase}}</label>
+                        <ng-container *ngIf="col.field === 'assignedFse'">
+                            <div class="text-sm">
+                                {{tabledata.fseDropdownResponse.fseFullName}} -
+                                {{tabledata.fseDropdownResponse.leapId ?
+                                tabledata.fseDropdownResponse.leapId :
+                                tabledata.fseDropdownResponse.techId}}
+                            </div>
+                        </ng-container>
+                        <ng-container *ngIf="col.field === 'scheduledDateAndTime'">
+                            {{tabledata.scheduledDateAndTime}}
+                        </ng-container>
+                        <span *ngIf="col.field === 'partDeliveredDateAndTime' || col.field === 'releaseDateAndTime'">
+                            {{tabledata[col.field] ? tabledata[col.field] : 'NA'}}
+                        </span>
+                        <span *ngIf="col.field === 'partStatus'">
+                            <label
+                                *ngIf="tabledata[col.field] && (tabledata[col.field].toLowerCase().includes('labor only') || tabledata[col.field].toLowerCase().includes('labour only'))"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(0, 176, 152, 0.1); color: #00B098">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label
+                                *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('delivered')"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(3,137,94,0.1); color: #03895E;">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label
+                                *ngIf="tabledata[col.field] === null || tabledata[col.field] === '' || tabledata[col.field].toLowerCase() === 'na'"
+                                class="badge badge-p mb-0" style="background-color: rgba(6, 1, 19, 0.15); color: #033E3E;">NA</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('shipped')" class="badge badge-p mb-0"
+														style="background-color: rgba(83,96,185,0.1); color: #5360B9;">{{tabledata[col.field]
+								| uppercase}}</label>
+                            <label
+                                *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('pending')"
+                                class="badge badge-p mb-0"
+                                style="background-color: rgba(238, 111, 68, 0.1); color: #EE6F44;">{{tabledata[col.field]
+                                | uppercase}}</label>
+                            <label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('pick - pack')" class="badge badge-p mb-0"
+							style="background-color: rgb(230, 240, 255); color: #0091FF;">{{tabledata[col.field]
+							| uppercase}}</label>
+                            <img *ngIf="tabledata[col.field] && (tabledata[col.field].toLowerCase().includes('pending') || tabledata[col.field].toLowerCase().includes('delivered') || tabledata[col.field].toLowerCase().includes('shipped'))  || tabledata[col.field].toLowerCase().includes('pick - pack')"
+                                src="assets/images/Vector.png" class="pl-1 cursor-pointer" placement="top"
+                                tooltipClass="parts-tooltip" triggers="manual" [autoClose]="'outside'"
+                                [ngbTooltip]="partStatusContent" [attr.id]="tabledata.soNumber"
+                                (click)="fetchPartDetails(tabledata)" />
+                            <ng-template #partStatusContent>
+                                <div class="text-sm text-left font-weight-bold mt-1 mb-2">
+                                    {{getTranslation('Part Details')}}
+                                </div>
+                                <div class="mb-2 position-relative">
+                                    <app-loader *ngIf="isLoadingPopup" [isSmall]="true"
+                                        [positionValue]="'absolute'"></app-loader>
+                                    <table class="w-100 part-border">
+                                        <thead>
+                                            <tr class="part-border">
+                                                <th class="text-left pl-2">{{getTranslation('Part Serial No')}}</th>
+                                                <th class="text-left pl-2">{{getTranslation('Commodity Code')}}</th>
+                                                <th class="text-left">{{getTranslation('Status')}}</th>
+												<th class="text-left" >{{getTranslation('Part Model')}}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="part-border" *ngFor="let part of partData">
+                                                <td class="text-left pl-2 text-sm">{{part.partSerialNumber}}</td>
+                                                <td class="text-left pl-2 text-sm">{{part.commodityCode}}</td>
+                                                <td class="text-left">
+                                                    <label
+                                                        *ngIf="part.partStatus && (part.partStatus.toLowerCase().includes('labor only') || part.partStatus.toLowerCase().includes('labour only'))"
+                                                        class="badge badge-p mb-0"
+                                                        style="background-color: rgba(0, 176, 152, 0.1); color: #00B098">{{part.partStatus
+                                                        | uppercase}}</label>
+                                                    <label
+                                                        *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('delivered')"
+                                                        class="badge badge-p mb-0"
+                                                        style="background-color: rgba(3,137,94,0.1); color: #03895E;">{{part.partStatus
+                                                        | uppercase}}</label>
+                                                    <label
+                                                        *ngIf="part.partStatus === null || part.partStatus === '' || part.partStatus.toLowerCase() === 'na'"
+                                                        class="badge badge-p mb-0" style="background-color: rgba(6, 1, 19, 0.15); color: #033E3E;">NA</label>
+													<label *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('shipped')" class="badge badge-p mb-0"
+														style="background-color: rgba(83,96,185,0.1); color: #5360B9;">{{part.partStatus
+														| uppercase}}</label>
+                                                    <label
+                                                        *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('pending')"
+                                                        class="badge badge-p mb-0"
+                                                        style="background-color: rgba(238, 111, 68, 0.1); color: #EE6F44;">{{part.partStatus
+                                                        | uppercase}}</label>
+                                                    <label *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('pick - pack')" class="badge badge-p mb-0"
+													style="background-color: rgb(230, 240, 255); color: #0091FF;">{{part.partStatus
+													| uppercase}}</label>
+                                                </td>
+												<td class="text-left pl-2 text-sm">{{part.partModel}}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </ng-template>
+
+                        </span>
+                    </span>
+                    <ng-template #noView> {{tabledata[col.field]}} </ng-template>
+                </td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+            <tr>
+                <td [attr.colspan]="columns.length + 1">
+                    <div class="no-record">
+                        <img src="assets/images/RecordNotFound.png" width="120" class="img-bg" />
+                        <h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+                    </div>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+</div>
+<div class="wo-detail-view" *ngIf="this.showDetailView">
+	<work-order-details [selectedRowData]="selectedRowData" (onBackEvent)="this.showDetailView = false;"></work-order-details>
+</div>
+<edit-columns *ngIf="editColumns" [selectedColumns]="cols" [DefaultColumns]="this.role === 'SDM' || role === 'Primary Vendor' || role === 'Central Vendor' ? sdmColumns : defauleCols" [editColumns]="editColumns"
+	[setColumns]="columnList" (submitColumnsEvent)="updateTableColumns($event)"
+	(cancelEvent)="hideEditColumnDialog($event)"></edit-columns>
+<app-upload-attachment [isVisible]="visibleAttachmentDialog" [selectedWO]="selectedWO" (onConfirmEvent)="onAttachmentConfirmation($event)"></app-upload-attachment>

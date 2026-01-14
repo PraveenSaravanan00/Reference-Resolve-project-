@@ -1,0 +1,39 @@
+.filter-control {
+	max-width: 209px;
+	width: 100%;
+}
+.container-fluid{
+    padding: 0px 25px;
+}
+.elements{
+    display: flex;
+    justify-content: space-between;
+}
+
+button{
+    margin-right: 15px;
+}
+
+.buttons_input{
+    position: fixed;
+}
+
+:host ::ng-deep .md-drppicker{
+    position: fixed !important;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-tbody > tr > td{
+	padding: 0.6rem;
+    font-size: 0.875rem !important;
+    word-wrap: break-word;
+	word-break: break-all;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+    padding: 0.6rem;
+	font-size: 0.875rem !important;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+    max-height: calc(100vh - 234px);
+}

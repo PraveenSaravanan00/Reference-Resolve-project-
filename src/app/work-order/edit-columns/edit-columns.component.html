@@ -1,0 +1,37 @@
+<div class="work-order-column-dialog">
+    <p-dialog [(visible)]="editColumns" [modal]="true" [closable]="false" [positionLeft]="0" [draggable]="false"
+        [positionTop]="0" [blockScroll]="false" styleClass="" [breakpoints]="{'960px': '60vw', '640px': '80vw'}">
+        <ng-template pTemplate="header">
+            <!-- <h6 class="mb-0">{{ workOrderMessages.LABEL.RESCHEDULE_APPOINTMENT }}</h6> -->
+            <div class="w-100">
+                <button class="pt-1 p-button-sm p-button-outlined p-button-primary mt-1 mr-2" pButton pRipple
+                    icon="text-base" label="" (click)="saveColumns()">Apply</button>
+                    <button class="pt-1 p-button-sm p-button-outlined p-button-secondary mt-1 mr-2" (click)="resetColumns()" pButton pRipple
+                    icon="ri-refresh-line text-base" label="">&nbsp; {{getTranslation('Reset to Default')}}</button>
+                    <input type="checkbox" [checked]="isAllSelected" (change)="onSelectAll()" class="form-input">
+                <label style="margin-left: 28px !important;">{{getTranslation('Select All')}}</label>
+                <button type="button" (click)="cancel()" pripple=""
+                    class="p-ripple p-element p-dialog-header-icon p-dialog-header-close p-link float-right "
+                    tabindex="-1">
+                    <span class="p-dialog-header-close-icon pi pi-times"></span>
+                </button>
+                
+            </div>
+        </ng-template>
+        <ng-template pTemplate="content">
+            <div class="row">
+                <div class="col-12">
+                    <div cdkDropList class="example-list mt-1" (cdkDropListDropped)="drop($event)">
+                        <div class="example-box drag-content" *ngFor="let column of columnList; index as i" cdkDrag
+                            cdkDragHandle>
+                            <span>
+                                <input type="checkbox" [checked]="isSelected(column)" (change)="onSelectColumn($event, column)" class="form-input">
+                                <label>{{getTranslation(getLabel(column))}}</label>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+    </p-dialog>
+</div>

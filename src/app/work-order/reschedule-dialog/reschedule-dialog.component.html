@@ -1,0 +1,120 @@
+<div class="reschedule-dialog">
+	<p-dialog [(visible)]="rescheduleDialog" [modal]="true" [closable]="false" styleClass=""
+		[breakpoints]="{'960px': '60vw', '640px': '80vw'}" [style]="{'width': '27vw'}">
+		<ng-template pTemplate="header">
+			<!-- <h6 class="mb-0">{{ workOrderMessages.LABEL.RESCHEDULE_APPOINTMENT }}</h6> -->
+			<div class="p-dialog-header-icons ng-tns-c100-16">
+				<button type="button" (click)="cancel()" pripple="" class="p-ripple p-element p-dialog-header-icon p-dialog-header-close p-link" tabindex="-1">
+					<span class="p-dialog-header-close-icon pi pi-times"></span>
+				</button>
+			</div>
+		</ng-template>
+		<ng-template pTemplate="content">
+			<div class="row">
+				<div class="col-md-12 text-sm" *ngIf="!isReschedule">
+					<h1 class="my-1 text-center">
+						<img src="assets/images/danger-triangle.png" width="50px" height="50px"/>
+					</h1>
+					<h6 class="mb-0 text-center mt-3 mb-3">{{ getTranslation(workOrderMessages.LABEL.RESCHEDULE_APPOINTMENT) }}</h6>
+					<div class="text-center">{{getTranslation(workOrderMessages.MESSAGE.RESCHEDULE_ATTENTION_MSG)}}</div>
+					<div class="mt-4 text-center">
+						<button class="p-button-sm p-button-outlined p-button-info mr-2 px-6"
+							type="button" pButton label="{{getTranslation(commonMessages.LABEL.NO)}}" (click)="cancel()"> </button>
+						<button class="p-button-sm px-6" type="button" pButton
+							label="{{getTranslation(commonMessages.LABEL.YES)}}" (click)="rescheduleYes(formContent)"> </button>
+					</div>
+				</div>				
+			</div>
+		</ng-template>
+	</p-dialog>
+</div>
+
+<ng-template #formContent let-modal>	
+	<div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title" id="modal-basic-title">{{ getTranslation(workOrderMessages.LABEL.SCHEDULING) }}</h5>
+		</div>
+		<div>
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="cancel(); modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+		<form #rescheduleForm="ngForm">
+			<div class="form-group">
+				<div class="current-date-box mt-4 mb-3">
+					<div class="d-flex justify-content-start align-items-center p-2 section-backgroud">
+						<div>
+							<img src="assets/images/reschedule-calendar.png" width="45px"/>
+						</div>
+						<div class="d-flex flex-column justify-content-start align-items-start ml-3">
+							<div class="text-md font-weight-bold text-primary">
+								{{getTranslation('Current Schedule Date')}}
+							</div>
+							<div class="text-md font-weight-bold">
+								{{rescheduleItem.scheduledDateAndTime}}
+							</div>
+						</div>
+					</div>
+					<div class="p-3 text-xs font-weight-bold">
+						<div class="d-flex justify-content-between">
+							<span> {{getTranslation('Case ID')}}:</span>
+							<span> {{rescheduleItem.caseId}}</span>
+						</div>
+						<div class="d-flex justify-content-between">
+							<span> {{getTranslation('Work Order')}}:</span>
+							<span> {{rescheduleItem.soNumber}}</span>
+						</div>
+						<div class="d-flex justify-content-between">
+							<span> {{getTranslation('Contact Number')}}:</span>
+							<span> {{rescheduleItem.customerMobileNumber}}</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="form-group">
+				<label for="rescheduleDate" class="text-xs font-weight-bold">{{getTranslation('New Schedule Date')}} <span
+						class="text-danger">*</span></label>
+				<input type="date" class="form-control text-xs" dateformat="YYYY-MM-DD" name="rescheduleDate"
+					id="date" min="{{todayDate}}" placeholder="YYYY-MM-DD"
+					[(ngModel)]="rescheduleData.rescheduleDate" (ngModelChange)="dateChangeFn($event)"
+					[ngClass]="{'border-orange-500': rescheduleData.rescheduleDate < todayDate}" required>
+			</div>
+			<div class="form-group">
+				<label for="rescheduleTime" class="text-xs font-weight-bold">{{getTranslation('New Schedule Time')}}<span class="text-danger" *ngIf="(rescheduleData.rescheduleDate == todayDate)">*</span></label>
+				<!-- <input type="time" class="form-control text-sm" name="rescheduleTime" id="time"
+					[(ngModel)]="rescheduleData.rescheduleTime"
+					[ngClass]="{'border-orange-500': rescheduleData.rescheduleDate == moment(this.rescheduleItem.scheduledDateAndTime, 'DD-MMM-YY h:mm A').format('YYYY-MM-DD') && rescheduleData.rescheduleTime == moment(rescheduleItem.scheduledDateAndTime, 'DD-MMM-YY h:mm A').format('H:mm')}"
+					required> -->
+				<select class="form-control text-sm" name="time" [(ngModel)]="selectedSlot">
+						<option value="" disabled selceted>Select</option>
+						<option *ngFor="let slot of slots" [disabled]="isSlotDisabled(slot.value)" [value]="slot.display">{{slot.display}}</option>
+				</select>
+				<!-- <app-time-input [time]="rescheduleData.rescheduleTime" [imperial]="true" (changedTime)="getTime($event)"></app-time-input> -->
+			</div>
+			<div class="form-group">
+				<label for="rescheduleDate" class="text-xs font-weight-bold">{{getTranslation('Scheduling Remark')}} <span
+						class="text-danger">*</span></label>
+				<select class="form-control text-sm" name="reason" [(ngModel)]="rescheduleData.reason">
+					<option value="" disabled selceted>Select</option>
+					<option *ngFor="let reason of reasonList" value="{{reason}}">{{reason}}</option>
+				</select>
+			</div>
+			<div class="form-group" *ngIf="rescheduleData.reason === 'Others'">
+				<label for="otherReason" class="text-xs font-weight-bold">{{getTranslation('Any Other Reason')}} <span class="text-danger">*</span></label>
+				<textarea class="form-control text-sm" name="otherReason" [(ngModel)]="rescheduleData.reasonOthers"
+					id="reasonOthers" name="reasonOthers" maxlength="500" rows="3">{{getTranslation('Description')}}</textarea>
+			</div>
+			<div class="form-group">
+				<label for="note" class="text-xs font-weight-bold">{{getTranslation('Notes')}}</label>
+				<textarea class="form-control text-sm" name="otherReason" [(ngModel)]="note"
+					id="reasonOthers" name="reasonOthers" maxlength="100" rows="3">{{getTranslation('Description')}}</textarea>
+			</div>
+			<div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					[disabled]="rescheduleData.rescheduleDate < todayDate || rescheduleData.rescheduleDate == '' || rescheduleData.rescheduleDate == undefined || rescheduleData.rescheduleTime == '' || rescheduleData.rescheduleTime == undefined || rescheduleData.reason == '' || rescheduleData.reason == undefined || (rescheduleData.reason == 'Others' && !rescheduleData.reasonOthers) || rescheduleSameTime || (!this.selectedSlot && rescheduleData.rescheduleDate == todayDate)"
+					(click)="rescheduleDate(rescheduleData)">{{getTranslation('Submit')}}</button>
+			</div>
+		</form>
+	</div>
+	<app-loader *ngIf="isLoading"></app-loader>
+</ng-template>

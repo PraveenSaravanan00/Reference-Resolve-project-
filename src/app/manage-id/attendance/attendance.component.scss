@@ -1,0 +1,75 @@
+.calendar-days {
+    width: 80px;
+    height: 70px;
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 3px;
+    .day-name {
+        position: relative;
+        top: -25px;
+    }
+    &.previous-month,
+    &.next-month {
+      color: grey;
+      pointer-events: none;
+      div {
+        opacity: 0.4;
+      }
+    }
+  
+    &.weekend {
+      background-color: rgb(245, 245, 245);
+    }
+  }
+  .week-days {
+    width: 80px;
+    height: 0px;
+    background: #fff;
+    padding: 26px 3px 0px 3px;
+    .day-name {
+        position: relative;
+        top: -25px;
+    }
+    &.previous-month,
+    &.next-month {
+      color: grey;
+    }
+  
+    &.weekend {
+      background-color: rgb(245, 245, 245);
+    }
+  }
+  .flex-container {
+    display: -webkit-flex;
+    display: flex;
+  }
+  
+  .flex-center {
+    // -webkit-align-items: ;
+    // align-items: center;
+    // -webkit-justify-content: center;
+    // justify-content: center;
+  }
+
+  .month-navigate {
+    text-align: center;
+    padding: 0px;
+    display: inline-flex;
+    align-items: center;
+    /* width: 100%; */
+    left: 175px;
+    position: relative;
+    i {
+        font-size: 35px;
+        cursor: pointer;
+    }
+  }
+
+  .filter-row {
+    margin: unset;
+  }
+
+  .disable-event {
+    pointer-events: none;
+    opacity: 0.8;
+  }

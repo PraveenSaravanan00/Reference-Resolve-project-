@@ -1,0 +1,228 @@
+<div *ngIf="!visibleDialog">
+	<div class="row mb-3">
+		<div class="col-md-12 text-right">
+			<button class="float-right p-button-sm p-button-outlined p-button-secondary"
+				pButton type="button" icon="ri-refresh-line" pTooltip="Refresh" (click)="refresh()"></button>
+			<button
+				class="float-right mr-2 p-button-sm p-button-outlined p-button-success" [disabled]="this.dt1.totalRecords <= 0"
+				pButton (click)="exportAsXLSX()" type="button" label="{{ getTranslation('Excel')}}"
+				icon="pi pi-download" pTooltip="Excel"></button>
+			<button class="float-right mr-2 p-button-sm p-button-outlined" pButton
+				pRipple (click)="showModalDialog(content)" icon="pi pi-filter"
+				label="{{ getTranslation('Filter')}}" pTooltip="Filter"></button>
+			<button class="float-right mr-2 p-button-sm p-button-outlined" pButton
+				pRipple (click)="clear()" label="{{getTranslation('Reset Filter')}}" pTooltip="Reset Filter"></button>
+				
+		</div>
+	</div>
+	<ng-template #content let-modal>
+	<div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title">{{ getTranslation('Filters')}}</h5>
+		</div>
+		<div>
+			<!-- <span class="text-info cursor-pointer mr-2" (click)="clear()">{{ getTranslation('Reset')}}</span> -->
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+	   <form [formGroup]="inboxfilterForm">
+			   <div class="form-group">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Choose Date')}}</label>
+				<input type="text" formControlName="calendar" readonly ngxDaterangepickerMd
+					   [showCustomRangeLabel]="true" [alwaysShowCalendars]="false" (ngModelChange)="onChange($event)"
+					   [ranges]="ranges" autocomplete="off" [linkedCalendars]="false" [showClearButton]="true" [maxDate]="disabledDate"
+					   placeholder="{{getdefaultDate}}" class="form-control text-sm" [minDate]="getMinDate()"
+					   [locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}" name="calender">
+					 <i class="fa fa-calendar form-control-feedback"></i>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Return AWBill')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{ getTranslation('Return AWBill')}}" formControlName="awbNo"
+					   id="awb">
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Lenovo Line ID')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{ getTranslation('Lenovo Line ID')}}" formControlName="soKey" id="so">
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('MTM Serial Number')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{ getTranslation('MTM Serial Number')}}" formControlName="msn"
+					   id="msn">
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('CRM Vendor ID')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{ getTranslation('CRM Vendor ID')}}" formControlName="vendorId"
+					   id="awb">
+			</div>
+			<div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+				 (click)="inboxTable('search')">{{getTranslation('Submit')}}</button>
+			</div>
+		</form>
+	</div>
+	</ng-template>
+	
+	<div class="work-order-table">
+		<p-table #dt1 [value]="tabledata" [paginator]="true"
+			class="mb-0 text-sm" [rows]="20"
+			[showCurrentPageReport]="true" currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+			[rowsPerPageOptions]="[10,20,50,100]"
+			[autoLayout]="true" [responsive]="true" responsiveLayout="scroll" [scrollable]="true" [loading]="isLoading"
+			[(selection)]="selectedRows" [rowSelectable]="isRowSelectable" [selectionPageOnly]="true"
+			(sortFunction)="customSort($event)" [customSort]="true"
+			[globalFilterFields]="['msn','soKey','awbNo','partNumber','commodityCode', 'countryId', 'vendorId', 'status','region','countryId','actionedByFullName','actionedDateTime','attachmentCount']">
+	  <ng-template pTemplate="header">
+		<tr>
+			<th style="text-align: center; min-width: 200px;" pSortableColumn="awbNo">
+				<div class="flex align-items-top justify-content-left text-left" style="margin-left: 30px;">
+					{{getTranslation('Return AWBill')}}
+					<p-sortIcon field="awbNo"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;" pSortableColumn="soKey">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{ getTranslation('Lenovo Line ID')}}
+					<p-sortIcon field="soKey"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="msn">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{ getTranslation('MTM Serial Number')}}
+					<p-sortIcon field="msn"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;" pSortableColumn="partNumber">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Original Part')}}
+					<p-sortIcon field="partNumber"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;" pSortableColumn="commodityCode">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Commodity Code')}}
+					<p-sortIcon field="commodityCode"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;" pSortableColumn="countryId">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Ship to Country')}}
+					<p-sortIcon field="countryId"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;" pSortableColumn="vendorId">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('CRM Vendor ID')}}
+					<p-sortIcon field="vendorId"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="actionedByFullName">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{ getTranslation('Action By')}}
+					<p-sortIcon field="actionedByFullName"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="actionedDateTime">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Date')}}
+					<p-sortIcon field="actionedDateTime"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="status">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Sync with Consumption')}}
+					<p-sortIcon field="status"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="attachmentCount">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Number of Attachments')}}
+					<p-sortIcon field="attachmentCount"></p-sortIcon>
+				</div>
+			</th>
+		</tr>
+		<tr>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'awbNo', 'contains')"
+				placeholder="{{getTranslation('Search by')}} {{getTranslation('Return AWBill')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'soKey', 'contains')"
+				placeholder="{{getTranslation('Search by')}} {{getTranslation('Lenovo Line ID')}}" class="p-column-filter text-xs"></th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'msn', 'contains')"
+				placeholder="{{getTranslation('Search by MTM Serial Number')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'partNumber', 'contains')"
+				placeholder="{{getTranslation('Search by')}} {{getTranslation('Original Part')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'commodityCode', 'contains')"
+				placeholder="{{getTranslation('Search by Commodity Code')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'countryId', 'contains')"
+				placeholder="{{getTranslation('Search by Country')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'vendorId', 'contains')"
+				placeholder="{{getTranslation('Search by CRM Vendor Id')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'actionedByFullName', 'contains')"
+				placeholder="{{getTranslation('Search by Name')}}" class="p-column-filter text-xs">
+			</th>
+			<th class=""><input pInputText type="date"
+				(input)="applyfilter($event, 'actionedDateTime', 'contains')"
+				placeholder="{{getTranslation('Search by Date')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'status', 'contains')"
+				placeholder="{{getTranslation('Search by')}}  {{getTranslation('sync Status')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'attachmentCount', 'contains')"
+				placeholder="{{getTranslation('Search by')}}  {{getTranslation('Count')}}" class="p-column-filter text-xs">
+			</th>
+		</tr>
+		</ng-template> <ng-template pTemplate="body" let-tabledata>
+		<tr class="table-body">
+			<td>
+				<label
+				class="badge surface-200 mb-0"><i
+					class="cursor-pointer pi pi-eye" (click)="vewAttachments(tabledata.soKey, tabledata.attachment,tabledata.text)"></i></label>
+				&nbsp;<span [pTooltip]="tabledata?.awbNo || null" tooltipPosition="top" >{{tabledata.awbNo}}</span></td>
+			<td >{{tabledata.soKey}}</td>
+			<td >{{tabledata.msn}}</td>
+			<td>{{tabledata.partNumber}}</td>
+			<td>{{tabledata.commodityCode}}</td>
+			<td>{{tabledata.countryId}}</td>
+			<td>{{tabledata.vendorId}}</td>
+			<td>{{tabledata.actionedByFullName}}</td>
+			<td>{{tabledata.actionedDateTime}}</td>
+			<td>{{tabledata.status}}</td>
+			<td>{{tabledata.attachmentCount}}</td>
+		</tr>
+		</ng-template> <ng-template pTemplate="emptymessage">
+		<tr>
+			<td>
+				<div class="no-record-found">
+					<img src="assets/images/RecordNotFound.png" width="120" />
+					<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+				</div>
+			</td>
+		</tr>
+		</ng-template> </p-table>
+	</div>
+</div>
+
+<div class="isg-detail-view" *ngIf="visibleDialog">
+	<app-isg-attachment-view [isVisible]="visibleDialog" [soId]="soId" [attachments]="attachments" [remark]="remark" (onConfirmEvent)="onCloseAttachmentDialog($event)"></app-isg-attachment-view>
+</div>
+

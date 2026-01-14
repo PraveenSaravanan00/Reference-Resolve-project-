@@ -1,0 +1,57 @@
+.tabList {
+    height: 60px;
+    text-align: center;
+
+    a {
+        font-style: normal;
+        font-weight: 500;
+        font-size: 16px;
+        line-height: 16px;
+        padding: 18px 35px;
+        height: 100%;
+        color: #888888;
+    }
+
+    .active {
+        background: #E5F5FE;
+        color: #009EF0;
+        border-bottom: 2px solid #009EF0;
+    }
+}
+.nav .nav-item a {
+    padding: 17px 25px;
+}
+.nav-item:hover {
+    background: #EEF8FE;
+}
+.nav-item:hover a {
+    color: #1D9BF0;
+}
+.nav-item a {
+    color: #A4A4A4;
+}
+.nav-item .active {
+    background: #EEF8FE;
+    border-bottom: 2px #1D9BF0 solid;
+}
+.nav-item a.active {
+    color: #1D9BF0;
+}
+.card {
+	border: none;
+}
+.card-header {
+    background-color: #ffffff;
+    padding: 0px;
+}
+.card-body {
+    flex: 1 1 auto;
+    padding: 1.25rem
+}
+.count-button {
+    padding: 10px 15px !important;
+    border-radius: 0px;
+    font-weight: normal !important;
+    font-size: 14px;
+    line-height: 1.5;
+}

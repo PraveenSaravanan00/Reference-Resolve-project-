@@ -1,0 +1,149 @@
+::ng-deep .gtap-report-table .p-datatable-wrapper {
+    max-height: calc(100vh - 312px);
+}
+::ng-deep .tooltip-class .tooltip-inner {
+	width: 300px;
+	max-width: 330px !important;
+	max-height: 220px !important;
+	overflow-y: auto;
+	background: #ffffff;
+    color: #495057;	
+    border: #cbbdbd solid;
+	box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+	border-radius: 4px;
+}
+
+::ng-deep .mdc-menu-surface.mat-mdc-select-panel {
+	padding: 0 !important;
+    margin-top: 5px !important;
+    margin-left: -15px !important;
+}
+::ng-deep .mat-mdc-option.mdc-list-item {
+	align-items: flex-start !important;
+    padding: 8px;
+}
+::ng-deep .cdk-overlay-pane {
+	width: unset !important;
+	min-width: 170px !important;
+}
+::ng-deep .mat-mdc-option .mat-pseudo-checkbox {
+	margin-top: 3px !important;
+}
+::ng-deep .mat-pseudo-checkbox-checked {
+	background: #1D9BF0 !important;
+}
+::ng-deep .tooltip-class.tooltip.show {
+	opacity: 0.99;
+}
+
+::ng-deep .parts-tooltip .tooltip-inner {
+	width: 435px;
+	max-width: 435px !important;
+	max-height: 178px !important;
+	min-height: 120px !important;
+	overflow-y: auto;
+	background: #ffffff;
+	color: #495057;
+	border: #cbbdbd solid;
+	box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+	border-radius: 4px;
+}
+
+::ng-deep .parts-tooltip.tooltip.show {
+	opacity: 0.99;
+}
+
+::ng-deep .parts-tooltip .tooltip-inner td, ::ng-deep .parts-tooltip .tooltip-inner th {
+	padding: 4px;
+}
+
+.part-border {
+	border: 1px solid rgba(235, 235, 235, 0.7);
+	th,td{
+		text-align: center !important;
+	}
+}
+
+.nowrap{
+	white-space: nowrap;
+}
+
+.filter-control {
+	width: 170px;
+	margin-top: 5px;
+}
+
+::ng-deep .gtap-report-table .p-datatable .p-datatable-tbody > tr > td {
+	max-width: 120px;
+	white-space: nowrap; 
+	overflow: hidden;
+  	text-overflow: ellipsis; 
+}
+
+::ng-deep .gtap-report-table .p-datatable-header  {
+	margin-bottom: .5rem!important;
+    padding: 0 !important;
+}
+
+::ng-deep .gtap-report-table .p-datatable th {
+	text-transform: capitalize;
+}
+
+.reschedule-indicator {
+	color: red !important;
+    position: relative;
+    font-size: 20px;
+    font-weight: 700;
+    top: 4px;
+	left: -8px;
+}
+.reschedule-indicator-time {
+	position: relative;
+	left: -6px;
+}
+
+.wo-detail-view {
+	position: relative;
+    top: -58px;
+    background: white;
+}
+
+::ng-deep  .custom-button button span {
+	position: relative;
+	top: 3px
+}
+
+::ng-deep .p-datatable .p-datatable-thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+:host ::ng-deep .p-dropdown {
+    width: 14rem;
+}
+
+::ng-deep ngb-modal-backdrop {
+    z-index: 9999 !important;
+}
+
+::ng-deep .cdk-overlay-container {
+    z-index: 9999 !important;
+}
+
+.filter-applied {
+	font-weight: bold;
+}
+
+@media only screen and (max-width: 600px) {
+    ::ng-deep .gtap-report-table .p-datatable-header {
+        margin-bottom: 3rem !important;
+        .custom-button {
+            margin-top: -45px;
+            position: absolute;
+            right: unset;
+            left: 0 !important;
+        }    
+    }
+    
+}

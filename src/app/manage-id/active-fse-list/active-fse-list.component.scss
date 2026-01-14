@@ -1,0 +1,31 @@
+:host ::ng-deep .p-button {
+	border-radius: 15px;
+}
+.filter-control {
+	width: 175px;
+	margin-top: 5px;
+}
+
+p-table  {
+	th {
+		padding: 8px 4px !important;
+	}
+	td {
+		padding: 8px 4px !important;
+		overflow: hidden;
+    	white-space: nowrap;
+    	word-break: break-all;
+    	max-width: 135px;
+    	text-overflow: ellipsis;
+	}
+}
+
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+	max-height: calc(100vh - 305px);
+  }
+
+::ng-deep .p-datatable .p-datatable-thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}

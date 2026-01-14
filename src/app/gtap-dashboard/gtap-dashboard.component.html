@@ -1,0 +1,67 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="gtap-dashboard">
+    <p-table [value]="products" styleClass="p-datatable-gridlines">
+        <ng-template pTemplate="caption">
+            <div class="text-right">
+				<button class="pt-1 mr-2 p-button-sm p-button-outlined mt-1 mr-2" pButton style="align-items: baseline;"
+								pRipple (click)="showModalDialog(content)" icon="ri-filter-line text-base" label="">&nbsp; {{ getTranslation('Filter')}}</button>
+				<button class="mr-2 p-button-sm p-button p-button-outlined p-button-secondary mt-1 ml-2" pButton icon="ri-refresh-line" pTooltip="{{getTranslation('Reset')}}" style="align-items: baseline;"
+								pRipple (click)="reset()" ></button>
+			</div>
+            <ng-template #content let-modal>
+				<div class="modal-header d-flex justify-content-start align-items-center px-4">
+					<div class="mr-auto">
+						<h5 class="modal-title">{{ getTranslation('Filters')}}</h5>
+					</div>
+					<div>
+						<!-- <span class="text-info cursor-pointer mr-2" (click)="reset()">{{ getTranslation('Reset')}}</span> -->
+						<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+					</div>	
+				</div>
+				<div class="text-sm px-5 modal-body">
+					<div class="form-group">
+						<label class="text-xs font-weight-bold">{{ getTranslation(commonMessages.LABEL.DATE)}}</label>
+						<input type="text" name="calendar" #calendar="ngModel" ngxDaterangepickerMd
+						[(ngModel)]="calenderDate" [showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+						(ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+						[showClearButton]="true" [maxDate]="getMaxDate()" [minDate]="getMinDate()" placeholder="{{getdefaultDate}}"
+						class="form-control text-sm"
+						[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}">
+					</div>
+					<div class="mt-4 text-right">
+						<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+						 (click)="getDashboardCount()">{{getTranslation('Submit')}}</button>
+					</div>
+				</div>
+			</ng-template>
+		</ng-template>
+        <ng-template pTemplate="header">
+            <tr>
+                <th class="">{{getTranslation('Status')}}</th>
+                <th class="text-center">{{getTranslation('Aging')}} 0-10 {{getTranslation('Days')}}</th>
+                <th class="text-center">{{getTranslation('Aging')}} 11-30 {{getTranslation('Days')}}</th>
+                <th class="text-center">{{getTranslation('Aging')}} 30+ {{getTranslation('Days')}}</th>
+                <th class="text-center">{{getTranslation('Total')}}</th>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-product>
+            <tr>
+                <td class="bg-info">{{ product.label }}</td>
+                <td class="bg-success text-center">{{ product.aging0}}</td>
+                <td class="bg-warning text-center">{{ product.aging11}}</td>
+                <td class="bg-danger text-center">{{ product.aging30}}</td>
+                <td class="text-center bg-info">{{ product.total}}</td>
+            </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+			<tr>
+				<td [attr.colspan]="6">
+					<div class="no-record text-center">
+						<img src="assets/images/RecordNotFound.png" width="120" class="img-bg" />
+						<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+					</div>
+				</td>
+			</tr>
+		</ng-template>
+    </p-table>
+</div>

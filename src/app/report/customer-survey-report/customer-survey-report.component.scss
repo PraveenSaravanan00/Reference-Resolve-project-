@@ -1,0 +1,71 @@
+:host ::ng-deep {
+    .p-datatable {
+        .p-datatable-thead>tr>th {
+            width: inherit !important;
+            padding: 0.5rem;
+            font-size: 0.75rem !important;
+        }
+
+        .p-datatable-tbody>tr>td {
+            padding: 0.5rem;
+            font-size: 0.75rem !important;
+        }
+
+        .p-paginator-bottom {
+            font-size: 0.75rem !important;
+
+            .p-dropdown {
+                height: 30px;
+                line-height: 1;
+
+                .p-dropdown-label {
+                    font-size: 0.75rem !important;
+                }
+            }
+
+            .p-link {
+                font-size: 0.75rem !important;
+            }
+        }
+    }
+
+}
+
+::ng-deep .tooltip-comments .tooltip-inner {
+    width: 290px !important;
+    max-width: 290px !important;
+    max-height: 150px !important;
+    overflow-y: auto;
+    // background: #f9f9f9;
+    // color: #495057;
+    // font-size: 0.8rem !important;
+    // border: #cbbdbd solid;
+    // background: #868484;
+    background: #dfdfdf;
+    color: black;
+    z-index: inherit;
+    text-align: left;
+    margin-bottom: -2px;
+    padding: 10px;
+}
+
+::ng-deep .tooltip-comments.tooltip.show,
+::ng-deep .question-tooltip.tooltip.show {
+    opacity: 0.97;
+}
+
+::ng-deep .question-tooltip .tooltip-inner {
+    // background: #8d8d8d;
+    background: #dfdfdf;
+    color: black;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+    max-height: calc(100vh - 312px);
+  }
+  
+  ::ng-deep .p-datatable .p-datatable-thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }

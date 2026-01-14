@@ -1,0 +1,52 @@
+.active {
+  background: rgba(29, 155, 240, 0.15);
+  color: #1D9BF0;
+  border-bottom: 2px solid #1D9BF0;
+}
+.card-style {
+  padding:15px;
+}
+.btn-grp {
+  text-align: center;
+  border:1px solid #e9ecef;
+  color:#6c757d;
+}
+.btn-res {
+  background-color:#1D9BF0;
+  color: #e9ecef;
+}
+.btn-resgroup {
+  background-color:#f8f9fa;
+  color: black;
+}
+
+.btn:hover{
+  background-color:#1D9BF0;
+  color: #e9ecef;
+
+}
+
+.alert {
+  position: relative;
+  padding:0.75rem 1.25rem;
+  /* margin-bottom: 1rem; */
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+}
+.approveimg{
+  height: 40px;
+  cursor: pointer;
+}
+.badge-p {
+		padding: 0.4em; min-width:80px;
+}
+
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+  max-height: calc(100vh - 229px);
+}
+
+::ng-deep .p-datatable .p-datatable-thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}

@@ -1,0 +1,329 @@
+<div *ngIf="!isInboxDetails">
+	<div class="row mb-3">
+		<div class="col-md-6 btn-group" role="group"
+			aria-label="Basic example">
+			<button type="button" class="btn col-md-3 btn-grp" [ngClass]="selectedBox == 'allCases' ? 'btn-resgroup': ''"
+				(click)="inboxTable('allCases','unsearch')">{{ getTranslation('All Cases')}}</button>
+			<button type="button" class="btn btn-grp " *ngIf="role != 'Vendor' && role !== 'Primary Vendor' && role !== 'Central Vendor' && flowTypeGlobal != 'IBM'"
+				[ngClass]="selectedBox == 'myCases' ? 'btn-resgroup': ''" (click)="inboxTable('myCases','unsearch')">{{ getTranslation('My Case')}}</button>
+			<button type="button" class="btn btn-grp" *ngIf="role != 'Vendor' && role !== 'Primary Vendor' && role !== 'Central Vendor' && flowTypeGlobal != 'IBM'"
+				[ngClass]="selectedBox == 'notAssignedCases' ? 'btn-resgroup': ''" 
+				(click)="inboxTable('notAssignedCases','unsearch')">{{ getTranslation('Not Assigned')}}</button>
+			<button type="button" class="btn btn-grp" *ngIf="role != 'Vendor' && role !== 'Primary Vendor' && role !== 'Central Vendor' && flowTypeGlobal != 'IBM'"
+			  [ngClass]="selectedBox == 'pendingCases' ? 'btn-resgroup': ''"
+				(click)="inboxTable('pendingCases','unsearch')">{{ getTranslation('Pending From Field')}}</button>
+		</div>
+		<div class="col-md-3 px-0">
+			<div *ngIf="role != 'Vendor' && role !== 'Primary Vendor' && role !== 'Central Vendor' && flowTypeGlobal != 'IBM'">
+				<button *ngIf="region === 'MEA' && selectedBox === 'notAssignedCases'" [disabled]="selectedRows.length == 0"
+					class="p-button-sm p-button-outlined" pButton pRipple (click)="inboxTable('assignCases', 'unsearch')" 
+					icon="" label="{{ getTranslation('Assign Cases')}}" pTooltip="Assign Cases"></button>
+				<button *ngIf="region !=='MEA'" type="button" class="btn btn-grp btn-res"
+					(click)="inboxTable('getcases','unsearch')">{{ getTranslation('Get Cases (10 New Cases)')}}</button>
+			</div>
+		</div>
+		<div class="col-md-3 text-right">
+			<button class="float-right p-button-sm p-button-outlined p-button-secondary"
+				pButton type="button" icon="ri-refresh-line" pTooltip="Refresh" (click)="refresh()"></button>
+			<button
+				class="float-right mr-2 p-button-sm p-button-outlined p-button-success"
+				pButton (click)="exportAsXLSX()" type="button" label="{{ getTranslation('Excel')}}"
+				icon="pi pi-download" pTooltip="Excel"></button>
+			<button class="float-right mr-2 p-button-sm p-button-outlined" pButton
+				pRipple (click)="showModalDialog(content)" icon="pi pi-filter"
+				label="{{ getTranslation('Filter')}}" pTooltip="Filter"></button>
+			<button class="float-right mr-2 p-button-sm p-button-outlined" pButton
+				pRipple (click)="clear(true)" label="{{getTranslation('Reset Filter')}}" pTooltip="Reset Filter"></button>
+				
+		</div>
+	</div>
+	<ng-template #content let-modal>
+	<div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title">{{ getTranslation('Filters')}}</h5>
+		</div>
+		<div>
+			<!-- <span class="text-info cursor-pointer mr-2" (click)="clear()">{{ getTranslation('Reset')}}</span> -->
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+	   <form [formGroup]="inboxfilterForm">
+			   <div class="form-group">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Choose Date')}}</label>
+				<input type="text" formControlName="calendar" readonly ngxDaterangepickerMd
+					   [showCustomRangeLabel]="true" [alwaysShowCalendars]="false" (ngModelChange)="onChange($event)"
+					   [ranges]="ranges" autocomplete="off" [linkedCalendars]="false" [showClearButton]="true" [maxDate]="disabledDate"
+					   placeholder="{{getdefaultDate}}" class="form-control text-sm"
+					   [locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}" name="calender">
+					 <i class="fa fa-calendar form-control-feedback"></i>
+			</div>
+			<div class="form-group" *ngIf="selectedBox == 'allCases'">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Total Line Of Records')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{ getTranslation('Total Line Of Records')}}" formControlName="barcode"
+					maxlength="5" minlength="1" id="barcode">
+				<div class="text-danger" *ngIf="formControls.barcode.errors?.max && formControls.barcode.touched">
+					{{ getTranslation('Number should be less than 10,000.')}}
+				</div>
+				<div class="text-danger"
+				  *ngIf="(formControls.barcode.errors?.min||formControls.barcode.errors?.pattern )&& formControls.barcode.touched">
+				  {{ getTranslation('Number must be an integer and greater than 5.')}}
+				</div>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Work Order')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{ getTranslation('Work Order')}}" formControlName="sono" id="so">
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Ticket Number')}}</label>
+				<input type="text" class="form-control text-sm" placeholder="{{ getTranslation('Ticket Number')}}" formControlName="ticket"
+					   id="ticket">
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Region')}}</label>
+				<select class="form-control text-sm" formControlName="getregion" (change)="countryBind($event)">
+					<option *ngIf="regionlabel == true" value="">{{getTranslation('Region')}}</option>
+					<option *ngFor="let regions of regionList" value="{{regions}}">{{regions}}</option>
+				</select>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Country')}}</label>
+				<select class="form-control text-sm" formControlName="getcountry">
+					<option *ngIf="countrylabel == true" value="">{{ getTranslation('Country')}}</option>
+					<option *ngFor="let country of countryList" value="{{country.countryCode}}">{{country.countryName}}
+					</option>
+				   </select>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Ticket Status')}}</label>
+				<select class="form-control text-sm" formControlName="ticketstatus">
+					<option selected value="">{{ getTranslation('Select')}}</option>
+					  <option value="Pending">{{  getTranslation('Pending') }}</option>
+					  <option value="In Process">{{ getTranslation('In Process')}}</option>
+					  <option *ngIf="(region==='MEA' || region==='EMEA')" value="Need Clarification Provided">
+					Need Clarification Provided</option>
+				</select>
+			</div>
+			<div class="form-group" *ngIf="region==='MEA' || region==='EMEA'">
+				<label class="text-xs font-weight-bold">LOB</label>
+				<select class="form-control text-sm" formControlName="lob">
+					<option selected value="">{{ getTranslation('Select')}}</option>
+					<option value="consumer">{{ getTranslation('Consumer')}}</option>
+					<option value="commercial">{{ getTranslation('Commercial')}}</option>
+				</select>
+			</div>
+			<div class="form-group" *ngIf="region==='ANZ' || region==='India' ||region==='CAP'||region==='AP'">
+				<label class="text-xs font-weight-bold">{{ getTranslation('Service Type')}}</label>
+				<select class="form-control text-sm" formControlName="servicetype">
+					<option selected value="">{{ getTranslation('Select')}}</option>
+					<option value="standard">{{ getTranslation('Standard')}}</option>
+					<option value="premium">{{ getTranslation('Premium')}}</option>
+				</select>
+			</div>
+			<div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					[disabled]="isvalidNumber===true || invalid===true" (click)="inboxTable(searchbucket,'search')">{{getTranslation('Submit')}}</button>
+			</div>
+		</form>
+	</div>
+	</ng-template>
+	
+	<div class="work-order-table">
+		<p-table #dt1 [value]="tabledata" [paginator]="true"
+			[rows]="region === 'MEA' && selectedBox === 'notAssignedCases' ? 5 : 10" class="mb-0 text-sm"
+			[showCurrentPageReport]="true" currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+			[rowsPerPageOptions]="region === 'MEA' && selectedBox === 'notAssignedCases' ? [5,10,15,20,50,100] : [10,20,50,100]"
+			[autoLayout]="true" [responsive]="true" responsiveLayout="scroll" [scrollable]="true" [loading]="isLoading"
+			[(selection)]="selectedRows" [rowSelectable]="isRowSelectable" [selectionPageOnly]="true"
+			(sortFunction)="customSort($event)" [customSort]="true"
+			[globalFilterFields]="['soNo','ticketNumber','lob','actionedStatus','ticketStatus','region','engineerFullName','country','totalCommunicationCount','priority','requestDate']">
+	  <ng-template pTemplate="header">
+		<tr>
+			<th style="flex: 0 0 0; text-align: center; width: 40px;"
+				*ngIf="region === 'MEA' && selectedBox == 'notAssignedCases'"><p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+			</th>
+			<th style="text-align: center;" pSortableColumn="soNo">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{ getTranslation('Work Order')}}
+					<p-sortIcon field="soNo"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center; min-width: 190px;"
+				pSortableColumn="ticketNumber">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{ getTranslation('Ticket Number')}}
+					<p-sortIcon field="ticketNumber"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;" pSortableColumn="lob">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Lob')}}
+					<p-sortIcon field="lob"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="actionedStatus">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Action Status')}}
+					<p-sortIcon field="actionedStatus"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="ticketStatus">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Ticket Status')}}
+					<p-sortIcon field="ticketStatus"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="region">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Region')}}
+					<p-sortIcon field="region"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="engineerFullName">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{ getTranslation('Name')}}
+					<p-sortIcon field="engineerFullName"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="country">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Country')}}
+					<p-sortIcon field="country"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center; min-width: 225px;"
+				pSortableColumn="totalCommunicationCount">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Communication Count')}}
+					<p-sortIcon field="totalCommunicationCount"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="priority">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Priority')}}
+					<p-sortIcon field="priority"></p-sortIcon>
+				</div>
+			</th>
+			<th style="text-align: center;"
+				pSortableColumn="timeZone">
+				<div class="flex align-items-top justify-content-left text-left">
+					{{getTranslation('Date')}}
+					<p-sortIcon field="timeZone"></p-sortIcon>
+				</div>
+			</th>
+		</tr>
+		<tr>
+			<th style="flex: 0 0 0; text-align: center; width: 40px;"
+				*ngIf="region === 'MEA' && selectedBox == 'notAssignedCases'"><input
+				type="text" style="width: 1rem; visibility: hidden;"
+				class="p-column-filter"></th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'soNo', 'contains')"
+				placeholder="{{getTranslation('Search by WO')}}" class="p-column-filter text-xs"></th>
+			<th style="min-width: 190px;"><input pInputText type="text"
+				(input)="applyfilter($event, 'ticketNumber', 'contains')"
+				placeholder="{{getTranslation('Search by Ticket Number')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'lob', 'contains')"
+				placeholder="{{getTranslation('Search by LOB')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'actionedStatus', 'contains')"
+				placeholder="{{getTranslation('Search by Status')}}" class="p-column-filter text-xs">
+			</th>
+	
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'ticketStatus', 'contains')"
+				placeholder="{{getTranslation('Search by Status')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'region', 'contains')"
+				placeholder="{{getTranslation('Search by Region')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'engineerFullName', 'contains')"
+				placeholder="{{getTranslation('Search by Name')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'country', 'contains')"
+				placeholder="{{getTranslation('Search by Country')}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'totalCommunicationCount', 'contains')"
+				placeholder="{{getTranslation('Search by Count' )}}" class="p-column-filter text-xs">
+			</th>
+			<th><input pInputText type="text"
+				(input)="applyfilter($event, 'priority', 'contains')"
+				placeholder="{{getTranslation('Search by Priority')}}" class="p-column-filter text-xs">
+			</th>
+			<th class=""><input pInputText type="text"
+				(input)="applyfilter($event, 'requestDate', 'contains')"
+				placeholder="{{getTranslation('Search by Date')}}" class="p-column-filter text-xs">
+			</th>
+		</tr>
+		</ng-template> <ng-template pTemplate="body" let-tabledata>
+		<tr>
+			<td style="flex: 0 0 0; text-align: center; width: 40px;"
+				*ngIf="region === 'MEA' && selectedBox == 'notAssignedCases'"><p-tableCheckbox
+					[value]="tabledata"
+					[disabled]="tabledata.ticketStatus !== 'Pending'"></p-tableCheckbox>
+			</td>
+			<td>
+				<label
+				class="badge surface-200 mb-0"><i
+					class="cursor-pointer pi pi-eye" (click)="detailspage(tabledata.soNo,tabledata.flowType,tabledata.ticketNumber)"></i></label>
+				&nbsp; {{tabledata.soNo}}</td>
+			<td style="min-width: 190px;">{{tabledata.ticketNumber}}</td>
+			<td>{{tabledata.lob}}</td>
+			<td class="text-sm"><label 
+				*ngIf="tabledata.actionedStatus =='NA'" class="badge badge-p mb-0 surface-200">{{tabledata.actionedStatus}}</label>
+				<label *ngIf="tabledata.actionedStatus == 'Assigned'"
+				class="badge badge-p mb-0" style="background-color: rgba(0,179,156,0.1); color: #00B39C;">{{tabledata.actionedStatus}}</label> <label
+				*ngIf="tabledata.actionedStatus == 'Not Assigned'"
+				class="badge badge-p mb-0" style="background-color: rgba(231,66,141,0.1); color: #E7428D;">{{tabledata.actionedStatus}}</label></td>
+	
+			<td class="text-sm"><label *ngIf="tabledata.ticketStatus =='NA'" class="badge badge-p mb-0 surface-200">{{tabledata.ticketStatus}}</label>
+				<label *ngIf="tabledata.ticketStatus == 'Pending'"
+				class="badge badge-p1 mb-0" style="background-color: rgba(238, 111, 68, 0.15); color: #EE6F44;">{{tabledata.ticketStatus}}</label> <label
+				*ngIf="tabledata.ticketStatus == 'In Process'" class="badge badge-p1 mb-0"
+				 style="background-color:rgba(170,104,184,0.15); color: #AA68B8;">{{tabledata.ticketStatus}}</label>
+				<label
+				*ngIf="tabledata.ticketStatus == 'Need Clarification Provided'"
+				class="badge badge-p1 mb-0"
+				style="background-color:rgba(6, 1, 19, 0.15); color: #033E3E;">{{tabledata.ticketStatus}}</label>
+				<label *ngIf="tabledata.ticketStatus == 'Need Clarification'"
+				class="badge badge-p1 mb-0"
+				style="background-color:rgba(6, 1, 19, 0.15); color: #033E3E;">{{tabledata.ticketStatus}}</label>
+				<label *ngIf="tabledata.ticketStatus == 'DOA Closed'" class="badge badge-p1 mb-0"
+				style="background-color: rgba(83,96,185,0.1); color: #5360B9;">{{tabledata.ticketStatus}}</label>
+			</td>
+			<td>{{tabledata.region}}</td>
+			<td>{{tabledata.engineerFullName}}</td>
+			<!-- <td>{{tabledata.actionedStatus}}</td> -->
+			<td><span
+				class="fi fi-{{tabledata.country==='UAE'?'ae':tabledata.country | lowercase}}"></span>&nbsp;&nbsp;{{tabledata.country}}
+			</td>
+			<td class="text-sm align-items-center justify-content-center">{{tabledata.totalCommunicationCount}}</td>
+			<td>{{tabledata.priority}}</td>
+			<td>{{tabledata.timeZone}}</td>
+		</tr>
+		</ng-template> <ng-template pTemplate="emptymessage">
+		<tr>
+			<td [attr.colspan]="region == 'MEA' ? 12: 11">
+				<div class="no-record">
+					<img src="assets/images/RecordNotFound.png" width="120" />
+					<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+				</div>
+			</td>
+		</tr>
+		</ng-template> </p-table>
+	</div>
+</div>
+<app-detailspage (onBackEvent)="onBackClick($event)" *ngIf="isInboxDetails"></app-detailspage>

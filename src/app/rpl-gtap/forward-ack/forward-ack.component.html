@@ -1,0 +1,351 @@
+<div class="work-order-table gtap-table" [hidden]="this.showDetailView">
+	<p-table #dt1 [columns]="cols" [lazy]="true" [value]="tabledata" [paginator]="true" [rows]="this.pageSize"
+		[showCurrentPageReport]="true" [reorderableColumns]="true" class="mb-0 text-sm" [(first)]="this.first"
+		currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}" [(selection)]="selectedWOList" dataKey="soNumber" (onRowSelect)="onSelect($event)" (onRowUnselect)="onSelect($event)" (onHeaderCheckboxToggle)="onSelect($event)"
+		[rowsPerPageOptions]="[20,50,100]" [totalRecords]="totalRecords" responsiveLayout="scroll" [loading]="isLoading" [showPageLinks]="false" [showFirstLastIcon]="false"
+		[customSort]="false" sortField="createdDateAndTime" [sortOrder]="-1"
+		[globalFilterFields]="['caseId', 'soNumber', 'machinceSerialNumber', 'city']" (onLazyLoad)="paginate($event)"
+		[ngStyle]="{ 'width': 'full-width'}"> <ng-template pTemplate="caption">
+			<div class="text-right custom-button">
+				<button class="mr-2 p-button-sm p-button p-button-primary mt-1" pButton style="align-items: baseline;padding:8px;"
+								pRipple [disabled]="selectedWOList.length === 0" (click)="visibleDialog = true" label="">&nbsp; {{ getTranslation('Acknowledge')}}</button>
+				<button class="pt-1 mr-2 p-button-sm p-button-outlined mt-1" pButton style="align-items: baseline;" [ngClass]="{'filter-applied': isFilterApplied()}"
+								pRipple (click)="showModalDialog(content,'Filter')" icon="{{isFilterApplied() ? 'ri-filter-line' : 'ri-filter-off-line'}} text-base" label="">&nbsp; {{ getTranslation('Filter')}}</button>
+				<button class="mr-2 p-button-sm p-button p-button-outlined p-button-secondary mt-1 mr-2" pButton icon="ri-refresh-line" pTooltip="{{getTranslation('Reset')}}" style="align-items: baseline;"
+								pRipple (click)="reset()" ></button>
+				<button style="padding-bottom: 0.36rem !important;" class="pt-1 p-button-sm p-button-outlined p-button-secondary mt-1" pButton style="align-items: baseline;"
+								pRipple (click)="getTableData(true)" icon="ri-download-2-line text-base" label="" pTooltip="{{getTranslation('Excel')}}"></button>
+			</div>
+			<ng-template #content let-modal>
+				<div class="modal-header d-flex justify-content-start align-items-center px-4">
+					<div class="mr-auto">
+						<h5 class="modal-title">{{ getTranslation('Filters')}}</h5>
+					</div>
+					<div>
+						<!-- <span class="text-info cursor-pointer mr-2" (click)="reset()">{{ getTranslation('Reset')}}</span> -->
+						<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+					</div>	
+				</div>
+				<div class="text-sm px-5 modal-body">
+					<div class="form-group">
+						<label class="text-xs font-weight-bold">{{ getTranslation(commonMessages.LABEL.DATE)}}</label>
+						<input type="text" name="calendar" #calendar="ngModel" ngxDaterangepickerMd
+						[(ngModel)]="calenderDate" [showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+						(ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+						[showClearButton]="true" [maxDate]="getMaxDate()" [minDate]="getMinDate()" placeholder="{{getdefaultDate}}"
+						class="form-control text-sm"
+						[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}">
+					</div>
+					<div class="form-group">
+                        <div>{{getTranslation(commonMessages.LABEL.WORK_ORDER)}}</div>
+                        <input type="text"
+                            placeholder="{{getTranslation(commonMessages.LABEL.SEARCH )}} {{getTranslation(commonMessages.LABEL.WORK_ORDER )}}"
+                            class="form-control text-sm filter-control w-100" [(ngModel)]="combinedFilter">
+                    </div>
+					<div class="mt-4 text-right">
+						<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+						 (click)="getTableData()">{{getTranslation('Submit')}}</button>
+					</div>
+				</div>
+			</ng-template>
+			<div class="confirmation-dialog">
+				<p-dialog [(visible)]="visibleDialog" [modal]="true" [closable]="false" styleClass=""
+				[breakpoints]="{'960px': '60vw', '640px': '80vw'}" [style]="{'width': '27vw'}">
+				<ng-template pTemplate="header">
+					<div class="p-dialog-header-icons ng-tns-c100-16">
+						<button type="button" (click)="visibleDialog = false" pripple="" class="p-ripple p-element p-dialog-header-icon p-dialog-header-close p-link" tabindex="-1">
+							<span class="p-dialog-header-close-icon pi pi-times"></span>
+						</button>
+					</div>
+				</ng-template>	
+				<ng-template pTemplate="content">
+					<div class="row">
+							<div class="col-md-12 text-sm">
+								<h1 class="my-1 text-center">
+									<i class="ri-information-line"></i>
+								</h1>
+								<div class="text-center">{{getTranslation(message)}}</div>
+								<div class="d-flex justify-content-center mt-4 text-center">
+									<button class="d-flex justify-content-center p-button-sm p-button-outlined p-button-info mr-2 px-6"
+										type="button" pButton label="{{getTranslation('Reject')}}" (click)="acknowledgeAcceptReject('Rejected')"></button>
+									<button class="d-flex justify-content-center p-button-sm px-6" type="button" pButton
+										label="{{getTranslation('Accept')}}" (click)="acknowledgeAcceptReject('Accepted')"> </button>
+								</div>
+							</div>		
+						</div>		
+					</ng-template>
+				</p-dialog>
+				<div class="report-issue-dialog">
+				<p-dialog [(visible)]="rejectDialog" [modal]="true" [closable]="false" 
+				[breakpoints]="!isMobileView ? { '960px': '60vw', '640px': '80vw' } : { '960px': '80vw', '640px': '100vw' }" [style]="{'width': '27vw'}"
+				[style]="isMobileView ? { width: '100vw', height: '100vh', 'max-height': '100vh' } : { width: '27vw' }"
+				[contentStyle]="isMobileView ? { height: 'calc(100vh - 4rem)', overflow: 'auto' } : {}"
+				[styleClass]="isMobileView ? 'mobile-dialog' : ''">
+					<ng-template pTemplate="header">
+						<div class="p-dialog-header-icons ng-tns-c100-16">
+							<button type="button" pripple="" (click)="rejectDialog = false;cancelReject()" class="p-ripple p-element p-dialog-header-icon p-dialog-header-close p-link" tabindex="-1">
+								<span class="p-dialog-header-close-icon pi pi-times"></span>
+							</button>
+						</div>
+					</ng-template>
+					<ng-template pTemplate="content">	
+						<div class="col-md-12">
+							<h2 *ngIf="selectedWOList.length === 1" class="popup-title">Work Order - {{selectedWOList[0].soNumber}}</h2>
+							<div class="form-group barcode-group" *ngIf="selectedWOList.length === 1">
+								<label class="font-weight-bold">Barcode scanner<span class="text-danger">*</span></label>
+								<div class="input-with-icon">
+									<input type="text" [(ngModel)]="barcodeValue" />
+									<i (click)="openScanner()" class="ri-barcode-line barcode-icon"></i>
+								</div>
+							</div>
+
+							
+							<div class="form-group">
+								<label class="font-weight-bold">Reason<span class="text-danger">*</span></label>
+								<input type="text" [(ngModel)]="Reason" />
+							</div>
+
+							<div class="form-group" *ngIf="isMobileView && selectedWOList.length === 1">
+								<label class="font-weight-bold">Snapshots Attachment (Minimum 3 images)</label>
+								<div class="snapshot-grid">
+									<div *ngFor="let label of ['', '', '']; let i = index">
+									<div class="snapshot-item">
+										<input 
+										type="file" 
+										[id]="'fileUpload' + i" 
+										style="display: none;" 
+										(change)="onSnapshotFileChange($event, i)" 
+										accept="image/*"
+										/>
+										
+										<div class="snapshot-placeholder" (click)="triggerSnapshotUpload(i)">
+										+
+										</div>
+										<small *ngIf="snapshotFiles[i]">{{ snapshotFiles[i].name }}</small>
+									</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="form-group" *ngIf="!isMobileView && selectedWOList.length === 1">
+								<label class="font-weight-bold">{{getTranslation('Attachments')}}</label>
+								<div class="row" style="margin-left: 0px;margin-right: 0px;">
+									<div  (dragover)="$event.preventDefault();" (drop)="onFileDrag($event);$event.preventDefault()"  class="attach-file text-center" [ngClass]="{'col-md-6': uploadFileList.length, 'col-md-12' : !uploadFileList.length }" style="height:180px;">
+										<label for="file_upload" class="icon_label" style="margin-top:20px;white-space: unset;">
+											<i class="ri-gallery-upload-line" style="font-size: 16px;cursor: pointer;"></i>
+											<br>
+											<small style="font-size: 12px;cursor: pointer;">{{getTranslation('Choose a file or drag it here. Only 3 file is allowed to upload.')}}
+												<br> 
+												{{getTranslation('Click here to upload the images')}}
+											</small>
+										</label>
+										<input type="file" style="display: none;cursor: pointer;" id="file_upload" #fileUpload
+											accept="image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.msg,.MSG,.eml,.EML" placeholder="Select the type" (change)="onFileSelect($event)"
+											multiple>
+									</div>
+									<div class="col-md-6 file_list_display" style="word-break: break-word;" *ngIf="uploadFileList.length">
+										<div *ngFor="let temp of uploadFileList;let index = index" class="filename">
+											<label class="col-md-11 padding_none">{{temp.name}}</label>
+											<i class="ri-delete-bin-6-line text-danger"  (click)="removeSelectedFile(index)"></i>
+										</div>
+									</div>
+									
+								</div>
+								
+								</div>
+								<div class="text-right" [ngStyle]="{ 'margin-top': isMobileView ? '5rem' : '1.5rem' }">
+									<button class="p-button-sm p-button-outlined p-button-info mr-2 px-6"
+											type="button" pButton label="{{getTranslation('Skip')}}" (click)="skipClick()"></button>
+									<button class="p-button-sm px-6" type="button" pButton [disabled]="selectedWOList.length === 1 ? !barcodeValue?.trim() || !Reason?.trim() : !Reason?.trim()"
+										label="{{getTranslation('Submit' )}}" (click)="saveReject()"> </button>
+								</div>
+								</div>
+					</ng-template>
+				</p-dialog>
+				</div>
+				<div class="report-issue-dialog">
+				<p-dialog [(visible)]="barcodeDialog" [modal]="true" [closable]="false" styleClass=""
+				[breakpoints]="{'960px': '60vw', '640px': '80vw'}" [style]="{'width': '27vw'}">
+				<ng-template pTemplate="header">
+					<div class="p-dialog-header-icons ng-tns-c100-16">
+						<button type="button" pripple="" (click)="barcodeDialog = false" class="p-ripple p-element p-dialog-header-icon p-dialog-header-close p-link" tabindex="-1">
+							<span class="p-dialog-header-close-icon pi pi-times"></span>
+						</button>
+					</div>
+				</ng-template>
+				<ng-template pTemplate="content">
+						<div class="col-md-12 text-sm">
+							<app-loader *ngIf="isLoadingPopup" [isSmall]="true" [positionValue]="'absolute'"></app-loader>
+							<barcode-scanner-livestream
+								#scanner
+								(valueChanges)="onValueChanges($event)">
+								</barcode-scanner-livestream>
+
+								<div *ngIf="barcodeValue">
+								Serial Number: {{ barcodeValue }}
+								</div>
+
+								<div class="popup-actions">
+									<button class="btn btn-success" [disabled]="!barcodeValue" (click)="barcodeSave()">Save</button>
+								</div>
+						</div>
+				</ng-template>
+				</p-dialog>
+			</div>
+			</div>
+			<div *ngIf="showAssignmentMessage && role !=='SDM'" style="position: absolute;color: #EE6F44;"><strong>Note: </strong> {{getTranslation('Please filter the vendor from dropdown or select the cases belongs to same vendor for multiple case assignment.')}}</div>
+		</ng-template> <ng-template pTemplate="header" let-columns>
+			<tr>
+				<th style="width: 3rem">
+                    <p-tableHeaderCheckbox></p-tableHeaderCheckbox>
+                </th>
+				<!-- <th class="text-sm align-items-center justify-content-left"
+					style="flex: 0 0 0; text-align: center; min-width: 55px;">{{getTranslation(commonMessages.LABEL.VIEW )}}</th> -->
+				<th class="text-sm" pSortableColumn="{{col.field}}" *ngFor="let col of columns" pReorderableColumn
+					style="min-width: {{col.width}}">
+					<div class="flex align-items-top justify-content-left text-left nowrap">
+						{{getTranslation(col.header)}}
+						<p-sortIcon style="transform: scale(0.8)" field="{{col.field}}"></p-sortIcon>
+					</div>
+				</th>
+			</tr>
+		</ng-template>
+		<ng-template pTemplate="body" let-tabledata let-columns="columns">
+			<tr>
+				<td>
+                    <p-tableCheckbox [value]="tabledata"></p-tableCheckbox>
+                </td>
+				<!-- <td class="text-sm align-items-center justify-content-left flex-initial"
+					style="text-align: center; width: 50px;"><label class="badge surface-200 mb-0"><i
+							class="cursor-pointer pi pi-eye" (click)="detailspage(tabledata)"></i></label>
+						</td> -->
+				<td *ngFor="let col of columns" [pTooltip]="col.tooltip ? tabledata[col.tooltip] : null" tooltipPosition="top"  class="text-sm" style="min-width: {{col.width}}">
+					<span
+						*ngIf="(col.field === 'proficiency' || col.field === 'assignedFse' || col.field === 'msdStatusCode' || col.field === 'scheduledDateAndTime' || col.field === 'priority' || col.field === 'partDeliveredDateAndTime' || col.field === 'partStatus' || col.field ==='releaseDateAndTime' || col.field === 'action'); else noView">
+						<span *ngIf="col.field === 'proficiency'">
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('master')"
+								class="badge badge-p mb-0"
+								style="background-color: rgba(3,137,94,0.1); color: #03895E;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('elite')"
+								class="badge badge-p mb-0"
+								style="background-color: rgba(0,179,156,0.1); color: #00B39C;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label
+								*ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('advance')"
+								class="badge badge-p mb-0"
+								style="background-color: rgba(255,102,53,0.1); color: #FF6635;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase()=== 'core+'"
+								class="badge badge-p mb-0"
+								style="background-color: rgba(83,96,185,0.1); color: #5360B9;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase() === 'core'"
+								class="badge badge-p mb-0"
+								style="background-color: rgba(231,66,141,0.1); color: #E7428D;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label
+								*ngIf="tabledata[col.field] && !tabledata[col.field].toLowerCase().includes('master') && !tabledata[col.field].toLowerCase().includes('elite') && !tabledata[col.field].toLowerCase().includes('advance') && !tabledata[col.field].toLowerCase().includes('core')"
+								class="badge badge-p mb-0 surface-200">{{tabledata[col.field]
+								| uppercase}}</label>
+						</span>
+						<span *ngIf="col.field === 'msdStatusCode'"> <label *ngIf="tabledata.msdStatusCode == statusCode.accepted || tabledata.msdStatusCode == statusCode.active_accepted"
+								class="badge badge-p1 mb-0"
+								style="background-color: rgba(238, 111, 68, 0.15); color: #EE6F44;">{{tabledata.msdStatusLabel
+								| uppercase}}</label> <label *ngIf="tabledata.msdStatusCode == statusCode.awaiting_customer_approval"
+								class="badge badge-p1 mb-0"
+								style="background-color: rgba(170, 104, 184, 0.15); color: #AA68B8;">{{tabledata.msdStatusLabel
+								| uppercase}}</label> <label *ngIf="tabledata.msdStatusCode == statusCode.customer_reschedule"
+								class="badge badge-p1 mb-0"
+								style="background-color: rgba(6, 1, 19, 0.15); color: #033E3E;">{{tabledata.msdStatusLabel
+								| uppercase}}</label>
+						</span>
+						<label *ngIf="col.field === 'priority'" class="badge badge-p font-normal mb-0"
+							style="background-color: #E5F5FE; color: #13171A">{{tabledata.priority | uppercase}}</label>
+						<span *ngIf="col.field === 'partDeliveredDateAndTime' || col.field === 'releaseDateAndTime'">
+							{{tabledata[col.field] ? tabledata[col.field] : 'NA'}}
+						</span>
+						<span *ngIf="col.field === 'partStatus'">
+							<label *ngIf="tabledata[col.field] && (tabledata[col.field].toLowerCase().includes('labor only') || tabledata[col.field].toLowerCase().includes('labour only'))"
+								class="badge badge-p mb-0"
+								style="background-color: rgba(0, 176, 152, 0.1); color: #00B098">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('delivered')"
+								class="badge badge-p mb-0" style="background-color: rgba(3,137,94,0.1); color: #03895E;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label *ngIf="tabledata[col.field] === null || tabledata[col.field] === '' || tabledata[col.field].toLowerCase() === 'na'" class="badge badge-p mb-0"
+								style="background-color: rgba(6, 1, 19, 0.15); color: #033E3E;">NA</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('shipped')" class="badge badge-p mb-0"
+														style="background-color: rgba(83,96,185,0.1); color: #5360B9;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('pending')" class="badge badge-p mb-0"
+								style="background-color: rgba(238, 111, 68, 0.1); color: #EE6F44;">{{tabledata[col.field]
+								| uppercase}}</label>
+							<label *ngIf="tabledata[col.field] && tabledata[col.field].toLowerCase().includes('pick - pack')" class="badge badge-p mb-0"
+							style="background-color: rgb(230, 240, 255); color: #0091FF;">{{tabledata[col.field]
+							| uppercase}}</label>
+							<ng-template #partStatusContent>
+								<div class="text-sm text-left font-weight-bold mt-1 mb-2">
+									{{getTranslation('Part Details')}}
+								</div>
+								<div class="mb-2 position-relative">
+									<app-loader *ngIf="isLoadingPopup" [isSmall]="true" [positionValue]="'absolute'"></app-loader>
+									<table class="w-100 part-border">
+										<thead>
+											<tr class="part-border">
+												<th class="text-left pl-2">{{getTranslation('Part Serial No')}}</th>
+												<th class="text-left pl-2">{{getTranslation('Commodity Code')}}</th>
+												<th class="text-left">{{getTranslation('Status')}}</th>
+												<th class="text-left">{{getTranslation('Part Model')}}</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr class="part-border" *ngFor="let part of partData">
+												<td class="text-left pl-2 text-sm">{{part.partSerialNumber}}</td>
+												<td class="text-left pl-2 text-sm">{{part.commodityCode}}</td>
+												<td class="text-left">
+													<label *ngIf="part.partStatus && (part.partStatus.toLowerCase().includes('labor only') || part.partStatus.toLowerCase().includes('labour only'))" class="badge badge-p mb-0"
+														style="background-color: rgba(0, 176, 152, 0.1); color: #00B098">{{part.partStatus
+														| uppercase}}</label>
+													<label *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('delivered')" class="badge badge-p mb-0"
+														style="background-color: rgba(3,137,94,0.1); color: #03895E;">{{part.partStatus
+														| uppercase}}</label>
+													<label *ngIf="part.partStatus === null || part.partStatus === '' || part.partStatus.toLowerCase() === 'na'" class="badge badge-p mb-0"
+														style="background-color: rgba(6, 1, 19, 0.15); color: #033E3E;">NA</label>
+													<label *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('shipped')" class="badge badge-p mb-0"
+														style="background-color: rgba(83,96,185,0.1); color: #5360B9;">{{part.partStatus
+														| uppercase}}</label>
+													<label *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('pending')" class="badge badge-p mb-0"
+														style="background-color: rgba(238, 111, 68, 0.1); color: #EE6F44;">{{part.partStatus
+														| uppercase}}</label>
+													<label *ngIf="part.partStatus && part.partStatus.toLowerCase().includes('pick - pack')" class="badge badge-p mb-0"
+													style="background-color: rgb(230, 240, 255); color: #0091FF;">{{part.partStatus
+													| uppercase}}</label>
+												</td>
+												<td class="text-left pl-2 text-sm">{{part.partModel}}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</ng-template>
+							
+						</span>
+					</span>
+					<ng-template #noView> {{tabledata[col.field]}} </ng-template>
+				</td>
+			</tr>
+		</ng-template> <ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+			<tr>
+				<td [attr.colspan]="columns.length + 1">
+					<div class="no-record">
+						<img src="assets/images/RecordNotFound.png" width="120" class="img-bg" />
+						<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND )}}</h6>
+					</div>
+				</td>
+			</tr>
+		</ng-template>
+	</p-table>
+</div>
+<!-- <div class="wo-detail-view" *ngIf="this.showDetailView">
+	<app-gtap-details (onBackEvent)="this.showDetailView = false;"></app-gtap-details>
+</div> -->

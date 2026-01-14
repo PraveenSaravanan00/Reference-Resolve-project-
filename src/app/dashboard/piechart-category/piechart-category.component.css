@@ -1,0 +1,12 @@
+.chart-card{
+    margin: 30px 0px 0px 0px;
+}
+
+.chart-legend {
+    display: none;
+}
+
+.card-header{
+    background-color: transparent;
+    font-size: 14px;
+}

@@ -1,0 +1,115 @@
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row show-grid">
+                    <div class="col">
+                        <div class="clearfix">
+                            <div class="float-left img-bg bg-green">
+                                <img class="approveimg" src="assets/images/approve.png">
+                            </div>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-3">{{ getTranslation('Approved')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData?.approved}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-pink">
+                                <img class="approveimg" src="assets/images/inprogress.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-3">{{getTranslation('In Process')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData?.inProcess}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-orange">
+                                <img class="approveimg" src="assets/images/pending.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-5">{{ getTranslation('Pending') }}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData?.pending}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-purple">
+                                <img class="approveimg" src="assets/images/need_clarification.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-1 mb-0">{{ getTranslation('Need Clarification')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData?.needClarification}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-red">
+                                <img class="approveimg" src="assets/images/rejected.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-4">{{getTranslation('Rejected')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData?.rejected}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row show-grid">
+                    <div class="col">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-violet">
+                                <img class="approveimg" src="assets/images/doa_closed.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0">{{getTranslation('DOA Closed')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData?.doaClosed}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-blue">
+                                <img class="approveimg" src="assets/images/doa_kpi.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0">{{ getTranslation('DOA KPI')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0">Y:<b>{{doaXNCount?.y_Count}}</b>
+                                    &nbsp;<span>N:<b>{{doaXNCount?.n_Count}}</b></span>
+                                </p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col box-empty"></div>
+                    <div class="col box-empty"></div>
+                    <div class="col box-empty"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,124 @@
+<div class="boxShadow d-flex align-items-end header" [ngStyle]="{'left':isExpanded ? '210px' : '64px'}">
+  <div class="d-flex ml-1">
+    <button class="btn no-shadow" (click)="handleSidebarToggle()">
+      <span><i class="pi pi-align-justify"></i></span> 
+    </button>
+
+    <ul class="pt-1 breadcrumb">
+      <li *ngFor="let breadcrumb of (breadcrumbs$ | async)">
+        <a style="font-size:16px">{{ getTranslation(breadcrumb.label)}}</a>
+      </li>
+    </ul>
+  </div>
+  <div style="color: #1D9BF0;display: flex;margin-bottom: 6px;margin-right: 6px;" class="ml-auto">
+    <div class="report-icon" (click)="this.visibleBugDialog = true" *ngIf="showMenuLabel('RERBP')"><i class="ri-bug-line"></i>{{getTranslation('Report Bug')}}</div>
+    <div class="report-icon" (click)="this.visibleFeatureDialog = true" *ngIf="showMenuLabel('RESFP')"><i class="ri-lightbulb-flash-line"></i>{{ getTranslation('Suggest a Feature')}}</div>
+  </div>
+  <div style="margin-bottom: 5px;margin-right: 12px;" *ngIf="showMenuLabel('REFSE')">
+    <div *ngIf="isShowNotification">
+      <div class="triangle"></div>
+    </div>
+    <div>
+      <i class="ri-notification-2-fill ri-xl" style="cursor: pointer;color: #4297EC;" (click)="showNotification($event)"></i>
+    <span class="badge" *ngIf="isShowNotificationBadge()"> {{workOrderService.notificationCount > 99 ? 99 : workOrderService.notificationCount}}<sup *ngIf="workOrderService.notificationCount > 99">+</sup></span>
+    <div class="popuptext" id="notification" *ngIf="isShowNotification" (click)="$event.stopPropagation()">
+      
+
+      <div class="subject"  style="color: #4297EC;">
+        <b>{{ getTranslation('Notifications')}}</b>
+        <div style="position: absolute;right: 7px;top: 14px;cursor: pointer;" *ngIf="notifications.length" (click)="markAllRead()">{{ getTranslation('Read all')}}</div>
+      </div>
+
+      <div class="container" *ngIf="!notifications.length">
+        <div class="content" [ngClass]="{'loader': loader}">
+          {{loader ? '' : getTranslation('No notification to show')}}
+        </div>
+      </div>
+      <div style="max-height: 322px;overflow: auto;display: grid">
+        <div class="container" *ngFor="let notification of notifications; let i = index" [ngClass]="{'mark-read': isNotificationRead(i)}" (click)="markAsRead(i)">
+          <i style="font-weight: 600;color: #4297EC;font-size: 22px;" class="ri-mail-unread-line" *ngIf="isNotificationRead(i)"></i>
+          <i style="color: #4297EC;font-size: 22px;" class="ri-mail-check-line" *ngIf="!isNotificationRead(i)"></i>
+          <div class="content">{{notification.message}}
+            <!-- <div class="time">More than 10 customer waiting in queue.</div> -->
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+    
+  </div>
+    <div class="form-group language-dropdown" style="margin-bottom: 3px; margin-right: 12px;" *ngIf="selectedLang">
+    <p-dropdown 
+    [options]="translateLanguages" 
+    [(ngModel)]="selectedLang"
+    [selectId]="selectedLang.value"
+    [ngModelOptions]="{standalone: true}"
+    optionLabel="name"
+    [showClear]="true"
+    (onChange)="onChangeLanguage($event.value.value)"
+    placeholder="">
+        <ng-template pTemplate="selectedItem">
+            <div style="width: 135px !important; height: 38px !important; " class="flex align-items-center gap-2 justify-content-center">
+              <div>
+                <img 
+              [src]="flagurlHost + selectedLang?.name + '.png'"
+              [class]="'flag flag-' + selectedLang?.value.toLowerCase()"
+              class="mt-10"/>
+              </div>
+              <div class="text-base mt-10">{{selectedLang?.name }}</div>
+              <div><i class="pi pi-chevron-down mt-10"></i></div>
+            </div>
+        </ng-template>
+        <ng-template let-country pTemplate="item">
+            <div class="flex align-items-center gap-2">
+                <img 
+                    [src]="flagurlHost + country?.name + '.png'"
+                    [class]="'flag flag-' + country.value.toLowerCase()"
+                    style="width: 18px" />
+                <div>{{ country.name }}</div>
+            </div>
+        </ng-template>
+  </p-dropdown>
+  </div>
+  <!-- <div class="form-group language-dropdown" style="margin-bottom: 3px;margin-right: 12px;" *ngIf="selectedLang">
+    <p-dropdown 
+    [options]="translateLanguages" 
+    [(ngModel)]="selectedLang"
+    [selectId]="selectedLang.value"
+    [ngModelOptions]="{standalone: true}"
+    optionLabel="name"
+    [showClear]="true"
+    (onChange)="onChangeLanguage($event.value.value)"
+    placeholder="">
+        <ng-template pTemplate="selectedItem">
+            <div class="flex align-items-center gap-2">
+              <img 
+              [src]="flagurlHost + selectedLang?.name + '.png'"
+              [class]="'flag flag-' + selectedLang?.value.toLowerCase()"
+              style="width: 18px" />
+            </div>
+        </ng-template>
+        <ng-template let-country pTemplate="item">
+            <div class="flex align-items-center gap-2">
+                <img 
+                    [src]="flagurlHost + country?.name + '.png'"
+                    [class]="'flag flag-' + country.value.toLowerCase()"
+                    style="width: 18px" />
+                <div style="text-transform: uppercase;">{{ country.value }}</div>
+            </div>
+        </ng-template>
+</p-dropdown>
+  </div> -->
+  <div ngbDropdown class="d-inline-block mr-1 drpDwn">
+    <button class="btn btn-primary text-base pl-0" id="dropdownBasic1" ngbDropdownToggle>
+      {{ fullName ? fullName : userName }}
+    </button>
+    <div ngbDropdownMenu aria-labelledby="dropdownBasic1" class="dropdown-main">
+      <button ngbDropdownItem><span class="pi pi-envelope mr-3" *ngIf="!authService.NGSPWorkOrderId"></span>{{email}}</button>
+      <button ngbDropdownItem><span class="pi pi-globe mr-3" *ngIf="!authService.NGSPWorkOrderId"></span>{{country}}</button>
+      <button ngbDropdownItem class="logout cursor-pointer" (click)="logout()"> <span class="pi pi-sign-out icon-color"></span>{{getTranslation('Logout')}}</button>
+    </div>
+  </div>
+</div>
+<app-report-bug [isVisible]="visibleBugDialog" (onConfirmEvent)="onConfirmationBug($event)"></app-report-bug>
+<app-suggest-feature [isVisible]="visibleFeatureDialog" (onConfirmEvent)="onConfirmationFeature($event)"></app-suggest-feature>

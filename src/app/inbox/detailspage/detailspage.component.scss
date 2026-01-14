@@ -1,0 +1,254 @@
+.header {
+	padding: 0.5rem 0;
+  	display: flex;
+  	justify-content: space-between;
+  	border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.header-title {
+	align-self: center;
+}
+
+textarea {
+	width: 100%;
+  	height: 170px;
+  	resize: none;
+}
+
+.Wbreak{
+    word-break: break-word;
+}
+
+/*
+.backbtn {
+  color: #46ADF1;
+  cursor: pointer;
+  margin-left: 15px;
+  padding: 7px;
+  font-size: 16px;
+}
+
+*/
+
+/*.info-title {
+  	display: inline-flex;
+  	flex-direction: row;
+  	justify-content: center;
+  	align-items: center;
+  	
+  	img{
+	    height: 17px;
+	    width: 17px;
+	    background-color:rgba(195, 223, 241, 0.15);
+	    padding: 10px;
+	    border-radius: 50%;
+  	}
+  	span{
+    	margin-left: 15px;
+    	font-weight: 500;
+    	font-size: 15px;
+  	}
+}*/
+/*
+mat-icon {
+	padding: 7px;
+  	background-color: rgb(195 223 241 / 15%);
+  	border-radius: 50%;
+  	font-size: 20px;
+  	height: auto;
+  	width: auto;
+}*/
+
+:host ::ng-deep .work-expansion {
+	.mat-expansion-panel-body {
+    	padding: 0;
+  	}
+  	.mat-expansion-panel-header {
+	    padding: 0 7px 0 0;
+		height: 48px;
+		border-bottom: 1px solid #EBEBEB;
+  	}
+  	.mat-expansion-panel:not([class*=mat-elevation-z]) {
+    	box-shadow: none;  
+  	}
+  	.mat-expansion-panel-header-title {
+    	margin-right: 0;
+  	}
+  	.mat-expansion-panel-spacing {
+    	margin : 5px 0;
+  	}
+}
+
+:host ::ng-deep {
+	/*.mat-expansion-panel {
+		box-shadow: none;
+	}
+	
+	.mat-expansion-panel-header {
+		padding: 0 7px 0 0;
+		height: 48px;
+		border-bottom: 1px solid #EBEBEB;
+	}
+	
+	.mat-expansion-panel-spacing {
+		margin: 0px !important;
+	}
+	
+	.mat-expansion-panel-body {
+		padding: 0px 1px;
+	}*/
+	
+	.p-tabview-ink-bar,.btn {
+		z-index: 0 !important;
+	}
+	
+	.p-tabview .p-tabview-panels {
+		padding: 0 !important;
+	}
+	
+	.p-tabview p {
+	    line-height: 1.5;
+	    margin: 0;
+	}
+	
+	.p-galleria-close-icon {
+		font-size: 1rem !important;
+	}
+	
+	.p-galleria-close {
+		width: 2rem !important;
+	  	height: 2rem !important;
+	}
+	
+	.p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+		background: #EEF8FE;
+	    border-color: #2196F3;
+	    color: #1D9BF0;
+	    text-decoration: none;
+	}
+	
+	.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+	    text-decoration: none;
+	}
+	
+	.p-fileupload .p-fileupload-content {
+	  	background: #ffffff;
+	 	padding:0px 3px 0px 12px;
+	  	border: 1px solid #dee2e6;
+	  	color: #495057;
+	  	border-bottom-right-radius: 3px;
+	  	border-bottom-left-radius: 3px;
+	}
+}
+/*
+.title {
+  background-color: #F5F8FA;
+}
+
+.info-detail {
+  padding: 7px 15px;
+  font-weight: 500;
+  font-size: 13px;
+  border: 1px solid #EBEBEB;
+  display: flex;
+  align-items: center;
+}*/
+
+.card-header {
+	background-color: #fff;
+ 	display: flex;
+  	align-items: center;
+  	img {
+    	margin-right: 15px;
+  	}
+}
+
+th{
+  	font-size:14px;
+}
+
+td{
+  	font-size:14px;
+  	background-color:  #F5F8FA !important;
+}
+
+
+
+.subtitle {
+ 	font-weight: 500;
+  	font-size:14px;
+  	width: max-content
+}
+
+.files-list {
+  	margin-top: 0.875rem;
+
+  	.single-file {
+	    display: flex;
+	    padding: 0.5rem;
+	    justify-content: space-between;
+	    align-items: center;
+	    border: dashed 1px #979797;
+	    margin: 0.5rem 1% 0.5rem 0;
+	    flex: 0 0 auto;
+	    flex-grow: 1;
+	    width: 49%;
+
+    	.delete {
+	      	display: flex;
+	      	margin-left: 0.5rem;
+	      	cursor: pointer;
+	      	align-self: flex-end;
+    	}
+
+    	.name {
+      		font-size: 14px;
+      		font-weight: 500;
+      		color: #353f4a;
+      		margin: 0;
+    	}
+
+    	.size {
+      		font-size: 12px;
+      		font-weight: 500;
+      		color: #a4a4a4;
+      		margin: 0;
+      		margin-bottom: 0.25rem;
+    	}
+
+    	.info {
+      		width: 100%
+    	}
+  	}
+}
+
+.caseTypes{
+	margin: 0px 10px;
+}
+
+.commentBlock{
+	margin-top: 20px;
+}
+
+.fileUpload{
+	display: flex;
+    justify-content: center;
+    flex-direction: column;
+    height: 170px;
+    align-items: center;
+	cursor: pointer;
+}
+
+.radioInput{
+	margin-right: 1rem;
+}
+
+.icon{
+	height: 30px !important;
+}
+
+.scroll{
+	overflow-y: auto;
+	overflow-x: hidden;
+	height: 550px;
+}

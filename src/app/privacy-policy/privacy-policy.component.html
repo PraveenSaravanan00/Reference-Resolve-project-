@@ -1,0 +1,351 @@
+<div class="d-flex justify-content-between lenovo-logo language-container">
+    <img src="assets/images/logo-red.png" width="120" height="40">
+    <div class="language-dropdown mr-5" *ngIf="selectedLang">
+    <p-dropdown 
+    [options]="translateLanguages" 
+    [(ngModel)]="selectedLang"
+    [selectId]="selectedLang.value"
+    [ngModelOptions]="{standalone: true}"
+    optionLabel="name"
+    [showClear]="true"
+    (onChange)="onChangeLanguage($event.value.value)"
+    placeholder="">
+        <ng-template pTemplate="selectedItem">
+            <div style="width: 165px !important; height: 40px !important; " class="flex align-items-center gap-2 justify-content-center">
+              <div>
+                <img 
+              [src]="flagurlHost + selectedLang?.name + '.png'"
+              [class]="'flag flag-' + selectedLang?.value.toLowerCase()"
+              class="mt-10"
+              style="width: 21px !important ; border-radius: 0% !important; height: 15px !important;" />
+              </div>
+              <div class="text-base mt-10">{{selectedLang?.name }}</div>
+              <div><i class="pi pi-chevron-down mt-10"></i></div>
+            </div>
+        </ng-template>
+        <ng-template let-country pTemplate="item">
+            <div class="flex align-items-center gap-2">
+                <img 
+                    [src]="flagurlHost + country?.name + '.png'"
+                    [class]="'flag flag-' + country.value.toLowerCase()"
+                    style="width: 18px" />
+                <div>{{ country.name }}</div>
+            </div>
+        </ng-template>
+  </p-dropdown>
+  </div>
+    <!-- <div class="language-dropdown mr-5" *ngIf="selectedLang">
+        <p-dropdown 
+        [options]="translateLanguages" 
+        [(ngModel)]="selectedLang"
+        [selectId]="selectedLang.value"
+        [ngModelOptions]="{standalone: true}"
+        optionLabel="name"
+        [showClear]="true"
+        (onChange)="onChangeLanguage($event.value.value)"
+        placeholder="">
+            <ng-template pTemplate="selectedItem">
+                <div class="flex align-items-center gap-2">
+                    <img 
+                        [src]="flagurlHost + selectedLang?.name + '.png'"
+                        [class]="'flag flag-' + selectedLang?.value.toLowerCase()"
+                        style="width: 18px" />
+                </div>
+            </ng-template>
+            <ng-template let-country pTemplate="item">
+                <div class="flex align-items-center gap-2">
+                    <img 
+                        [src]="flagurlHost + country?.name + '.png'"
+                        [class]="'flag flag-' + country.value.toLowerCase()"
+                        style="width: 18px" />
+                    <div style="text-transform: uppercase;" >{{ country.value }}</div>
+                </div>
+            </ng-template>
+    </p-dropdown>
+      </div> -->
+</div>
+<div>
+    <div class="brandCampaign">
+        <div class="hero-banner ">
+            <div class="hero-slideshow">
+                <div style="background-image: url('/assets/images/resolve-privacy-banner.png');">
+                    <img src="/assets/images/resolve-privacy-banner.png" alt="lenovo-privacy-2022-hero.jpg">
+                </div>
+            </div>
+            <div class="right scroll-fade image">
+                <div class="hero-brand-logo">
+                    <img class="lazy lazyLoadAfterDOMInteractive" data-original="" alt=""
+                        src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsQAAA7EAZUrDhsAAAANSURBVBhXYzh8+PB/AAffA0nNPuCLAAAAAElFTkSuQmCC">{{getTranslation('Privacy' )}}
+                    <span> {{getTranslation('Statement')}}</span>"/&gt;
+                </div>
+                <div class="hero-descriptive-text">
+                    <p class="hero-description whitetxt"><span>{{getTranslation('Resolve')}}</span><br><span style="color: yellow;">
+                        {{getTranslation('Privacy')}}</span><br><span> {{getTranslation('Notice')}}</span></p>
+                    <p class="hero-quote-source"></p>
+                </div>
+                <div class="hero-icons">
+                    <ul class="hero-icon-navigation-items-container">
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="content">
+            <h1 class="ww-privacy-main-header1">{{getTranslation('Resolve Privacy Statement')}}</h1>
+            <p><strong>{{getTranslation('Effective date')}} [2023/03/13]</strong></p>
+            <p>
+                {{getTranslation("The Resolve Privacy Notice (“Privacy Notice”) describes how Lenovo collects, uses, stores or otherwise processes an individual's personal data in the context of the Resolve.")}}
+            </p>
+            <p>
+                {{getTranslation('Before you proceed with the registration of Resolve, we want you to know that using the Resolve (“the App”) will involve certain data processing activities of your personal data by Lenovo and its partners. In this privacy notice, “Lenovo”, \"we\" or \"us\" refers to Lenovo Group Ltd and its affiliated group companies. Lenovo will process your personal data as a data controller of your personal information.')}}
+            </p>
+            <p>
+                {{getTranslation('This Privacy Notice governs the relationship between you and Lenovo, and the specific personal data processing activities conducted in connection with the Resolve and the Resolve App. To learn more about how Lenovo handles your personal data, please visit the')}} <a href="https://www.lenovo.com/in/en/privacy/"
+                    target="_blank">{{getTranslation('Lenovo Global Product Privacy Statement')}}</a>.
+                    {{getTranslation('Such privacy notice includes among others, a description of your data protection rights and how you can exercise them, how we may share your personal information or how we protect personal data in our products.')}}
+            </p>
+            <p>
+                <strong>{{getTranslation('What personal data does the Resolve App process?')}} </strong><br>
+                {{getTranslation('Please be aware that personal data means any information which is related to an identified or identifiable natural person.')}}
+            </p>
+            <p>
+                {{getTranslation('When you choose to install and use the App, Lenovo requires you to provide certain personal data, as described in the table below, to complete registration, and for the purpose of enabling you to use the App features in performance of the')}} 
+                <a href="https://support.lenovo.com/us/en/solutions/ht100141-lenovo-license-agreement-l505-0009-06"
+                    target="_blank">{{getTranslation('Lenovo License Agreement')}}</a>.
+            </p>
+            <p>
+                {{getTranslation('When you use the product, data is generated. Categories of data generated can be summarized into: a) Device ID; b) Personal ID; c) Signature. Please see the following table below for more detailed information.')}}
+            </p>
+            <div>
+                <table style="width:100%;margin-top: 10px;margin-bottom: 20px;">
+                    <tr>
+                        <th> {{getTranslation('Data type')}} </th>
+                        <th> {{getTranslation('Source of the data')}} </th>
+                        <th> {{getTranslation('Legal basis')}} </th>
+                        <th> {{getTranslation('Purpose')}} </th>
+                    </tr>                     <tr>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Device IDs- Device ID')}} </li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('From the App')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Contract performance')}}</li>
+                                <li>{{getTranslation('Legitimate interest')}} </li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('To show the name of the discovered device')}}</li>
+                                <li>{{getTranslation('To restrict multi device login')}}</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Personal IDs- Email address')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('Directly from you, when signing up and linking the app with the product')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Contract performance')}}</li>
+                                <li>{{getTranslation('Legitimate interest')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('To create the account')}}</li>
+                                <li>{{getTranslation('To log in')}}</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Personal IDs- OR Phone Number' )}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('Directly from you, when signing up and linking the app with the product')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Contract performance')}}</li>
+                                <li>{{getTranslation('Legitimate interest')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('To create the account')}}</li>
+                                <li>{{getTranslation('To log in')}}</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Signature')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('Directly from you & Customer, when you are completing the service.')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Contract performance')}}</li>
+                                <li>{{getTranslation('Legitimate interest')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('Signature will be attachded in the service report for customer copy.')}}</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <p>
+                <strong>{{getTranslation('What specific permissions do you grant us, and how to withdraw consent?')}} </strong><br>
+                {{getTranslation('In order to process your personal information, when it is necessary, Lenovo will ask for your consent within the App for specific features. The table below describes how you can grant and withdraw your consent to such specific consent items.')}}
+            </p>
+            <p>
+                {{getTranslation('Please note that some features would not be available if you do not grant the App permission. Also, we want you to know that we will not sell nor share your data for marketing related purposes. In addition, we will not send you marketing related communications by email, or via in-app push notification unless we have previously obtained your consent.')}}
+            </p>
+            <div>
+                <table style="width:100%;margin-top: 10px;margin-bottom: 20px;">
+                    <tr>
+                        <th> {{getTranslation('Feature')}} </th>
+                        <th> {{getTranslation('Data Processed')}} </th>
+                        <th> {{getTranslation('Purpose')}} </th>
+                        <th> {{getTranslation('Withdraw mechanism')}} </th>
+                    </tr>
+                    <tr>
+                        <td>
+                            <ul>
+                                Wi-Fi
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('Information & connectivity about WIFI')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('To transfer data and interact with the device and cloud')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('System/App settings in your phone')}}
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <ul>
+                                {{getTranslation('Location')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('Allows an app to access precise location and background location')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('To obtain approximate arrival time of technician at customer location')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('System/App settings in your phone')}}
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <ul>
+                                {{getTranslation('Cellular')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('Data flow')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('To transfer data and interact with the device and cloud')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('System/App settings in your phone')}}
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <ul>
+                                {{getTranslation('Storage')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('External Storage')}}
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>{{getTranslation('To save received files')}}</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                {{getTranslation('System/App settings in your phone')}}
+                            </ul>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <p>
+                <strong style="color: red;">{{getTranslation('How do we share your personal data?')}}</strong><br>
+                {{getTranslation('We do not share your personal data to any third parties in order for you to use this particular application. For more details, please visit the')}} <a href="https://www.lenovo.com/in/en/privacy/"
+                    target="_blank"> {{getTranslation('Lenovo Product Privacy Statement')}}</a>.
+            </p>
+            <p>
+                <strong>{{getTranslation('How Long do we keep your personal data?')}}</strong><br>
+                {{getTranslation('When we design a product, we focus on delivering the best user experience. In order to do so, we will process personal data for the purposes described in this Privacy Notice, but we will only retain your personal information as long as necessary to achieve proper performance of the product. In some cases, we may need to retain your personal data when it is required by law.')}}
+            </p>
+            <p>
+                <strong>{{getTranslation('Changes to this Privacy Notice')}}</strong><br>
+                {{getTranslation('Our mission is to be as transparent as possible.')}}
+            </p>
+            <p>
+                {{getTranslation('We might update this privacy notice to let you know about any changes in the way the product, or Lenovo process your personal data and ask you if you are happy with those changes when necessary by law. We will let you know via in-app push notification or e-mail about such changes to make sure you are up to date.')}}
+            </p>
+            <p>
+                <strong>{{getTranslation('Contact us')}}</strong><br>
+                {{getTranslation('For any privacy related matters please contact the Lenovo Privacy Program at')}} <a
+                    href="mailto: privacy@lenovo.com">privacy@lenovo.com</a>. {{getTranslation('We will get back to you as soon as possible.' )}}
+            </p>
+        </div>
+        <footer class="footer">{{getTranslation('Copyright' ) }} &copy; {{app_config.copyright}} {{getTranslation('Lenovo. All rights reserved.' )}}</footer>
+    </div>
+</div>

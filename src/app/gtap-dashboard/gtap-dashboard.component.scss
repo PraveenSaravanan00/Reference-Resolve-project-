@@ -1,0 +1,38 @@
+::ng-deep .gtap-dashboard .p-datatable-table {
+    // font-size: larger;
+    font-weight: 600;
+    border: 1px solid darkgray;
+    th {
+        background: #eeefef !important;
+    }
+    th, td {
+        border: 1px solid lightgray !important;
+    }
+}
+
+.custom-button {
+    margin-right: -20px;
+}
+
+.bg-info {
+    background-color: aliceblue !important;
+}
+.bg-success {
+    background-color:rgba(0, 176, 152, 0.15) !important;color: #00B098;
+}
+.bg-warning {
+    background-color:rgba(238, 111, 68, 0.15) !important;color: #EE6F44;
+}
+.bg-danger {
+    background-color: rgba(231,66,141,0.1) !important; color: #E7428D;
+}
+
+@media only screen and (max-width: 600px) {
+    ::ng-deep .gtap-dashboard .p-datatable-table {
+        font-size: smaller;
+        font-weight: 600;
+    }
+    ::ng-deep .gtap-dashboard .p-datatable-table th{
+        min-width: 74px;
+    }
+}

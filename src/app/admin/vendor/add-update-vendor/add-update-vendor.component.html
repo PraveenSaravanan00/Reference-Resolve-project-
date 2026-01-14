@@ -1,0 +1,271 @@
+<div class="vendor-form-view">
+    <div class="row mx-0 w-100">
+        <div class="col-12 work-expansion">
+            <p-card>
+                <ng-template pTemplate="header">
+                    <div class="d-flex justify-content-between align-items-center pl-3 pr-3 pt-3 pb-0">
+                        <h5 class="mb-0">{{action}} Vendor</h5>
+                        <button pButton type="button" (click)="back(true)" label="{{getTranslation('Back')}}"
+                            icon="pi pi-arrow-left" class="p-button-sm"></button>
+                    </div>
+                </ng-template>
+                <form [formGroup]="vendorForm" (ngSubmit)="onSubmit()" class="container-fluid">
+
+                    <!-- Row 1 -->
+                    <div class="row">
+                        <!-- Module -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="module">Module <sup><span class="text-danger"> *</span></sup></label>
+                                <p-dropdown [options]="moduleOptions" formControlName="module"
+                                    placeholder="Select Module" (onChange)="onModuleChange($event)"
+                                    [style]="{ width: '100%' }">
+                                </p-dropdown>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('module')?.hasError('required') && vendorForm.get('module')?.touched">
+                                    Please select the module.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sub Module (Multiselect) -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="subModules">Sub Module <sup><span class="text-danger"> *</span></sup></label>
+                                <p-multiSelect [options]="subModuleOptions" formControlName="subModules"
+                                    placeholder="Select Sub Module" display="chip" [style]="{ width: '100%' }">
+                                </p-multiSelect>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('subModules')?.hasError('required') && vendorForm.get('subModules')?.touched">
+                                    Please select the sub module.
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Flow Type -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="flowType">Flow Type <sup><span class="text-danger"> *</span></sup></label>
+                                <p-dropdown [options]="flowTypeList" formControlName="flowType" placeholder="Select Flow Type"
+                                    [style]="{ width: '100%' }">
+                                </p-dropdown>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('flowType')?.hasError('required') && vendorForm.get('flowType')?.touched">
+                                    Please select the Flow Type.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Role -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="Role">Role <sup><span class="text-danger"> *</span></sup></label>
+                                <p-dropdown [options]="roleList" formControlName="role" placeholder="Select Role"
+                                    [style]="{ width: '100%' }">
+                                </p-dropdown>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('role')?.hasError('required') && vendorForm.get('role')?.touched">
+                                    Please select the Role.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vendor Name -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="vendorName">Vendor Name <sup><span class="text-danger">
+                                            *</span></sup></label>
+                                <input id="vendorName" type="text" pInputText formControlName="vendorName"
+                                    class="form-control" [matAutocomplete]="autoVendorName"
+                                    (focus)="openVendorNamePanel()" (ngModelChange)="onVendorNameChange($event)"
+                                    autocomplete="off" />
+                                <!-- Autocomplete Panel -->
+                                <mat-autocomplete #autoVendorName="matAutocomplete" panelClass="vendor-name-panel"
+                                    (optionSelected)="onSelectVendorName($event.option.value)">
+                                    <mat-option class="add-vendor-option" *ngFor="let vendor of filteredVendorList"
+                                        [value]="vendor">
+                                        {{ vendor }}
+                                    </mat-option>
+                                </mat-autocomplete>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('vendorName')?.hasError('required') && vendorForm.get('vendorName')?.touched">
+                                    Please enter the vendor name.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vendor ID -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="vendorId">Vendor ID <sup><span class="text-danger"> *</span></sup></label>
+                                <input id="vendorId" type="number" pInputText formControlName="vendorId"
+                                    class="form-control no-spinner" (keypress)="allowOnlyNumbers($event)"/>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('vendorId')?.hasError('required') && vendorForm.get('vendorId')?.touched">
+                                    Please enter the vendor Id.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vendor Email -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="subVendorEmail">Vendor Email <sup><span class="text-danger"> *</span></sup></label>
+                                <input id="subVendorEmail" type="email" pInputText formControlName="subVendorEmail"
+                                    class="form-control" />
+                                <!-- Required error -->
+                                <div class="error"
+                                    *ngIf="vendorForm.get('subVendorEmail')?.hasError('required') && vendorForm.get('subVendorEmail')?.touched">
+                                    Please Enter the Vendor Email
+                                </div>
+
+                                <!-- Email format error -->
+                                <div class="error"
+                                    *ngIf="vendorForm.get('subVendorEmail')?.hasError('email') && vendorForm.get('subVendorEmail')?.touched">
+                                    Invalid email format
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vendor phone Number -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="vendorPhone">Vendor Contact <sup><span class="text-danger"> *</span></sup></label>
+                                <input id="vendorPhone" type="number" pInputText formControlName="vendorPhone" class="form-control no-spinner" (keypress)="allowOnlyNumbers($event)"/>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('vendorPhone')?.hasError('required') && vendorForm.get('vendorPhone')?.touched">
+                                    Please enter the Vendor Contact.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Region -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="region">Region <sup><span class="text-danger"> *</span></sup></label>
+                                <p-dropdown [options]="regionList" formControlName="region" placeholder="Select Region"
+                                    [style]="{ width: '100%' }">
+                                </p-dropdown>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('region')?.hasError('required') && vendorForm.get('region')?.touched">
+                                    Please select the region.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- country -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="country">Country <sup><span class="text-danger"> *</span></sup></label>
+                                <p-dropdown [options]="countryList" formControlName="country" placeholder="Select country"
+                                    [style]="{ width: '100%' }">
+                                </p-dropdown>
+                                <div class="error"
+                                    *ngIf="vendorForm.get('country')?.hasError('required') && vendorForm.get('country')?.touched">
+                                    Please select the country.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="city">City <sup><span class="text-danger"> *</span></sup></label>
+                                <input id="city" type="text" pInputText formControlName="city" class="form-control" />
+                                <div class="error"
+                                    *ngIf="vendorForm.get('city')?.hasError('required') && vendorForm.get('city')?.touched">
+                                    Please enter the city.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="address">Address <sup><span class="text-danger"> *</span></sup></label>
+                                <input id="address" type="text" pInputText formControlName="address"
+                                    class="form-control" />
+                                <div class="error"
+                                    *ngIf="vendorForm.get('address')?.hasError('required') && vendorForm.get('address')?.touched">
+                                    Please enter the Address.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-4 mt-4">
+                            <div class="p-field">
+                                <label for="vendorCcEmail">CC Email ID</label>
+                                <input id="vendorCcEmail" type="email" pInputText formControlName="vendorCcEmail"
+                                    class="form-control" />
+                                <div class="error"
+                                    *ngIf="vendorForm.get('vendorCcEmail')?.hasError('email') && vendorForm.get('vendorCcEmail')?.touched">
+                                    Invalid CC Email format
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <!-- Features Enablement Section -->
+                    <div *ngIf="featureOptions.length" class="features-section">
+                    <h4>Features Enablement</h4>
+                    <div class="features-grid">
+                        <label class="custom-checkbox" 
+                            *ngFor="let feature of featureOptions"
+                            [ngClass]="{'disabled': action === 'View'}">
+                        <input 
+                            type="checkbox" 
+                            [value]="feature.value" 
+                            [checked]="selectedFeatures.includes(feature.value)"
+                            (change)="action !== 'View' && onFeatureToggle($event)"
+                            [disabled]="action === 'View'"
+                            style="cursor: {{action === 'View' ? 'not-allowed' : 'pointer'}}">
+                        <span class="checkmark"></span>
+                        {{ feature.label }}
+                        </label>
+                    </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="row mt-3">
+                        <div class="col-12 d-flex justify-content-end">
+                            <button [disabled]="action==='View'" pButton type="submit" label="" class="btn btn-primary" style="width: 150px;">{{action}}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </p-card>
+            <!-- <mat-accordion multi>
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(236,140,107,0.15); color: #EC8C6B;">
+								<img src="assets/images/Customer Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Customer Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<ng-container  *ngFor="let ci of customerInfo">
+						<div class="col-12 col-md-6 col-lg-4"  *ngIf="ci.id !== 'fseCustomerFeedBackReason' && ci.id !== 'caseTitle'">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ci.label)}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ci.value}}</div>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+			</mat-expansion-panel>
+		</mat-accordion> -->
+        </div>
+    </div>
+</div>
+<app-loader *ngIf="isLoading"></app-loader>

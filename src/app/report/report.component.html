@@ -1,0 +1,18 @@
+<div class="w-full">
+	<div class="card">
+		<div class="card-header">
+			<ul id="tabs" class="nav" role="tablist">
+				<li *ngFor="let link of links" role="presentation" class="nav-item">
+					<button class="btn btn-link nav-link count-button flex" [routerLink]="link.fragment"
+						routerLinkActive="active" [attr.aria-selected]="router.url.endsWith(link.fragment)"
+						type="button" aria-controls="tabs-content">
+						<img src="{{link.i}}" class="mr-1"> {{link.title}}
+					</button>
+				</li>
+			</ul>
+		</div>
+		<div class="mt-3">
+			<router-outlet></router-outlet>
+		</div>
+	</div>
+</div>

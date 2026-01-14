@@ -1,0 +1,637 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="row mb-3">
+	<div class="col-md-3">
+		<button type="button" pButton pRipple
+			class="p-button-sm p-button-outlined"
+			(click)="createNewTicket(target)" pButton pRipple icon="pi pi-plus"
+			label="{{getTranslation('Create New Ticket')}}"></button>
+	</div>
+	<div class="col-md-9">
+		<button style="padding-bottom: 0.36rem !important;" class="float-right pt-1 p-button-sm p-button-secondary p-button-outlined mt-1 ml-2" pButton icon="ri-refresh-line" style="align-items: baseline;"
+			pRipple (click)="resetFilter()" label="" pTooltip="Reset"></button>
+		<button class="float-right p-button-sm p-button-outlined" pButton
+			pRipple (click)="showModalDialog(content)" icon="pi pi-filter"
+			label="{{ getTranslation('Filter')}}"></button>
+	</div>
+</div>
+<ng-template #content let-modal>
+<div class="modal-header d-flex justify-content-start align-items-center px-4">
+	<div class="mr-auto">
+		<h5 class="modal-title">{{getTranslation('Filters')}}</h5>
+	</div>
+	<div>
+		<!-- <span class="text-info cursor-pointer mr-2" (click)="resetFilter()">{{ getTranslation('Reset')}}</span> -->
+		<img src="assets/images/close-icon.png" class="cursor-pointer"
+			(click)="modal.dismiss(getTranslation('Cross click'))" />
+	</div>
+</div>
+<div class="text-sm px-5 modal-body">
+	<div class="form-group">
+		<label class="text-xs font-weight-bold">{{ getTranslation('Choose Date')}} <span
+			class="text-danger">*</span></label> <input type="text" ngxDaterangepickerMd
+			[(ngModel)]="calenderDate" readonly [showCustomRangeLabel]="true"
+			[alwaysShowCalendars]="false" (ngModelChange)="onChange($event)"
+			[ranges]="ranges" autocomplete="off" [linkedCalendars]="false" [showClearButton]="false"
+			[maxDate]="getMaxDate()" placeholder="{{getdefaultDate}}"
+			class="form-control text-sm"
+			[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}"
+			name="calender"> <i
+			class="fa fa-calendar form-control-feedback"></i>
+	</div>
+	<div class="form-group">
+		<label class="text-xs font-weight-bold">Work Order</label> <input
+			type="text" class="form-control text-sm"
+			placeholder="{{ getTranslation('Work Order')}}" [(ngModel)]="sono" id="so">
+	</div>
+	<div class="form-group">
+		<label class="text-xs font-weight-bold">{{getTranslation('Ticket Number')}}</label> <input
+			type="text" class="form-control text-sm" placeholder="{{getTranslation('Ticket Number')}}"
+			[(ngModel)]="ticket" id="ticket">
+	</div>
+	<div class="form-group">
+		<label class="text-xs font-weight-bold">{{ getTranslation('Ticket Status')}}</label> <select
+			class="form-control text-sm" [(ngModel)]="ticketstatus">
+			<option value="">{{getTranslation('Select' )}}</option>
+			<option value="Ticket Created">{{getTranslation('Ticket Created' )}}</option>
+			<option value="Awaiting Quotation Approval">{{getTranslation('Awaiting Quotation Approval')}}</option>
+			<option value="Quotation Regenerated">{{getTranslation('Quotation Regenerated')}}</option>
+			<option value="Repair Completed">{{ getTranslation('Repair Completed')}}</option>
+			<option value="Ticket Closed">{{ getTranslation('Ticket Closed')}}</option>
+			<option value="Quotation Accepted">{{getTranslation('Quotation Accepted' )}}</option>
+			<option value="Quotation Rejected">{{getTranslation('Quotation Rejected')}}</option>
+			<option value="Repair In Progress">{{ getTranslation('Repair In Progress')}}</option>
+			<option value="Quotation Expired">{{ getTranslation('Quotation Expired')}}</option>
+			<option value="Auto Rejected">{{ getTranslation('Auto Rejected')}}</option>
+		</select>
+	</div>
+	<div class="mt-4 text-right">
+		<button type="button"
+			class="p-element p-button-sm px-6 p-button p-component"
+			(click)="filterSearch()">{{getTranslation('Submit')}}</button>
+	</div>
+</div>
+</ng-template>
+<div class="work-order-table">
+	<p-table #dt1 [value]="tabledata" [paginator]="true" [rows]="10"
+		class="mb-0 text-sm" [showCurrentPageReport]="true"
+		currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+		[rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true"
+		[responsive]="true" responsiveLayout="scroll" [scrollable]="true"
+		(sortFunction)="customSort($event)" [customSort]="true"
+		[globalFilterFields]="['soNumber','ticketNumber','ticket_status','country','machineSerialNumber','requestDate','caseType','caseStatus']">
+	<ng-template pTemplate="header">
+	<tr>
+		<th pSortableColumn="soNumber" style="min-width: 150px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				{{getTranslation('Work Order' )}}
+				<p-sortIcon field="soNumber"></p-sortIcon>
+			</div>
+		</th>
+		<th pSortableColumn="ticketNumber" style="min-width: 200px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				{{ getTranslation('Ticket Number')}}
+				<p-sortIcon field="ticketNumber"></p-sortIcon>
+			</div>
+		</th>
+
+		<th pSortableColumn="ticket_status" style="min-width: 180px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				{{getTranslation('Ticket Status' )}}
+				<p-sortIcon field="ticket_status"></p-sortIcon>
+			</div>
+		</th>
+		<th pSortableColumn="country" style="min-width: 100px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				{{getTranslation('Country')}}
+				<p-sortIcon field="country"></p-sortIcon>
+			</div>
+		</th>
+
+		<th pSortableColumn="machineSerialNumber" style="min-width: 150px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				MSN#
+				<p-sortIcon field="machineSerialNumber"></p-sortIcon>
+			</div>
+		</th>
+		<th pSortableColumn="timeZone" style="min-width: 200px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				{{getTranslation('Request Date' )}}
+				<p-sortIcon field="timeZone"></p-sortIcon>
+			</div>
+		</th>
+		<th pSortableColumn="caseType" style="min-width: 100px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				{{getTranslation('Case Type' )}}
+				<p-sortIcon field="caseType"></p-sortIcon>
+			</div>
+		</th>
+
+		<th pSortableColumn="caseStatus" style="min-width: 100px;">
+			<div class="flex align-items-top justify-content-left text-left">
+				{{getTranslation('Case Status')}}
+				<p-sortIcon field="caseStatus"></p-sortIcon>
+			</div>
+		</th>
+	</tr>
+	<tr>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'soNumber')" placeholder="Search by WO"
+			class="p-column-filter text-xs"></th>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'ticketNumber')"
+			placeholder="{{getTranslation('Search by Ticket Number' )}}" class="p-column-filter text-xs">
+		</th>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'ticket_status')"
+			placeholder="{{getTranslation('Search by Ticket Status' )}}" class="p-column-filter text-xs">
+		</th>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'country')"
+			placeholder="{{getTranslation('Search by Country' )}}" class="p-column-filter text-xs">
+		</th>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'machineSerialNumber')"
+			placeholder="{{getTranslation('Search by MSN' )}}" class="p-column-filter text-xs">
+		</th>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'requestDate')"
+			placeholder="{{getTranslation('Search by Request Date')}}" class="p-column-filter text-xs">
+		</th>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'caseType')"
+			placeholder="{{getTranslation('Search by Case Type' )}}" class="p-column-filter text-xs">
+		</th>
+		<th><input pInputText type="text"
+			(input)="applyfilter($event, 'caseStatus')"
+			placeholder="{{getTranslation('Search by Case Status' )}}" class="p-column-filter text-xs">
+		</th>
+	</tr>
+	</ng-template> <ng-template pTemplate="body" let-tabledata>
+	<tr>
+		<td><label class="badge surface-200 mb-0"><i
+				class="cursor-pointer pi pi-eye"
+				(click)=toggleDisplay(tabledata,viewTarget)></i></label> &nbsp;
+			{{tabledata.soNumber}}</td>
+		<td>{{tabledata.ticketNumber}}</td>
+		<!-- <td>{{tabledata.ticket_status}}</td> -->
+		<td><label *ngIf="tabledata.ticket_status === 'Ticket Closed'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(238, 111, 68, 0.15); color: #EE6F44;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Awaiting Quotation Approval'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(0, 176, 152, 0.15); color: #00B098;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Quotation Regenerated'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(170, 104, 184, 0.15); color: #AA68B8;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Repair Completed'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(95, 194, 174, 0.15); color: #73a107;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Ticket Created'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(6, 1, 19, 0.15); color: #033E3E;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Quotation Accepted'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(226, 239, 33, 0.15); color: #babd36;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Quotation Rejected'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(199, 210, 254, 1); color: #2c022c;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Repair In Progress'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(238, 111, 68, 0.15); color: #076b7c;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Quotation Expired'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(170, 104, 184, 0.15); color: #997abb;">{{tabledata.ticket_status
+				| uppercase}}</label> <label
+			*ngIf="tabledata.ticket_status == 'Auto Rejected'"
+			class="badge badge-p mb-0"
+			style="background-color: rgba(6, 1, 19, 0.15); color: #4955c5;">{{tabledata.ticket_status
+				| uppercase}}</label></td>
+		<td>{{tabledata.country}}</td>
+		<td>{{tabledata.machineSerialNumber}}</td>
+		<td>{{tabledata.timeZone}}</td>
+		<td>{{tabledata.caseType}}</td>
+		<td>{{tabledata.caseStatus}}</td>
+	</tr>
+	</ng-template> <ng-template pTemplate="emptymessage">
+	<tr>
+		<td [attr.colspan]="8">
+			<div class="no-record">
+				<img src="assets/images/RecordNotFound.png" width="120" />
+				<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND )}}</h6>
+			</div>
+		</td>
+	</tr>
+	</ng-template> </p-table>
+</div>
+
+<!-- Cisco New Ticket Info Starts -->
+<div class="card mt-4" style="bottom: 11px" [hidden]="isNewTicketCard"
+	#target>
+	<div class="card-body">
+		<div class="flex">
+			<div class="mr-2">
+				<input pInputText type="text" placeholder="{{getTranslation('WO ID#')}}" class=""
+					id="newsoid" [disabled]="isSoEditable" (focus)="sofocusFunction()"
+					(focusout)="focusOutFunction()" [(ngModel)]="newsoid">
+			</div>
+			<div class="mr-2">
+				<input pInputText type="text" placeholder="{{ getTranslation('MSN ID#')}}" class=""
+					id="msnid" [disabled]="ismsnEditable" (focus)="msnfocusFunction()"
+					(focusout)="focusOutFunction()" [(ngModel)]="msnid">
+			</div>
+			<div>
+				<button type="button" class="btn btn-grp btn-res"
+					(click)="searchSOCase()">{{getTranslation('Search')}}</button>
+			</div>
+		</div>
+		<div *ngIf="isCaseSearchSuccessfull">
+			<div *ngFor="let sodetail of NewTicketSoDetails">
+				<div class="row my-3">
+					<div class="col-md-6">
+						<p>{{getTranslation('Customer Name')}} : {{sodetail.customerName}}</p>
+						<p>{{getTranslation('Address')}} : {{sodetail.customerAddress}}</p>
+						<p>{{getTranslation('Phone')}} : {{sodetail.phone}}</p>
+						<p>{{getTranslation('Email')}} : {{sodetail.email}}</p>
+					</div>
+					<div class="col-md-6">
+						<p>{{ getTranslation('WO#')}} : {{sodetail.soNumber}}</p>
+						<p>{{ getTranslation('Serial Number')}} : {{sodetail.serialNo}}</p>
+						<p>{{getTranslation('MTM')}} : {{sodetail.machineType}}</p>
+						<p>{{ getTranslation('Model')}} : {{sodetail.model}}</p>
+					</div>
+				</div>
+				<div class="py-2" style="border-top: 1px dashed #4FB5D3;">
+					<h5 class="text-primary case-action">
+						<i class="fa fa-tasks"></i>{{ getTranslation('Case Action')}}
+					</h5>
+				</div>
+				<div class="flex mb-3">
+					<label class="part mt-0" (click)="partAdded()"> <i
+						class="pi pi-plus" aria-hidden="true"></i>{{ getTranslation('Add Part')}}
+					</label>
+					<span class="ml-3 mt-2" style="color: orange;">
+						<i class="pi pi-info-circle"></i>&nbsp;{{ getTranslation('Upto 5 parts can be added')}}
+					</span>
+				</div>
+				<div *ngFor="let casePart of caseParts; index as index">
+					<div class="row">
+						<div class="form-group input-group col-md-9">
+							<p>{{getTranslation('Part Number')}} :&nbsp;&nbsp;</p>
+							<input class="form-control" type="text"
+								[(ngModel)]="partsSearch[index]">
+							<button class="btn btn-primary btn-sm remove-btn"
+								(click)="searchPart(index)">{{ getTranslation('Search')}}</button>
+						</div>
+						<div class="form-group col-md-3">
+							<button type="submit" class="btn btn-primary"
+								(click)="removePart(index)"
+								style="padding-bottom: 10px; font-size: 14px;">
+								<i class="pi pi-trash" aria-hidden="true"></i> {{ getTranslation('Remove Part')}}
+							</button>
+						</div>
+					</div>
+					<div class="table-responsive" style="overflow-y: auto;">
+						<table class="table">
+							<thead style="border-top-width: 0px;">
+								<tr>
+									<th scope="col">{{ getTranslation('Part Number')}}</th>
+									<th scope="col">{{getTranslation('Part Type')}}</th>
+									<th scope="col">{{ getTranslation('OOW Price')}}</th>
+									<th scope="col">{{getTranslation('Currency' )}}</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<th scope="row">{{casePart.partNumber}}</th>
+									<td>{{casePart.partType}}</td>
+									<td>{{casePart.oowPrice}}</td>
+									<td>{{casePart.currency}}</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+				<form [formGroup]="ciscoForm" class="ciscoForm">
+					<div class="row">
+						<div class="form-group col-md-4">
+							<p>{{getTranslation('Email ID' )}}</p>
+							<input type="email" name="emailid" class="form-control"
+								formControlName="emailid">
+							<div
+								*ngIf="ciscoForm.controls['emailid'].errors?.required  && ciscoForm.controls['emailid'].touched ">
+								<p style="color: red">{{getTranslation('Email is Required')}}</p>
+							</div>
+							<div
+								*ngIf="ciscoForm.controls['emailid'].errors?.pattern  && ciscoForm.controls['emailid'].touched ">
+								<p style="color: red">{{ getTranslation('Please Enter Valid Email ID')}}</p>
+							</div>
+						</div>
+						<div class="form-group col-md-8">
+							<p>{{getTranslation('Comments' )}}</p>
+							<textarea type="text" style="height: 35px;"
+								placeholder="{{getTranslation('Maximum 500 Characters' )}}" name="comments"
+								formControlName="comments" rows="5" class="form-control"
+								maxlength="500"></textarea>
+							<div
+								*ngIf="ciscoForm.controls['comments'].errors?.required  && ciscoForm.controls['comments'].touched ">
+								<p style="color: red">{{ getTranslation('Comments is Required')}}</p>
+							</div>
+							<div
+								*ngIf="ciscoForm.controls['comments'].errors?.maxlength  && ciscoForm.controls['comments'].touched ">
+								<p style="color: red">{{ getTranslation('Max length is 500')}}</p>
+							</div>
+						</div>
+
+					</div>
+				</form>
+				<div class="mb-3">
+					<div class="mb-1">{{ getTranslation('File Upload')}}</div>
+					<div class="input-group">
+						<div class="custom-file">
+							<input id="file" type="file" class="custom-file-input"
+								id="inputGroupFile02" multiple="true"
+								(change)="selectFiles($event)">
+							<p class="custom-file-label" for="inputGroupFile02"
+								aria-describedby="inputGroupFileAddon02">{{ getTranslation('Choose file')}}</p>
+						</div>
+						<div class="input-group-append">
+							<span class="uploadcss btn btn-primary btn-sm"
+								id="inputGroupFileAddon02" (click)="uploadFile()">{{ getTranslation('Upload')}}</span>
+						</div>
+					</div>
+					<div style="flex: inherit;" *ngIf="isErrorMessage">
+						<p style="color: red;">{{errorMessage}}</p>
+					</div>
+					<div>
+						<div style="display: flex;">
+							<div class="files-list col-12" *ngIf="imageSrc.length>0">
+								<span style="font-size: 14px;">{{getTranslation('You Selected' )}}
+									{{imageSrc.length}} {{getTranslation('files' )}}</span>
+								<div class="single-file col-12"
+									*ngFor='let file of imageSrc;let i = index'>
+									<div class="file-icon" style="width: 50px">
+										<svg version="1.1" id="Capa_1"
+											xmlns="http://www.w3.org/2000/svg"
+											xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+											viewBox="0 0 58 58"
+											style="enable-background: new 0 0 58 58;"
+											xml:space="preserve">
+                                                         <polygon
+												style="fill:#EDEADA;"
+												points="51.5,14 37.5,0 6.5,0 6.5,58 51.5,58 " />
+                                                         <g>
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M16.5,23h25c0.552,0,1-0.447,1-1s-0.448-1-1-1h-25c-0.552,0-1,0.447-1,1S15.948,23,16.5,23z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M16.5,15h10c0.552,0,1-0.447,1-1s-0.448-1-1-1h-10c-0.552,0-1,0.447-1,1S15.948,15,16.5,15z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M41.5,29h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,29,41.5,29z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M41.5,37h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,37,41.5,37z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M41.5,45h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,45,41.5,45z" />
+                                                         </g>
+                                                         <polygon
+												style="fill:#CEC9AE;" points="37.5,0 37.5,14 51.5,14 " />
+                                                     </svg>
+									</div>
+									<div class="info">
+										<h4 class="name">{{ file?.name }}</h4>
+										<p class="size">{{ formatBytes(file.size) }}</p>
+
+									</div>
+
+									<div class="delete" (click)="deleteFile(i)">
+										<svg xmlns="http://www.w3.org/2000/svg" width="14"
+											height="18" viewBox="0 0 14 18">
+                                                         <path
+												fill="#B1B1B1" fill-rule="nonzero"
+												d="M1 16c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v10zm3.17-7.83a.996.996 0 0 1 1.41 0L7 9.59l1.42-1.42a.996.996 0 1 1 1.41 1.41L8.41 11l1.42 1.42a.996.996 0 1 1-1.41 1.41L7 12.41l-1.42 1.42a.996.996 0 1 1-1.41-1.41L5.59 11 4.17 9.58a.996.996 0 0 1 0-1.41zM10.5 1L9.79.29C9.61.11 9.35 0 9.09 0H4.91c-.26 0-.52.11-.7.29L3.5 1H1c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1h-2.5z" />
+                                                     </svg>
+									</div>
+								</div>
+								<div>
+									<p style="color: orange">{{getTranslation('Please click upload button after selecting the files')}}</p>
+								</div>
+							</div>
+
+							<div class="files-list col-12" *ngIf="imageTarget.length>0">
+								<span style="font-size: 14px;">{{ getTranslation('You uploaded')}}
+									{{imageTarget?.length}} {{getTranslation('files')}}</span>
+								<div class="single-file col-12"
+									*ngFor='let file of imageTarget;let i = index'>
+									<div class="file-icon" style="width: 50px">
+										<svg version="1.1" id="Capa_1"
+											xmlns="http://www.w3.org/2000/svg"
+											xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+											viewBox="0 0 58 58"
+											style="enable-background: new 0 0 58 58;"
+											xml:space="preserve">
+                                                         <polygon
+												style="fill:#EDEADA;"
+												points="51.5,14 37.5,0 6.5,0 6.5,58 51.5,58 " />
+                                                         <g>
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M16.5,23h25c0.552,0,1-0.447,1-1s-0.448-1-1-1h-25c-0.552,0-1,0.447-1,1S15.948,23,16.5,23z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M16.5,15h10c0.552,0,1-0.447,1-1s-0.448-1-1-1h-10c-0.552,0-1,0.447-1,1S15.948,15,16.5,15z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M41.5,29h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,29,41.5,29z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M41.5,37h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,37,41.5,37z" />
+                                                             <path
+												style="fill:#CEC9AE;"
+												d="M41.5,45h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,45,41.5,45z" />
+                                                         </g>
+                                                         <polygon
+												style="fill:#CEC9AE;" points="37.5,0 37.5,14 51.5,14 " />
+                                                     </svg>
+									</div>
+									<div class="info">
+										<h4 class="name">{{ file?.name }}</h4>
+										<p class="size">{{ formatBytes(file.size) }}</p>
+
+									</div>
+									<div class="delete" (click)="removeeng(i,file?.name)">
+										<svg xmlns="http://www.w3.org/2000/svg" width="14"
+											height="18" viewBox="0 0 14 18">
+                                                         <path
+												fill="#B1B1B1" fill-rule="nonzero"
+												d="M1 16c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v10zm3.17-7.83a.996.996 0 0 1 1.41 0L7 9.59l1.42-1.42a.996.996 0 1 1 1.41 1.41L8.41 11l1.42 1.42a.996.996 0 1 1-1.41 1.41L7 12.41l-1.42 1.42a.996.996 0 1 1-1.41-1.41L5.59 11 4.17 9.58a.996.996 0 0 1 0-1.41zM10.5 1L9.79.29C9.61.11 9.35 0 9.09 0H4.91c-.26 0-.52.11-.7.29L3.5 1H1c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1h-2.5z" />
+                                                     </svg>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="text-right mt-3">
+						<button type="submit" class=" btn btnsub btn-primary btn-sm"
+							[disabled]="ciscoForm.invalid" (click)="onSubmit()">{{getTranslation('Submit')}}</button>
+					</div>
+					<!-- </form> -->
+				</div>
+			</div>
+		</div>				
+	</div>
+</div>
+<!-- Cisco New Ticket Info Ends -->
+<!-- Cisco Existing Ticket Info Starts -->
+<div class="card mt-4" [hidden]=isHide #viewTarget>
+	<div class="card-body">
+		<div class="row">
+			<div class="col-md-12">
+				<h5 id="ticket_head">
+					<i class="fa fa-ticket"></i>{{getTranslation('Ticket ID' )}}: <span class="text-primary">{{oowTicketDetail?.oowTicketDetails.oowTicketNumber}}</span>
+				</h5>
+			</div>
+			<div class="row col-md-12">
+				<div class="col-md-4">
+					<p>{{getTranslation('Customer Name')}} :
+						{{oowTicketDetail?.oowTicketDetails.customerFullName}}</p>
+					<p>{{ getTranslation('Address')}} :
+						{{oowTicketDetail?.oowTicketDetails.customerAddress}}</p>
+					<p>{{ getTranslation('Phone')}} :
+						{{oowTicketDetail?.oowTicketDetails.customerContact}}</p>
+					<p>{{getTranslation('Email')}} : {{oowTicketDetail?.oowTicketDetails.customerEmail}}</p>
+				</div>
+				<div class="col-md-4">
+					<p>{{ getTranslation('WO#')}} : {{oowTicketDetail?.oowTicketDetails.soNumber}}</p>
+					<p>{{ getTranslation('Serial Number')}} :
+						{{oowTicketDetail?.oowTicketDetails.machineSerialNumber}}</p>
+					<p>{{getTranslation('MTM')}} : {{oowTicketDetail?.oowTicketDetails.machineType}}</p>
+					<p>{{ getTranslation('Model')}} : {{oowTicketDetail?.oowTicketDetails.model}}</p>
+				</div>
+				<div class="col-md-4">
+					<p>{{ getTranslation('CC Agent Name')}} :
+						{{oowTicketDetail?.oowTicketDetails.ccAgentName}}</p>
+					<p>{{ getTranslation('Engineer Name')}} :
+						{{oowTicketDetail?.oowTicketDetails.engineerName}}</p>
+					<p>{{ getTranslation('Request Date')}} :
+						{{oowTicketDetail?.oowTicketDetails.requestDateTime}}</p>
+				</div>
+			</div>
+		</div>
+		<div class="mt-4 py-2"
+			style="border-top: 1px dashed #4FB5D3;">
+			<h5 class="text-primary case-action">
+				<i class="fa fa-tasks"></i>{{getTranslation('Case Action')}}
+			</h5>
+		</div>
+		<div *ngFor="let oowDetail of oowTicketDetail?.oowPartDetails; let currentIndex = index">
+			<div class="form-group input-group">
+				<p>{{ getTranslation('Part Number')}}:</p>
+				&nbsp; <input class="form-control" type="text" id="partNumber"
+					disabled #partNumberView [value]="oowDetail?.partsNumber">
+			</div>
+			<div class="table-responsive"
+				style="overflow-y: auto; margin: 1px; font-size: 14px;">
+				<table class="table">
+					<thead style="border-top-width: 0px;">
+						<tr>
+							<th scope="col">{{ getTranslation('Part Number')}}</th>
+							<th scope="col">{{ getTranslation('Part Type')}}</th>
+							<th scope="col">{{ getTranslation('OOW Price')}}</th>
+							<th scope="col">{{ getTranslation('Currency')}}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<th scope="row">{{oowDetail.partsNumber}}</th>
+							<td>{{oowDetail.partsType}}</td>
+							<td>{{oowDetail.partLocalPrice}}</td>
+							<td>{{oowDetail.partLocalCurrencyType}}</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div class="form-row">
+			<div class="form-group col-md-3">
+				<p>{{getTranslation('Case Status')}}</p>
+				<select class="form-control" (change)="caseChanged($event)"
+					[(ngModel)]="caseStatus" [disabled]="existingTicketStatus">
+					<option value="">{{getTranslation('Case Status')}}</option>
+					<option value="Repair In Progress">{{ getTranslation('Repair In Progress')}}</option>
+					<option value="Closed">{{ getTranslation('Closed')}}</option>
+				</select>
+				<div *ngIf="casevalidation">
+					<p style="color: red">{{ getTranslation('Case Status is Required')}}</p>
+				</div>
+			</div>
+			<div class="form-group col-md-9">
+				<p>{{ getTranslation('Comments')}}</p>
+				<textarea [disabled]="existingTicketStatus"
+					[(ngModel)]="oowTicketCommunicationlogNotes" type="text"
+					style="height: 35px;" rows="5" class="form-control"
+					(keypress)="caseCommentChanged($event)"></textarea>
+				<div *ngIf="finalvalidation">
+					<p style="color: red">{{ getTranslation('Comments is Required')}}</p>
+				</div>
+			</div>
+			<div class="w-full form-group text-right">
+				<button type="submit" class="btn btn-primary btn-sm"
+					(click)="allPartDetailData()" [disabled]="existingTicketStatus">{{getTranslation('Submit')}}</button>
+			</div>
+		</div>
+
+		<div *ngFor="let oowDetail of oowTicketDetail?.ciscoCommunication">
+			<h5>{{ getTranslation('History Details')}}</h5>
+			<mat-vertical-stepper [linear]="isLinear" #stepper>
+			<mat-step> <ng-template matStepLabel>{{ getTranslation('Action Details')}}</ng-template>
+			<p>
+				<b>{{getTranslation('Action By')}}: </b>{{oowDetail.actionedBy}}
+			</p>
+			<p>
+				<b>{{ getTranslation('Action Date & Time')}}: </b>{{oowDetail.actionedDateTime}}
+			</p>
+			</mat-step> <mat-step> <ng-template matStepLabel>{{ getTranslation('Attachment Details')}}</ng-template>
+			<div id="imageAttachment"
+				*ngFor="let imagesAttachment of oowDetail.attachments.imageList;let i = index">
+				<img [src]='imagesAttachment' />
+			</div>
+			<div id="pdfAttachment"
+				*ngFor="let pdfAttachment of oowDetail.attachments.fileList;let i = index">
+				<iframe width="800" height="500px"
+					[src]=" pdfAttachment| safe: 'resourceUrl'"></iframe>
+			</div>
+			<video *ngIf="oowDetail.filePath !=''" width="320" height="240"
+				controls [src]="oowDetail.filePath"> {{ getTranslation('Your browser does not support the video tag.')}}'
+			</video>
+
+
+			<p style="font-size: 15px; font-weight: 500;"
+				*ngIf="(oowDetail.attachments.fileList.length == 0) && (oowDetail.attachments.imageList.length == 0) && (oowDetail.filePath =='')">
+				{{ getTranslation('No Attachment Available')}}</p>
+			</mat-step> <mat-step> <ng-template matStepLabel>{{getTranslation('Quotation Details' )}}</ng-template> 
+				<iframe *ngIf="oowDetail.quoteId !=''" width="800"
+				height="500px" [src]="oowDetail.quoteId| safe: 'resourceUrl'"></iframe>
+			<p style="font-size: 15px; font-weight: 500;"
+				*ngIf="oowDetail.quoteId ==''">{{ getTranslation('No Quotation Available')}}</p>
+
+			</mat-step> <mat-step> <ng-template matStepLabel>{{ getTranslation('Ticket Status')}}</ng-template>
+			<p>
+				<b>{{getTranslation('Ticket Status' )}}: </b>{{oowDetail.ticketStatus}}
+			</p>
+			</mat-step> </mat-vertical-stepper>
+		</div>
+	</div>
+	<!-- Cisco Existing Ticket Info Ends -->
+</div>

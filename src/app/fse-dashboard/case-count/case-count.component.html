@@ -1,0 +1,136 @@
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body pb-0">
+                <div class="row show-grid">
+                    <div class="count-status" (click)="clickOnCard('New Order')">
+                        <div class="clearfix">
+                            <div class="float-left img-bg bg-green">
+                                <img class="approveimg" src="assets/images/wo-new-order-1.png">
+                            </div>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-3">{{ getTranslation('New Order')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['New Order']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="count-status" (click)="clickOnCard('Assigned')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-pink">
+                                <img class="approveimg" src="assets/images/customer.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-3">{{getTranslation('Assigned')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Assigned']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                      <div class="count-status" (click)="clickOnCard('Reschedule New')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-orange">
+                                <img class="approveimg" src="assets/images/reschedule2.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-5">{{ getTranslation('Reschedule New') }}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Rescheduled_New']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                      <div class="count-status" (click)="clickOnCard('Reschedule Assigned')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-orange">
+                                <img class="approveimg" src="assets/images/reschedule2.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-5">{{ getTranslation('Rescheduled Assigned') }}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Rescheduled_Assigned']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <!-- <div class="count-status" (click)="clickOnCard('Accepted')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-green">
+                                <img class="approveimg" src="assets/images/accepted.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-5">{{ getTranslation('Accepted') }}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Accepted']}}</b></p>
+                            </span>
+                        </div>
+                    </div> -->
+                    <div class="count-status" (click)="clickOnCard('Started Trip')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-purple">
+                                <img class="approveimg" src="assets/images/start-trip.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-1 mb-0">{{ getTranslation('Started Trip')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Started Trip']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="count-status" (click)="clickOnCard('Checked In')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-blue">
+                                <img class="approveimg" src="assets/images/check-in.jpg">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-1 mb-0">{{ getTranslation('Checked In')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Checked In']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="count-status" (click)="clickOnCard('Active')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-red">
+                                <img class="approveimg" src="assets/images/active-wo.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-4">{{getTranslation('Active')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Active']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="count-status" (click)="clickOnCard('Closed')">
+                        <div class="clearfix">
+                            <span class="float-left img-bg bg-blue">
+                                <img class="approveimg" src="assets/images/doa_closed.png">
+                            </span>
+                            <span class="float-left">
+                                <p class="ml-3 mb-0 mr-4">{{getTranslation('Closed Today')}}</p>
+                            </span>
+                            <br>
+                            <span class="float-left">
+                                <p class="sub-count ml-3 mb-0"><b>{{countData['Closed']}}</b></p>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,49 @@
+<div class="fse-dialog">
+    <p-dialog [(visible)]="assignMultiple" [modal]="true" styleClass="" [breakpoints]="{'960px': '75vw', '640px': '90vw'}"
+        [style]="{'width': '33vw'}" (onHide)="cancel()">
+        <ng-template pTemplate="header">
+            <div class="inline-flex align-items-center justify-content-center gap-2  w-100">
+                <h4 class="mb-3 text-center">{{getTranslation('Tech Assignment')}}</h4>
+            </div>
+        </ng-template>
+        <ng-template pTemplate="content">
+            <div class="row mt-2">
+                <div class="col-md-12 text-sm">
+                    <!-- <h6 class="mb-1 mt-2 text-center"><i class="ri-information-line text-7xl text-primary"></i></h6> -->
+                    
+                    <div class="d-flex tech-list" style="justify-content: center;margin-bottom: 20px;">
+                        <p-dropdown [options]="techList" appendTo="body"
+                            [(ngModel)]="selcetedFse"
+                            optionLabel="leapId" [filter]="true" filterBy="fseFullName,leapId,techId" [showClear]="true"
+                            placeholder="{{getTranslation('Select Technician')}}"> <ng-template pTemplate="selectedItem">
+                                <div class="text-sm" *ngIf="selcetedFse">
+                                    {{selcetedFse.fseFullName}} - {{selcetedFse.leapId ?
+                                        selcetedFse.leapId : selcetedFse.techId}} -
+                                        {{selcetedFse.proficiency}}
+                                </div>
+                            </ng-template> <ng-template let-profileItem pTemplate="item">
+                                <div class="text-sm">
+                                    {{profileItem.fseFullName}} - {{profileItem.leapId ?
+                                    profileItem.leapId : profileItem.techId}} -
+                                    {{profileItem.proficiency}}
+                                </div>
+                            </ng-template> </p-dropdown>
+                    </div>
+                    <div *ngIf="searchReqtype === 'Assigned'" class="text-center mb-2"
+                        style="font-weight: bold;">{{getTranslation(workOrderMessages.MESSAGE.NEW_FSE_ASSIGN_MSG)}}</div>
+                    <div class="text-center px-3">{{searchReqtype === 'Assigned' ?
+                        getTranslation(workOrderMessages.MESSAGE.FSE_ASSIGN_MSG1) : getTranslation(workOrderMessages.MESSAGE.FSE_ASSIGN_MSG)}}</div>
+                    <div class="mt-5 text-center">
+                        <button *ngIf="searchReqtype === 'Assigned'"
+                            class="p-button-sm p-button-outlined p-button-info mr-2 px-6" type="button"
+                            pButton label="{{getTranslation(commonMessages.LABEL.NO)}}" (click)="cancel()"></button>
+                        <button class="p-button-sm px-6" type="button" pButton [disabled]="!selcetedFse"
+                            label="{{searchReqtype === 'Assigned' ? getTranslation(commonMessages.LABEL.YES ) : getTranslation(commonMessages.LABEL.SUBMIT )}}"
+                            (click)="assignedFSE()"></button>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+        <app-loader *ngIf="isLoading"></app-loader>
+    </p-dialog>
+</div>

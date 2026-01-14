@@ -1,0 +1,104 @@
+<section>
+<ng-template #content let-modal>
+    <div class="modal-header d-flex justify-content-start align-items-center px-4">
+		<div class="mr-auto">
+			<h5 class="modal-title">{{getTranslation('Filters')}}</h5>
+		</div>
+		<div>
+			<!-- <span class="text-info cursor-pointer mr-2" (click)="reset()">{{getTranslation('Reset')}}</span> -->
+			<img src="assets/images/close-icon.png" class="cursor-pointer" (click)="modal.dismiss(getTranslation('Cross click'))" />
+		</div>	
+	</div>
+	<div class="text-sm px-5 modal-body">
+		<form [formGroup]="filterForm">
+        	<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Choose Date')}}</label>
+                <input type="text" readonly ngxDaterangepickerMd
+                    formControlName="calendar" [showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+                    (ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off" [linkedCalendars]="false"
+                    [showClearButton]="false" [maxDate]="disabledDate" placeholder="{{getdate}}"
+                    class="form-control text-sm" [locale]="{applyLabel: getTranslation('Apply'), format: 'DD-MMM-YYYY'}"
+                    name="calender">
+                <i class="fa fa-calendar form-control-feedback"></i>
+			</div>
+			<div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('SBOM Status')}}</label>
+              	<select class="form-control text-sm" formControlName="status">
+	              	<option value="">{{getTranslation('Select SBOM status')}}</option>
+	              	<option value="Success">{{getTranslation('Success')}}</option>
+	              	<option value="Failed">{{getTranslation('Failed')}}</option>
+              	</select>
+			</div>
+            <div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Vendor ID')}}</label>
+                <input type="text" class="form-control text-sm" formControlName="vendorId" placeholder="{{getTranslation('Enter vendor id' )}}" id="customerName">
+			</div>
+            <div class="form-group">
+				<label class="text-xs font-weight-bold">{{getTranslation('Vendor Name' )}}</label>
+            	<input type="text" class="form-control text-sm" formControlName="vendorName" placeholder="{{getTranslation('Enter vendor name')}}" id="vendorName">
+			</div>
+            <div class="form-group">
+				<label class="text-xs font-weight-bold">MSN</label>
+            	<input type="text" class="form-control text-sm" formControlName="msn" placeholder="{{getTranslation('Enter MSN')}}" id="msn">
+            </div>
+        	<div class="mt-4 text-right">
+				<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+					(click)="search(filterForm)">{{getTranslation('Submit')}}</button>
+			</div>
+    	</form>
+	</div>
+</ng-template>
+
+    <!--Table Start  -->
+    <div class="work-order-table">
+        <p-table #dt1 [columns]="cols" [value]="sbomData" [paginator]="true" [rows]="10" class="mb-0 text-sm"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+            [rowsPerPageOptions]="[10,20,50,100]" [autoLayout]="true" [responsive]="true" responsiveLayout="scroll" [scrollable]="true"
+            [loading]="isLoading" (sortFunction)="customSort($event)" [customSort]="true" sortField="validationDate" [sortOrder]="-1">
+            <ng-template pTemplate="caption">
+                <div class="text-sm clearfix">
+					<button style="padding-bottom: 0.36rem !important;" class="float-right p-button-sm p-button-outlined p-button-secondary ml-2" pButton icon="ri-refresh-line"
+						pRipple (click)="reset()" label="" pTooltip="Reset"></button>
+                    <button class="float-right ml-2 p-button-sm p-button-outlined p-button-success" pButton
+                        (click)="downloadExcel()" type="button" label="{{getTranslation('Excel')}}" icon="pi pi-download"></button>
+                    <button class="float-right ml-2 p-button-sm p-button-outlined" pButton pRipple
+                        (click)="showModalDialog(content)" icon="pi pi-filter" label="{{getTranslation('Filter')}}"></button>
+                </div>
+            </ng-template>
+            <ng-template pTemplate="header" let-columns>
+                <tr>
+                	<th class="text-xs" pSortableColumn="{{col.field}}" *ngFor="let col of columns" style="min-width:{{col.width}}; width: {{col.width}}">
+				      	<div class="flex align-items-top justify-content-left text-left nowrap">{{getTranslation(col.header)}}
+							<p-sortIcon field="{{col.field}}"></p-sortIcon>
+						</div>
+				    </th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-sbomData let-columns="columns">
+                <tr>
+                    <td *ngFor="let col of columns" class="text-xs" style="min-width:{{col.width}};">
+				        <span *ngIf="col.field === 'status'; else noView">
+							<label class="text-xs badge badge-p font-normal"
+	                		[ngStyle]="sbomData?.status == 'Failed' ? {'background-color':'rgba(238, 111, 68, 0.15)', 'color': '#EE6F44'} : {'background-color':'rgba(95,194,174,0.15)', 'color': '#5FC2AE'}">{{sbomData?.status}}</label>
+						</span>
+						<ng-template #noView>
+							{{sbomData[col.field]}}
+						</ng-template>
+					</td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage" let-visit_communication>
+                <tr>
+                    <td colspan="12">
+                        <div class="no-record">
+							<img src="assets/images/RecordNotFound.png" width="120"
+								class="img-bg" />
+							<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND )}}</h6>
+						</div>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+</section>

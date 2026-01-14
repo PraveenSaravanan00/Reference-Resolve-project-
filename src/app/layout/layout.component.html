@@ -1,0 +1,14 @@
+<div class="h-100">
+    <div class="sideNav" [ngClass]="{ 'expanded': isExpanded }">
+        <app-side-nav></app-side-nav>
+    </div>
+    <div [ngClass]="{ 'expanded': isExpanded }" class="mainContent">
+        <app-header></app-header>
+        <div class="px-4 pt-7 pb-0 content">
+            <div class="minimum-height">
+                <router-outlet></router-outlet>
+            </div>
+            <app-footer></app-footer>
+        </div>
+    </div>
+</div>

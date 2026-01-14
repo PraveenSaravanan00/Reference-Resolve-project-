@@ -1,0 +1,181 @@
+<h5 class="py-2 mb-0 border-bottom-1 border-200 badge-position">
+	<span style="position: relative; top: 5px">{{getTranslation('Work Order')}} - {{selecetedWoItem?.soNumber}}</span>
+	<button class="float-right ml-2 p-ripple p-element p-button-sm p-button p-component p-button-outlined"
+		(click)="back(selecetedWoItem.searchReqtype);"><i class="pi pi-angle-left"></i>{{getTranslation('Back')}}</button>
+</h5>
+<div class="row mx-0 w-100">
+	<div class="col-12 pr-3 pl-0 border-right-1 border-200 work-expansion">
+		<div class="text-right mt-1">
+			<button mat-button color="primary" (click)="accordion.openAll()" class="text-13 mr-3">+ {{getTranslation('Expand all')}}</button>
+			<button mat-button color="primary" (click)="accordion.closeAll()" class="text-13">- {{getTranslation('Collapse all')}}</button>
+		</div>
+		<mat-accordion multi>
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(236,140,107,0.15); color: #EC8C6B;">
+								<img src="assets/images/Customer Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Customer Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<ng-container  *ngFor="let ci of customerInfo">
+						<div class="col-12 col-md-6 col-lg-4"  *ngIf="ci.id !== 'fseCustomerFeedBackReason' && ci.id !== 'caseTitle'">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ci.label)}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ci.value}}</div>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(95,194,174,0.15); color: #5FC2AE;">
+								<img src="assets/images/Machine Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Machine Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<div class="col-12 col-md-6 col-lg-4" *ngFor="let mi of machineInfo">
+						<div class="flex border-1 border-200 h-100">
+							<div
+								class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+								{{getTranslation(mi.label)}}</div>
+							<div
+								class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+								{{ mi.id === 'warrantyStartDate' ? (mi.value | date:'dd-MMM-yyyy') : mi.id ===
+								'warrantyEndDate' ? (mi.value | date:'dd-MMM-yyyy') : mi.value}}</div>
+						</div>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(170,104,184,0.15); color: #AA68B8;">
+								<img src="assets/images/Issues Info.png" class="img-bg">
+							</span>
+							{{getTranslation('Issues Information')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-13">
+					<ng-container  *ngFor="let ci of issuesInfo">
+						<div class="col-12 col-md-6 col-lg-4"  *ngIf="ci.id !== 'reason'">
+							<div class="flex border-1 border-200 h-100">
+								<div
+									class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">
+									{{getTranslation(ci.label)}}</div>
+								<div
+									class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">
+									{{ci.value}}</div>
+							</div>
+						</div>
+						<div *ngIf="ci.id === 'reason'" class="col-12">
+							<div class="flex border-1 border-200 h-100">
+								<div class="sm:col-6 md:col-3 lg:col-2 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ci.label)}}</div>
+								<div class="text-break border-left-1 border-200 col-9 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ci.value}}</div>
+							</div>
+						</div>
+					</ng-container>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:transparent; color: #D24D92;">
+								 <img src="../../../assets/images/partDetailsIcon.png" class="img-bg" style="width:36px; height:36px">
+							</span>
+							{{getTranslation('Part Details')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="grid grid-nogutter mb-3 text-sm dialogTable">
+					<div class="product">
+						<p-table [columns]="productsCols" [value]="products" [scrollable]="true" scrollDirection="both">
+							<ng-template pTemplate="header" let-columns>
+								<tr>
+									<th *ngFor="let col of columns" style="font-size:0.875em;"
+										[style]="{'width': col.width}">
+										{{getTranslation(col.header)}}
+									</th>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="body" let-rowData let-columns="columns">
+								<tr>
+									<td *ngFor="let col of columns" [style]="{'width': col.width}">
+										<span *ngIf="col.field !== 'attachment'">
+											{{rowData[col.field] !== null? rowData[col.field]: 'NA' }}
+										</span>
+										<span *ngIf="col.field === 'attachment'">
+											<app-display-images [imageURL]="rowData[col.field]" [inboxDetails]="isDetailPage"></app-display-images>
+										</span>
+									</td>
+								</tr>
+							</ng-template>
+							<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+								<tr>
+									<td [attr.colspan]="columns.length + 1">
+										<div class="no-record text-center">
+											<img src="assets/images/RecordNotFound.png" width="60" class="img-bg" />
+											<h6 class="text-sm mt-2 ml-n3">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}
+											</h6>
+										</div>
+									</td>
+								</tr>
+							</ng-template>
+						</p-table>
+					</div>
+				</div>
+			</mat-expansion-panel>
+
+			<mat-expansion-panel [expanded]="true">
+				<mat-expansion-panel-header>
+					<mat-panel-title class="border-bottom-1 border-200">
+						<h6 class="text-base line-height-1">
+							<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+								style="background-color:rgba(210, 77, 146, 0.15); color: #5860BA;">
+								<img src="assets/images/attachments.png" class="img-bg">
+							</span>
+							{{getTranslation('Other Attachments')}}
+						</h6>
+					</mat-panel-title>
+				</mat-expansion-panel-header>
+				<div class="flex border-bottom pb-0 pt-2">
+					<div class="col-12">					
+						<div class="mb-2">
+							<img src="assets/images/attachments.png"> <strong class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+							<div class="mt-3" style="display: flex;">
+								<div>
+									<app-display-images [imageURL]="attachements" [inboxDetails]="isDetailPage"></app-display-images>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</mat-expansion-panel>
+		</mat-accordion>
+	</div>
+</div>
+<app-loader *ngIf="isLoading"></app-loader>

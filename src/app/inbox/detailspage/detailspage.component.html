@@ -1,0 +1,1064 @@
+<app-loader *ngIf="isLoading"></app-loader>
+<div class="header">
+	<div class="header-title font-semibold text-base">{{getTranslation('WO#')}} -
+		{{soNumber}}</div>
+	<div class="float-right mt-1">
+		<button
+			class="float-right p-ripple p-element p-button-sm p-button p-component p-button-outlined"
+			(click)="backToInboxFromEMEADetails(false);">
+			<i class="ri-arrow-left-s-line"></i> {{getTranslation('Back')}}
+		</button>
+	</div>
+</div>
+<div class="text-right my-2">
+	<button mat-button color="primary" (click)="accordion.openAll()" class="p-button-xs py-1 p-button-raised p-button-text p-button-secondary p-button p-component text-13 mr-2">+ {{getTranslation('Expand all')}}</button>
+	<button mat-button color="primary" (click)="accordion.closeAll()" class="p-button-xs py-1 p-button-raised p-button-text p-button-secondary p-button p-component text-13">- {{getTranslation('Collapse all')}}</button>
+</div>
+<mat-accordion multi class="work-expansion font-family">
+	<mat-expansion-panel [expanded]="true">
+		<mat-expansion-panel-header>
+			<mat-panel-title>
+				<h6 class="text-base font-semibold line-height-1">
+					<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+						style="background-color:rgba(236,140,107,0.15); color: #EC8C6B;">
+						<img src="assets/images/Customer Info.png">
+					</span>
+					{{getTranslation('Customer Information')}}
+				</h6>
+			</mat-panel-title>
+		</mat-expansion-panel-header>
+		<div class="grid grid-nogutter mb-3 mt-2 text-13">
+			<div class="sm:col-12 md:col-6 lg:col-4" *ngFor="let ci of customerInfo">
+				<div class="flex border-1 border-200 h-100">
+					<div class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(ci.label)}}</div>
+					<div class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ci.value}}</div>
+				</div>
+			</div>
+		</div>
+	</mat-expansion-panel>            	
+
+	<mat-expansion-panel [expanded]="true">
+		<mat-expansion-panel-header>
+			<mat-panel-title>
+				<h6 class="text-base font-semibold line-height-1">
+					<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+						style="background-color:rgba(95,194,174,0.15); color: #5FC2AE;">
+						<img src="assets/images/Machine Info.png">
+					</span>
+					{{getTranslation('Machine Information')}}
+				</h6>
+			</mat-panel-title>
+		</mat-expansion-panel-header>
+		<div class="grid grid-nogutter mb-3 mt-2 text-13">
+			<div class="sm:col-12 md:col-6 lg:col-4" *ngFor="let mi of machineInfo">
+				<div class="flex border-1 border-200 h-100">
+					<div class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(mi.label)}}</div>
+					<div class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ mi.value}}</div>
+				</div>
+			</div>
+		</div>					
+	</mat-expansion-panel>
+	<mat-expansion-panel [expanded]="true" *ngIf="region === 'MEA' || region === 'EMEA'">
+		<mat-expansion-panel-header>
+			<mat-panel-title>
+				<h6 class="text-base font-semibold line-height-1">
+					<span class="mr-2 p-badge p-badge-no-gutter p-badge-lg p-badge-warning"
+						style="background-color:rgba(236,140,107,0.15); color: #EC8C6B;">
+						<img src="assets/images/Customer Info.png">
+					</span>
+					{{getTranslation('Vendor Information')}}
+				</h6>
+			</mat-panel-title>
+		</mat-expansion-panel-header>
+		<div class="grid grid-nogutter mb-3 mt-2 text-13">
+			<div class="sm:col-12 md:col-6 lg:col-4" *ngFor="let vi of vendorrInfo">
+				<div class="flex border-1 border-200 h-100">
+					<div class="w-50 flex-1 md:flex-none flex align-items-center justify-content-left surface-100 p-2">{{getTranslation(vi.label)}}</div>
+					<div class="text-break border-left-1 border-200 w-50 flex-1 md:flex-none flex align-items-center justify-content-left p-2">{{ vi.value}}</div>
+				</div>
+			</div>
+		</div>					
+	</mat-expansion-panel>
+</mat-accordion>
+<div class="my-3">
+	<p-tabView> <p-tabPanel header="{{getTranslation('Approval Request')}}"
+		leftIcon="pi pi-globe">
+	<div *ngFor="let part of partdata; index as m">
+		<div class="card mt-3"  *ngIf="part.ticketCommunicationId===ticketcat">
+			<div class="card-header">
+				<div style="align-items: center;">
+					<img src="assets/images/LMAR 1.png"> <span
+						style="margin-right: 5px;" class="subtitle">{{getTranslation('Ticket #')}} </span> <span
+						class="subcontent ">{{part.ticketNumber}}</span> <img
+						*ngIf="details?.caseType == 'DOA'" src="assets/images/doa.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'Barcode'"
+						src="assets/images/barcode.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'CID'" src="assets/images/cid.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'LMAR'"
+						src="assets/images/lmar.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'Mechanical'"
+						src="assets/images/mec.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'Multiple - Parts'"
+						src="assets/images/multiparts.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+
+					<ng-container *ngIf="region == 'ANZ' || region == 'India' || region == 'CAP' || region == 'AP'">
+						<span *ngIf="(details.priority != null) || (details.priority != 'NA')"
+							style="margin-left: 10px;">
+							<span
+								style="margin-right: 5px; margin-top: 6px; margin-left: 30px;"
+								class="subtitle">{{getTranslation('Priority')}}:</span> <span class="subcontent">{{details.priority}}</span>
+						</span>
+					</ng-container>
+					<strong class="ml-2">{{part?.requestDateTime}}</strong>
+				</div>
+				<img src="assets/images/engineer.svg"
+					style="height: 16px; width: 30px; margin-left: auto; margin-top: 8px;">
+				<p id="machine_type" class="subcontent"
+					style="margin-top: 6px; margin-bottom: 0px;">
+					{{details.engineerFullName}}</p>
+				<!-- <p
+					style="margin-top: 7px; margin-left: 23px; color: #1D9BF0; cursor: pointer;"
+					(click)="display(m,part.ticketCommunicationId)">{{expand===true
+					&& showindex === m?'Show Less':'Show More'}}</p> -->
+			</div>
+			<div class="row card-body">
+				<div class="col-md-6 scroll">
+					<div class="mb-2">
+						<img src="assets/images/calendar.png"><strong class="ml-2">{{part?.requestDateTime}}</strong>
+					</div>
+					<ng-container>
+					<table class="table table-striped table-sm table-bordered">
+						<ng-container>
+						<thead>
+							<tr>
+								<th>{{getTranslation('Part Name')}}</th>
+								<th>{{getTranslation('Old Part Number')}}</th>
+								<th>{{getTranslation('New Part Number')}}</th>
+								<th>{{getTranslation(details?.warriorType ? 'Defective Part Serial' : 'PPID')}}</th>
+							</tr>
+						</thead>
+						<tbody class="tbdy">
+							<ng-container>
+							<tr *ngIf="part.ticketCommunicationId===ticketcat">
+								<td class="word-break Wbreak">{{part?.partName}}</td>
+								<td class="word-break Wbreak">{{part?.oldPartNumber}}</td>
+								<td class="word-break Wbreak">{{part?.newPartNumber}}</td>
+								<td *ngIf="details?.warriorType">
+										<span style="color: green"
+													*ngIf="part.validateBarcode=='true'">{{part.ppid}}
+													<img src="assets/images/Frame.png" style="height: 22px;">
+												</span> <span style="color: red"
+													*ngIf="part.validateBarcode=='false'">{{part.ppid}}
+													<img src="assets/images/Frame1.png" style="height: 22px;">
+												</span> <span *ngIf="part.validateBarcode == 'NA'">{{part.ppid}}</span>
+									</td>
+									<td class="word-break Wbreak" *ngIf="!details?.warriorType">{{part.ppid}}</td>
+							</tr>
+							</ng-container>
+						</tbody>
+						</ng-container>
+					</table>
+					<table class="table table-striped table-sm table-bordered">
+						<ng-container>
+						<thead>
+							<tr>
+								<th>{{getTranslation('Scanned MSN')}}</th>
+								<th>{{getTranslation('MSN Image')}}</th>
+								<th>{{getTranslation('MSN Comments')}}</th>
+							</tr>
+						</thead>
+						<tbody class="tbdy">
+							<ng-container>
+							<tr *ngIf="part.ticketCommunicationId===ticketcat">
+								<td class="word-break Wbreak">{{approve?.ScannedMsn || 'NA'}}</td>
+								<td class="word-break Wbreak">
+									<app-display-images [imageURL]="getImageUrlList(approve?.downloadUrl)" [inboxDetails]="isDetailPage"></app-display-images>
+								</td>
+								<td class="word-break Wbreak">{{approve?.MsnValSubmitComments || 'NA'}}</td>
+							</tr>
+							</ng-container>
+						</tbody>
+						</ng-container>
+					</table>
+					<table class="table table-striped table-sm table-bordered">
+						<ng-container>
+						<thead>
+							<tr>
+								<th>{{getTranslation('MAC ID')}}</th>
+								<th>{{getTranslation('MAC ID Image')}}</th>
+								<th>{{getTranslation('MAC ID Validation')}}</th>
+							</tr>
+						</thead>
+						<tbody class="tbdy">
+							<ng-container>
+							<tr *ngIf="part.ticketCommunicationId===ticketcat">
+								<td class="word-break Wbreak">{{part?.macId || 'NA'}}</td>
+								<td class="word-break Wbreak">
+									<app-display-images [imageURL]="getImageUrlList(part?.macIdImage)" [inboxDetails]="isDetailPage"></app-display-images>
+								</td>
+								<td class="word-break Wbreak"
+								[ngStyle]="{
+													'color': part?.macIdResult === 'true' ? 'green' :
+															part?.macIdResult === 'false' ? 'red' : 'black'
+												}"
+								>{{ part?.macIdResult === 'true' ? 'Valid' : part?.macIdResult === 'false' ? 'Invalid' : 'NA' }}</td>
+							</tr>
+							</ng-container>
+						</tbody>
+						</ng-container>
+					</table>
+					<table class="table table-striped table-sm table-bordered">
+						<thead>
+							<th>{{getTranslation('Main Category')}}</th>
+							<th>{{getTranslation('Sub Category')}}</th>
+							<th>{{getTranslation('Diagnostic Steps')}}</th>
+						</thead>
+						<tbody *ngFor="let diagDetails of category ;index as j">
+							<tr *ngIf="diagDetails.ticketCoomunicationId===ticketcat">
+								<td class="word-break Wbreak">{{diagDetails.category}}</td>
+								<td class="word-break Wbreak">{{diagDetails.subCategory}}</td>
+								<td class="word-break Wbreak">{{diagDetails.diagnositicStepsRemarks}}</td>
+							</tr>
+						</tbody>
+					</table>
+					<table class="table table-striped table-sm table-bordered"
+						*ngIf="part.ticketCommunicationId===ticketcat">
+						<ng-container>
+						<thead>
+							<tr>
+								<th>{{ isRegion ? getTranslation('Invalid Barcode Reason'): getTranslation('Problem Description')}}</th>
+								<th>{{getTranslation('Service Delivery Type')}}</th>
+								<th>{{getTranslation('LSC Code' )}}</th>
+								<th>{{getTranslation(details?.warriorType ?  'Good Part Serial' : 'Defective Part Serial')}}</th>
+							</tr>
+						</thead>
+						<tbody class="tbdy">
+							<ng-container>
+							<tr>
+								<td class="word-break Wbreak">{{part?.engineerComments}}</td>
+								<td class="word-break Wbreak">{{part?.serviceDeliveryType}}</td>
+								<td class="word-break Wbreak">{{part?.lscCode}}</td>
+								<td *ngIf="details?.warriorType" class="word-break Wbreak">{{part.newBarcode}}</td>
+								<td *ngIf="!details?.warriorType" class="word-break Wbreak"><span style="color: green"
+									*ngIf="part.validateBarcode=='true'">{{part.newBarcode}}
+										<img src="assets/images/Frame.png" style="height: 22px;">
+								</span> <span style="color: red" *ngIf="part.validateBarcode=='false'">{{part.newBarcode}}
+										<img src="assets/images/Frame1.png" style="height: 22px;">
+								</span> <span *ngIf="part.validateBarcode == 'NA'">{{part.newBarcode}}</span>
+								</td>
+							</tr>
+							</ng-container>
+						</tbody>
+						</ng-container>
+					</table>
+					<table class="table table-striped table-sm table-bordered"
+						*ngIf="part?.caseStatus =='Need Clarification' ||
+								part?.caseStatus =='Need Clarification Provided'">
+						<ng-container>
+						<thead>
+							<tr>
+								<th>{{getTranslation('Approver Comments')}}</th>
+								<th>{{getTranslation('Date')}}</th>
+							</tr>
+						</thead>
+						<tbody class="tbdy">
+							<ng-container>
+							<tr *ngIf="part.ticketCommunicationId===ticketcat">
+								<td class="word-break Wbreak">{{part?.approverComments}}</td>
+								<td class="word-break Wbreak">{{part?.approverActionDateTime}}</td>
+							</tr>
+							</ng-container>
+						</tbody>
+						</ng-container>
+					</table>
+					</ng-container>
+					{{part.attachementss}}
+					<div style="padding:1rem;background-color: #F5F8FA;">
+						<div class="mb-3" >
+							<img src="assets/images/attachments.png"> <strong
+								class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+							<div class="mt-2">
+								<app-display-images [imageURL]="part.attachements" [caseData]="part"
+									[region]="isRegion"></app-display-images>
+							</div>
+						</div>
+						<div class="mb-3">
+							<img src="assets/images/attachments.png"> <strong
+								class="ml-2">{{getTranslation('Video Attachments')}}</strong>
+							<div class="mt-2">
+								<app-display-videos [detailvideo]="detailvideo"></app-display-videos>
+							</div>
+						</div>
+					</div>					
+				</div>
+				<div class="col-md-6 scroll" *ngIf="attachements.length > 0">
+					<div class="border-left-1 border-200">
+						<div class="">
+							<div class="" style="margin-bottom: 10px;">
+								<strong class="ml-2">{{getTranslation('Logs')}}&nbsp;({{(logsCount)}})</strong>
+							</div>
+							<div style="margin-left: 20px;" *ngIf="logsCount == 0">
+								<strong>{{getTranslation('No Logs to Display')}}</strong>
+							</div>
+							<div *ngFor="let record of attachements">
+								<div *ngIf="record.ticketCommunicationId != ticketcat">	
+									<div class="row" *ngIf="record.approverActionDateTime">
+										<div class="col-md-2">
+											<img class="icon"  style="margin-left: 20px;" src="assets/images/logs-approver.png">
+										</div>
+										<div class="col-md-10 border">
+											<div class="" style="margin-left: 0px;margin-top: 5px; flex-wrap: inherit; word-break: break-all;">
+												<small style="border-radius: 5px;  background-color: rgba(238, 111, 68, 0.15);color: #EE6F44;margin: 5px;font-size: 15px;padding: 3px 8px;">{{record.caseStatus}}</small>
+												
+												<div class="row" style="margin: 10px;" *ngIf="record.approverActionDateTime">
+													<img src="assets/images/calendar.png" height="20px !important"><strong style="margin-left: 10px;">{{record.approverActionDateTime}}</strong>
+												</div>
+												<div class="row"  style="margin-bottom: 10px; margin-top: 5px;" *ngIf="record.ownedBy">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('Updated By')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p class="word-break Wbreak">{{record.ownedBy}}</p>
+													</div>
+												</div>	
+												<div class="row"  style="margin-bottom: 10px;" *ngIf="record.approverComments">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('Approver Comment')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p class="word-break Wbreak">{{record.approverComments}}</p>
+													</div>
+												</div>																							
+											</div>				
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-md-2">
+											<img class="icon"  style="margin-left: 20px;" src="assets/images/logs-user.png">
+										</div>
+										<div class="col-md-10 border" style="margin: 5px 0px;">
+											<div class="" style="margin-left: 0px;margin-top: 5px; flex-wrap: inherit; word-break: break-all;">
+												<small style="border-radius: 5px;  background-color: rgba(238, 111, 68, 0.15);color: #af4521;margin: 5px;font-size: 15px;padding: 3px 8px;">{{getTranslation('Provided by FSE')}}</small>												
+												
+												<div class="row" style="margin: 10px;" *ngIf="record.requestDateTime">
+													<img src="assets/images/calendar.png" height="20px !important"><strong style="margin-left: 10px;">{{record.requestDateTime}}</strong>
+												</div>
+												<div class="row"  style="margin-bottom: 10px;"  *ngIf="record.engineerComments">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('Problem Description')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p>{{record.engineerComments}}</p>
+													</div>
+												</div>	
+												<div class="row"  style="margin-bottom: 10px;" *ngIf="record.serviceDeliveryType">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('Service Type')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p>{{record.serviceDeliveryType}}</p>
+													</div>
+												</div>
+												<div class="row"  style="margin-bottom: 10px;" *ngIf="record.lscCode">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('LSC Code')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p>{{record.lscCode}}</p>
+													</div>
+												</div>	
+												<div class="row"  style="margin-bottom: 10px;" *ngIf="record.newBarcode">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('Defected Part Serial')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p>{{record.newBarcode}}</p>
+													</div>
+												</div>	
+
+												<div style="border-radius: 4px;">
+													<table class="table table-striped table-sm table-bordered" *ngIf="record.partData.length > 0">
+														<thead>
+															<tr>
+																<th>{{getTranslation('Part Name')}}</th>
+																<th>{{getTranslation('Old Part Number')}}</th>
+																<th>{{getTranslation('New Part Number')}}</th>
+																<th>PPID</th>
+															</tr>
+														</thead>
+														<tbody *ngFor="let part of record.partData;">
+															<tr>
+																<td class="word-break Wbreak">{{part.partName}}</td>
+																<td class="word-break Wbreak">{{part.oldPartNumber}}</td>
+																<td class="word-break Wbreak">{{part.newPartNumber}}</td>
+																<td class="word-break Wbreak">{{part.ppid}}</td>
+															</tr>
+														</tbody>
+													</table>
+													<table class="table table-striped table-sm table-bordered" *ngIf="record.categoryData.length > 0">
+														<thead>
+															<th>{{getTranslation('Main Category')}}</th>
+															<th>{{getTranslation('Sub Category')}}</th>
+															<th>{{getTranslation('Diagnostic Steps')}}</th>
+														</thead>
+														<tbody *ngFor="let diagDetails of record.categoryData;" >
+															<tr>
+																<td class="word-break Wbreak">{{diagDetails.category}}</td>
+																<td class="word-break Wbreak">{{diagDetails.subCategory}}</td>
+																<td class="word-break Wbreak">{{diagDetails.diagnositicStepsRemarks}}</td>
+															</tr>
+														</tbody>
+													</table>
+												</div>
+												<div class="mb-3" *ngIf="record.attachments.length > 0" style="margin-left: 10px;margin-top: 10px;">
+													<!-- <div style="margin-bottom: 10px;"><strong class="ml-2">Approver Attachments</strong></div>														 -->
+					
+													<img src="assets/images/attachments.png"> <strong
+														class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+													<div class="mt-2">
+														<app-display-images [imageURL]="record.attachments" [caseData]="record"
+															[region]="isRegion"></app-display-images>
+													</div>
+												</div>
+												<div class="mb-3" *ngIf="record.videoFile" style="margin-left: 10px;margin-top: 10px;">
+													<img src="assets/images/attachments.png"> <strong
+														class="ml-2">{{getTranslation('Video Attachments')}}</strong>
+													<div class="mt-2">
+														<app-display-videos [detailvideo]="record.videoFile"></app-display-videos>
+													</div>
+												</div>
+											</div>				
+										</div>
+									</div>
+								</div>
+								<div *ngIf="record.ticketCommunicationId == ticketcat && (record.approverActionDateTime !== '' && record.approverActionDateTime !== null)">
+									<div class="row">
+										<div class="col-md-2">
+											<img class="icon" style="margin-left: 20px;" src="assets/images/logs-approver.png">
+										</div>
+										<div class="col-md-10 border">
+											<div class="" style="margin-left: 0px;margin-top: 5px; flex-wrap: inherit; word-break: break-all;">
+												<small
+													style="border-radius: 5px;  background-color: rgba(238, 111, 68, 0.15);color: #EE6F44;margin: 5px;font-size: 15px;padding: 3px 8px;">{{record.caseStatus}}</small>
+								
+												<div class="row" style="margin: 10px;" *ngIf="record.approverActionDateTime">
+													<img src="assets/images/calendar.png" height="20px !important"><strong
+														style="margin-left: 10px;">{{record.approverActionDateTime}}</strong>
+												</div>
+												<div class="row" style="margin-bottom: 10px;margin-top: 5px;" *ngIf="record.ownedBy">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('Updated By')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p>{{record.ownedBy}}</p>
+													</div>
+												</div>
+												<div class="row" style="margin-bottom: 10px;" *ngIf="record.approverComments">
+													<div class="col-md-5">
+														<strong style="margin-left: 10px;">{{getTranslation('Approver Comment')}} :</strong>
+													</div>
+													<div class="col-md-7 word-break Wbreak">
+														<p>{{record.approverComments}}</p>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+				
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>		
+	</div>
+
+	<!-- COMMENTS/SUGGESTIONS -->
+	<div *ngIf="tab==='myCases' && role!='Vendor'">
+		<form name="commentForm" #commentForm="ngForm" class="my-3">
+			<div class="mt-2">
+				<!-- <label>{{getTranslation(labels.CASE_STATUS )}}</label> <span style="color: red">*</span> -->
+					<!-- <select class="form-control text-sm pl-2" id="case_status" name="status"
+					[(ngModel)]="caseStatus" #status="ngModel"
+					(change)="case($event)" required>
+					<option value=''>{{getTranslation('Select' )}}</option>
+					<option value="Approved">Approved</option>
+					<option value="Rejected">Rejected</option>
+					<option *ngIf="rolevalue" value="Need Clarification">Need
+						Clarification</option>
+				</select> -->
+				<div class="form-group mb-1 commentBlock">
+					<label for="caseStatus"><b>{{getTranslation(labels.CASE_STATUS)}} :&nbsp; &nbsp; &nbsp;</b></label>
+					<label class="radioInput" *ngFor="let radiobutton of caseItems">
+						<input type="radio" class="caseTypes" name="caseStatus" (click)="case(radiobutton)"
+						[checked]="radiobutton === caseStatus"><span>{{radiobutton}}</span>
+					</label>
+				</div>
+			</div>
+			<div class="row">
+				<div class="col-md-6">
+					<label>{{getTranslation(labels.UPLOAD_FILE)}}</label>
+					<div class="fileUpload border-dashed border-2 border-200" (click)="openFileInput()">
+						<input id="file" type="file" class="custom-file-input"
+							#fileInput multiple="true" style="display: none;"
+							(change)="selectFiles($event)">
+						<div style="margin-bottom: 10px;"><img src="assets/images/pin.png" alt="Logo" width="38" height="48" /></div>
+						<div style="margin-bottom: 10px;"><span>{{getTranslation('Upload File')}}</span></div>
+						<div><small>{{getTranslation(labels.FILE_WARNING)}}</small></div>
+					</div>
+					<div class="input-group-append" style="float: right;margin: 10px;" *ngIf="imageSrc.length>0">
+						<span class="btn btn-primary btn-sm" style="padding-top: 0.4rem !important;"
+							id="inputGroupFileAddon02" (click)="uploadFile()">{{getTranslation('Upload')}}</span>
+					</div>
+
+					<!-- <div class="input-group mb-2">
+						<div class="custom-file">
+							<input id="file" type="file" class="custom-file-input"
+								id="inputGroupFile02" multiple="true"
+								(change)="selectFiles($event)"> <label
+								class="custom-file-label" for="inputGroupFile02"
+								aria-describedby="inputGroupFileAddon02">Choose file</label>
+						</div>
+						<div class="input-group-append">
+							<span class="btn btn-primary btn-sm" style="padding-top: 0.4rem !important;"
+								id="inputGroupFileAddon02" (click)="uploadFile()">Upload</span>
+						</div>
+					</div> -->
+					<div></div>
+					<div *ngIf="isErrorMessage">
+						<p style="color: red;">{{errorMessage}}</p>
+					</div>
+					<div>
+						<!-- <p style="color: orange;">
+							<i class="pi pi-info-circle" aria-hidden="true"></i>&nbsp;{{getTranslation(labels.FILE_WARNING )}}
+						</p> -->
+						<p style="color: #007bff;margin-top: 5px;" *ngIf="imageSrc.length>0">
+							<i class="pi pi-info-circle" aria-hidden="true"></i>&nbsp;{{getTranslation('Please Click on Upload Button')}}
+						</p>
+						<div class="files-list flex" *ngIf="imageSrc.length>0">
+							<div class="single-file"
+								*ngFor='let file of imageSrc;let i = index'>
+								<div class="file-icon" style="width: 50px">
+									<svg version="1.1" id="Capa_1"
+										xmlns="http://www.w3.org/2000/svg"
+										xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+										viewBox="0 0 58 58" style="enable-background: new 0 0 58 58;"
+										xml:space="preserve">
+                                      <polygon style="fill:#EDEADA;"
+											points="51.5,14 37.5,0 6.5,0 6.5,58 51.5,58 " />
+                                      <g>
+                                        <path style="fill:#CEC9AE;"
+											d="M16.5,23h25c0.552,0,1-0.447,1-1s-0.448-1-1-1h-25c-0.552,0-1,0.447-1,1S15.948,23,16.5,23z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M16.5,15h10c0.552,0,1-0.447,1-1s-0.448-1-1-1h-10c-0.552,0-1,0.447-1,1S15.948,15,16.5,15z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M41.5,29h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,29,41.5,29z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M41.5,37h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,37,41.5,37z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M41.5,45h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,45,41.5,45z" />
+                                      </g>
+                                      <polygon style="fill:#CEC9AE;"
+											points="37.5,0 37.5,14 51.5,14 " />
+                                    </svg>
+								</div>
+								<div class="info">
+									<h4 class="name">{{ file?.name }}</h4>
+								</div>
+								<div class="delete" (click)="deleteFile(i)">
+									<svg xmlns="http://www.w3.org/2000/svg" width="14" height="18"
+										viewBox="0 0 14 18">
+                                      <path fill="#B1B1B1"
+											fill-rule="nonzero"
+											d="M1 16c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v10zm3.17-7.83a.996.996 0 0 1 1.41 0L7 9.59l1.42-1.42a.996.996 0 1 1 1.41 1.41L8.41 11l1.42 1.42a.996.996 0 1 1-1.41 1.41L7 12.41l-1.42 1.42a.996.996 0 1 1-1.41-1.41L5.59 11 4.17 9.58a.996.996 0 0 1 0-1.41zM10.5 1L9.79.29C9.61.11 9.35 0 9.09 0H4.91c-.26 0-.52.11-.7.29L3.5 1H1c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1h-2.5z" />
+                                    </svg>
+								</div>
+							</div>
+						</div>
+						<div class="files-list flex" *ngIf="imageTarget.length>0">
+							<div class="w-100 text-sm">{{getTranslation('You selected')}}
+								{{imageTarget?.length}} {{getTranslation('file' )}}:</div>
+							<div class="single-file"
+								*ngFor='let file of imageTarget;let i = index'>
+								<div class="file-icon" style="width: 50px">
+									<svg version="1.1" id="Capa_1"
+										xmlns="http://www.w3.org/2000/svg"
+										xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+										viewBox="0 0 58 58" style="enable-background: new 0 0 58 58;"
+										xml:space="preserve">
+                                      <polygon style="fill:#EDEADA;"
+											points="51.5,14 37.5,0 6.5,0 6.5,58 51.5,58 " />
+                                      <g>
+                                        <path style="fill:#CEC9AE;"
+											d="M16.5,23h25c0.552,0,1-0.447,1-1s-0.448-1-1-1h-25c-0.552,0-1,0.447-1,1S15.948,23,16.5,23z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M16.5,15h10c0.552,0,1-0.447,1-1s-0.448-1-1-1h-10c-0.552,0-1,0.447-1,1S15.948,15,16.5,15z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M41.5,29h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,29,41.5,29z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M41.5,37h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,37,41.5,37z" />
+                                        <path style="fill:#CEC9AE;"
+											d="M41.5,45h-25c-0.552,0-1,0.447-1,1s0.448,1,1,1h25c0.552,0,1-0.447,1-1S42.052,45,41.5,45z" />
+                                      </g>
+                                      <polygon style="fill:#CEC9AE;"
+											points="37.5,0 37.5,14 51.5,14 " />
+                                    </svg>
+								</div>
+								<div class="info">
+									<h4 class="name">{{ file?.name }}</h4>
+								</div>
+								<div class="delete" (click)="removeeng(i,file?.name)">
+									<svg xmlns="http://www.w3.org/2000/svg" width="14" height="18"
+										viewBox="0 0 14 18">
+                                      <path fill="#B1B1B1"
+											fill-rule="nonzero"
+											d="M1 16c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v10zm3.17-7.83a.996.996 0 0 1 1.41 0L7 9.59l1.42-1.42a.996.996 0 1 1 1.41 1.41L8.41 11l1.42 1.42a.996.996 0 1 1-1.41 1.41L7 12.41l-1.42 1.42a.996.996 0 1 1-1.41-1.41L5.59 11 4.17 9.58a.996.996 0 0 1 0-1.41zM10.5 1L9.79.29C9.61.11 9.35 0 9.09 0H4.91c-.26 0-.52.11-.7.29L3.5 1H1c-.55 0-1 .45-1 1s.45 1 1 1h12c.55 0 1-.45 1-1s-.45-1-1-1h-2.5z" />
+                                    </svg>
+								</div>
+							</div>
+						</div>
+					</div>
+					
+				</div>
+				<div class="col-md-6">
+					<label>{{getTranslation(labels.COMMENT)}} <span
+						*ngIf="(caseStatus !='Approved')"
+						style="color: red"> *</span>&nbsp;:
+					</label>
+					<div>
+						<textarea class="border-1 border-200" [rows]="5" [cols]="50" pInputTextarea
+							(keypress)="finalres($event)" name="comment"
+							#suggestions="ngModel" [(ngModel)]="comments"
+							autoResize="autoResize"></textarea>
+						<div>
+							<p
+								*ngIf="finalvalidation && (!caseFlag || caseStatus !='Approved')"
+								style="color: red">{{getTranslation(labels.COMMENT_WARNING)}}</p>
+							<p
+								*ngIf="!(finalvalidation && (!caseFlag || caseStatus !='Approved'))"
+								style="visibility: hidden">{{getTranslation(labels.COMMENT_WARNING)}}</p>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="text-right">
+				<p-button [disabled]="!commentForm.valid" (click)="save()"
+					label="{{getTranslation('Save')}}"></p-button>
+			</div>
+		</form>
+	</div>
+
+	</p-tabPanel> <p-tabPanel header="{{getTranslation('History')}}" leftIcon="pi pi-history">
+	<div *ngFor="let historydetails of historydata;let i = index">
+		<div *ngFor="let commdata of historydetails.communicationHistory; index as n">
+		<div class="card mt-3" *ngIf="tickethistorycat===commdata.ticketCommunicationId">
+			<div class="card-header"
+				style="display: flex; justify-content: space-between;">
+				<div style="align-items: center;">
+					<img src="assets/images/LMAR 1.png"> <span
+						style="margin-right: 5px;" class="subtitle">{{getTranslation('Ticket #')}}
+						{{commdata.ticketNo}}</span> <img *ngIf="details?.caseType == 'DOA'"
+						src="assets/images/doa.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'Barcode'"
+						src="assets/images/barcode.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'CID'" src="assets/images/cid.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'LMAR'"
+						src="assets/images/lmar.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'Mechanical'"
+						src="assets/images/mec.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+					<img *ngIf="details?.caseType == 'Multiple - Parts'"
+						src="assets/images/multiparts.png"
+						style="height: 22px; margin-right: 10px; margin-left: 10px;">
+
+					<ng-container *ngIf="region == 'ANZ' || region == 'India' || region == 'CAP' || region == 'AP'">
+						<span *ngIf="(details && details?.priority) && ((details.priority) || (details.priority != 'NA'))" style="margin-left: 10px;">
+							<span style="margin-right: 5px; margin-left: 30px;" class="subtitle">{{getTranslation('Priority')}} :</span> <span class="subcontent ">{{details.priority}}</span>
+						</span>
+					</ng-container>
+					<strong class="ml-2">{{commdata.requestDateTime}}</strong>
+				</div>
+				<div>
+					<!-- <p style="color: #1D9BF0; cursor: pointer;"
+						(click)="historydisplay(n,commdata.ticketCommunicationId)">{{expandhis===true
+						&& showhisindex===n?'Show Less':'Show More'}}</p> -->
+				</div>
+
+			</div>
+			<div class="card-body">
+				<div class=" row"
+					*ngIf="tickethistorycat===commdata.ticketCommunicationId">
+					<div class="col-md-6 scroll">
+						<div class="mb-2">
+							<img src="assets/images/calendar.png"><strong class="ml-2">{{commdata?.requestDateTime}}</strong>
+						</div>
+						<ng-container>
+						<table class="table table-striped table-sm table-bordered">
+							<ng-container>
+							<thead>
+								<tr>
+									<th>{{getTranslation('Part Name')}}</th>
+									<th>{{getTranslation('Old Part Number')}}</th>
+									<th>{{getTranslation('New Part Number' )}}</th>
+									<th>{{getTranslation(details?.warriorType ? 'Defective Part Serial' : 'PPID')}}</th>
+								</tr>
+							</thead>
+							<tbody class="tbdy"
+								*ngFor="let hispart of historydetails.historyParts">
+								<ng-container>
+								<tr *ngIf="hispart.ticketCommunicationId===tickethistorycat">
+									<td>{{hispart?.partName}}</td>
+									<td>{{hispart?.oldPartNumber}}</td>
+									<td>{{hispart?.newPartNumber}}</td>
+									<td *ngIf="details?.warriorType">
+										<span style="color: green"
+													*ngIf="hispart.validateBarcode=='true'">{{hispart.ppId}}
+													<img src="assets/images/Frame.png" style="height: 22px;">
+												</span> <span style="color: red"
+													*ngIf="hispart.validateBarcode=='false'">{{hispart.ppId}}
+													<img src="assets/images/Frame1.png" style="height: 22px;">
+												</span> <span *ngIf="hispart.validateBarcode == 'NA'">{{hispart.ppId}}</span>
+									</td>
+									<td *ngIf="!details?.warriorType">{{hispart.ppId}}</td>
+								</tr>
+								</ng-container>
+							</tbody>
+							</ng-container>
+						</table>
+						<table class="table table-striped table-sm table-bordered">
+						<ng-container>
+						<thead>
+							<tr>
+								<th>{{getTranslation('Scanned MSN')}}</th>
+								<th>{{getTranslation('MSN Image')}}</th>
+								<th>{{getTranslation('MSN Comments')}}</th>
+							</tr>
+						</thead>
+						<tbody class="tbdy">
+							<ng-container>
+							<tr>
+								<td class="word-break Wbreak">{{historydetails?.ScannedMsn || 'NA'}}</td>
+								<td class="word-break Wbreak">
+									<app-display-images [imageURL]="getImageUrlList(historydetails?.downloadUrl)" [inboxDetails]="isDetailPage"></app-display-images>
+								</td>
+								<td class="word-break Wbreak">{{historydetails?.MsnValSubmitComments || 'NA'}}</td>
+							</tr>
+							</ng-container>
+						</tbody>
+						</ng-container>
+					</table>
+					<table class="table table-striped table-sm table-bordered">
+						<ng-container>
+						<thead>
+							<tr>
+								<th>{{getTranslation('MAC ID')}}</th>
+								<th>{{getTranslation('MAC ID Image')}}</th>
+								<th>{{getTranslation('MAC ID Validation')}}</th>
+							</tr>
+						</thead>
+						<tbody class="tbdy" *ngFor="let hispart of historydetails.historyParts">
+							<ng-container>
+							<tr *ngIf="hispart.ticketCommunicationId===tickethistorycat">
+								<td class="word-break Wbreak">{{hispart?.macId || 'NA'}}</td>
+								<td class="word-break Wbreak">
+									<app-display-images [imageURL]="getImageUrlList(hispart?.macIdImage)" [inboxDetails]="isDetailPage"></app-display-images>
+								</td>
+								<td class="word-break Wbreak"
+								[ngStyle]="{
+													'color': hispart?.macIdResult === 'true' ? 'green' :
+															hispart?.macIdResult === 'false' ? 'red' : 'black'
+												}"
+								>{{ hispart?.macIdResult === 'true' ? 'Valid' : hispart?.macIdResult === 'false' ? 'Invalid' : 'NA' }}</td>
+							</tr>
+							</ng-container>
+						</tbody>
+						</ng-container>
+					</table>
+						<table class="table table-striped table-sm table-bordered">
+							<thead>
+								<th>{{getTranslation('Main Category')}}</th>
+								<th>{{getTranslation('Sub Category')}}</th>
+								<th>{{getTranslation('Diagnostic Steps')}}</th>
+							</thead>
+							<tbody *ngFor="let hischeck of categorydata">
+								<tr *ngIf="hischeck.ticketCoomunicationId===tickethistorycat">
+									<td>{{hischeck.category}}</td>
+									<td>{{hischeck.subCategory}}</td>
+									<td>{{hischeck.diagnositicStepsRemarks}}</td>
+								</tr>
+							</tbody>
+						</table>
+						<table class="table table-striped table-sm table-bordered">
+							<thead>
+								<tr>
+									<th>{{ isRegion ? getTranslation('Invalid Barcode Reason') : getTranslation('Problem Description')}}</th>
+									<th>{{getTranslation('Service Delivery Type')}}</th>
+									<th>{{ getTranslation('LSC Code')}}</th>
+									<th>{{getTranslation(details?.warriorType ?  'Good Part Serial' : 'Defective Part Serial')}}</th>
+								</tr>
+							</thead>
+							<tbody class="tbdy">
+								<ng-container
+									*ngFor="let histicket of historydetails.communicationHistory">
+								<tr *ngIf="histicket.ticketCommunicationId===tickethistorycat">
+									<td class="word-break Wbreak">{{histicket?.engineerComments}}</td>
+									<td class="word-break Wbreak">{{histicket?.serviceDeliveryType}}</td>
+									<td class="word-break Wbreak">{{histicket?.lscCode}}</td>
+									<td *ngIf="details?.warriorType" class="word-break Wbreak">
+										<div *ngFor="let hisbar of historydetails.historyParts">
+											<div *ngIf="hisbar.ticketCommunicationId===tickethistorycat">
+												<span>{{hisbar.newBarcode}}</span>
+											</div>
+										</div>
+									</td>
+									<td *ngIf="!details?.warriorType" class="word-break Wbreak">
+										<div *ngFor="let hisbar of historydetails.historyParts">
+											<div *ngIf="hisbar.ticketCommunicationId===tickethistorycat">
+												<span style="color: green"
+													*ngIf="hisbar.validateBarcode=='true'">{{hisbar.newBarcode}}
+													<img src="assets/images/Frame.png" style="height: 22px;">
+												</span> <span style="color: red"
+													*ngIf="hisbar.validateBarcode=='false'">{{hisbar.newBarcode}}
+													<img src="assets/images/Frame1.png" style="height: 22px;">
+												</span> <span *ngIf="hisbar.validateBarcode == 'NA'">{{hisbar.newBarcode}}</span>
+											</div>
+										</div>
+									</td>
+
+								</tr>
+								</ng-container>
+							</tbody>
+						</table>
+						<table class="table table-striped table-sm table-bordered">
+							<thead>
+								<tr>
+									<th>{{getTranslation('Approver Comments')}}</th>
+									<th>{{getTranslation('Date')}}</th>
+								</tr>
+							</thead>
+							<tbody class="tbdy">
+								<ng-container
+									*ngFor="let histicket of historydetails.communicationHistory">
+								<tr
+									*ngIf="histicket.ticketCommunicationId===tickethistorycat && (histicket?.caseStatus == 'Need Clarification' || histicket?.caseStatus == 'Need Clarification Provided')">
+									<td class="word-break Wbreak">{{histicket?.approverComments}}</td>
+									<td class="word-break Wbreak">{{histicket?.approverActionDateTime}}</td>
+								</tr>
+								</ng-container>
+							</tbody>
+						</table>
+						<div style="padding:1rem;background-color: #F5F8FA;">
+						<div class="mb-3">
+							<img src="assets/images/attachments.png"> <strong
+								class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+							<div class="mt-2">
+								<app-display-images [imageURL]="commdata.attachments"
+									[caseData]="commdata" [region]="isRegion"></app-display-images>
+							</div>
+						</div>
+						<div class="mb-3">
+							<img src="assets/images/attachments.png"> <strong
+								class="ml-2">{{getTranslation('Video Attachments')}}</strong>
+							<div class="mt-2">
+								<app-display-videos [detailvideo]="hisvideo"></app-display-videos>
+							</div>
+						</div>
+					</div>
+						</ng-container>
+					</div>
+					<div class="col-md-6 scroll">
+						<div class="border-left-1 border-200">
+							<div class="">
+								<div class="" style="margin-bottom: 10px;">
+									<strong class="ml-2">{{getTranslation('Logs')}}&nbsp;({{(histLogsCount)}})</strong>
+								</div>
+								<div style="margin-left: 20px;" *ngIf="histLogsCount == 0">
+									<strong>{{getTranslation('No Logs to Display')}}</strong>
+								</div>
+								<div *ngFor="let record of historydata[0].communicationHistory">
+									<div *ngIf="record.ticketCommunicationId != tickethistorycat">	
+										<div class="row" *ngIf="record.approverActionDateTime">
+											<div class="col-md-2">
+												<img class="icon"  style="margin-left: 20px;" src="assets/images/logs-approver.png">
+											</div>
+											<div class="col-md-10 border">
+												<div class="" style="margin-left: 0px;margin-top: 5px; flex-wrap: inherit; word-break: break-all;">
+													<small style="border-radius: 5px;  background-color: rgba(238, 111, 68, 0.15);color: #EE6F44;margin: 5px;font-size: 15px;padding: 3px 8px;">{{record.caseStatus}}</small>
+													
+													<div class="row" style="margin: 10px;" *ngIf="record.approverActionDateTime">
+														<img src="assets/images/calendar.png" height="20px !important"><strong style="margin-left: 10px;">{{record.approverActionDateTime}}</strong>
+													</div>
+													<div class="row"  style="margin-bottom: 10px; margin-top: 5px;" *ngIf="record.ownedBy">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{getTranslation('Updated By')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p class="word-break Wbreak">{{record.ownedBy}}</p>
+														</div>
+													</div>	
+													<div class="row"  style="margin-bottom: 10px;" *ngIf="record.approverComments">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{ getTranslation('Approver Comment')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p class="word-break Wbreak">{{record.approverComments}}</p>
+														</div>
+													</div>																							
+												</div>				
+											</div>
+										</div>
+										<div class="row">
+											<div class="col-md-2">
+												<img class="icon"  style="margin-left: 20px;" src="assets/images/logs-user.png">
+											</div>
+											<div class="col-md-10 border" style="margin: 5px 0px;">
+												<div class="" style="margin-left: 0px;margin-top: 5px; flex-wrap: inherit; word-break: break-all;">
+													<small style="border-radius: 5px;  background-color: rgba(238, 111, 68, 0.15);color: #af4521;margin: 5px;font-size: 15px;padding: 3px 8px;">{{getTranslation('Provided by FSE')}}</small>												
+													
+													<div class="row" style="margin: 10px;" *ngIf="record.requestDateTime">
+														<img src="assets/images/calendar.png" height="20px !important"><strong style="margin-left: 10px;">{{record.requestDateTime}}</strong>
+													</div>
+													<div class="row"  style="margin-bottom: 10px;"  *ngIf="record.engineerComments">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{getTranslation('Problem Description')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p>{{record.engineerComments}}</p>
+														</div>
+													</div>	
+													<div class="row"  style="margin-bottom: 10px;" *ngIf="record.serviceDeliveryType">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{getTranslation('Service Type')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p>{{record.serviceDeliveryType}}</p>
+														</div>
+													</div>
+													<div class="row"  style="margin-bottom: 10px;" *ngIf="record.lscCode">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{getTranslation('LSC Code')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p>{{record.lscCode}}</p>
+														</div>
+													</div>	
+													<div class="row"  style="margin-bottom: 10px;" *ngIf="record.newBarcode">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{getTranslation('Defected Part Serial')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p>{{record.newBarcode}}</p>
+														</div>
+													</div>	
+	
+													<div style="border-radius: 4px;">
+														<table class="table table-striped table-sm table-bordered" *ngIf="record.partData.length > 0">
+															<thead>
+																<tr>
+																	<th>{{getTranslation('Part Name')}}</th>
+																	<th>{{getTranslation('Old Part Number')}}</th>
+																	<th>{{getTranslation('New Part Number')}}</th>
+																	<th>PPID</th>
+																</tr>
+															</thead>
+															<tbody *ngFor="let part of record.partData;">
+																<tr>
+																	<td class="word-break Wbreak">{{part.partName}}</td>
+																	<td class="word-break Wbreak">{{part.oldPartNumber}}</td>
+																	<td class="word-break Wbreak">{{part.newPartNumber}}</td>
+																	<td class="word-break Wbreak">{{part.ppId}}</td>
+																</tr>
+															</tbody>
+														</table>
+														<table class="table table-striped table-sm table-bordered" *ngIf="record.categoryData.length > 0">
+															<thead>
+																<th>{{getTranslation('Main Category')}}</th>
+																<th>{{getTranslation('Sub Category')}}</th>
+																<th>{{getTranslation('Diagnostic Steps' )}}</th>
+															</thead>
+															<tbody *ngFor="let diagDetails of record.categoryData;" >
+																<tr>
+																	<td class="word-break Wbreak">{{diagDetails.category}}</td>
+																	<td class="word-break Wbreak">{{diagDetails.subCategory}}</td>
+																	<td class="word-break Wbreak">{{diagDetails.diagnositicStepsRemarks}}</td>
+																</tr>
+															</tbody>
+														</table>
+													</div>
+													<div class="mb-3" *ngIf="record.attachments.length > 0" style="margin-left: 10px;margin-top: 10px;">
+														<!-- <div style="margin-bottom: 10px;"><strong class="ml-2">Approver Attachments</strong></div>														 -->
+						
+														<img src="assets/images/attachments.png"> <strong
+															class="ml-2">{{getTranslation('Image Attachments')}}</strong>
+														<div class="mt-2">
+															<app-display-images [imageURL]="record.attachments" [caseData]="record"
+																[region]="isRegion"></app-display-images>
+														</div>
+													</div>
+													<div class="mb-3" *ngIf="record.videoFile" style="margin-left: 10px;margin-top: 10px;">
+														<img src="assets/images/attachments.png"> <strong
+															class="ml-2">{{getTranslation('Video Attachments')}}</strong>
+														<div class="mt-2">
+															<app-display-videos [detailvideo]="record.videoFile"></app-display-videos>
+														</div>
+													</div>
+												</div>				
+											</div>
+										</div>
+									</div>
+									<div *ngIf="record.ticketCommunicationId == tickethistorycat && (record.approverActionDateTime !== '' && record.approverActionDateTime !== null)">
+										<div class="row">
+											<div class="col-md-2">
+												<img class="icon" style="margin-left: 20px;" src="assets/images/logs-approver.png">
+											</div>
+											<div class="col-md-10 border">
+												<div class="" style="margin-left: 0px;margin-top: 5px; flex-wrap: inherit; word-break: break-all;">
+													<small
+														style="border-radius: 5px;  background-color: rgba(238, 111, 68, 0.15);color: #EE6F44;margin: 5px;font-size: 15px;padding: 3px 8px;">{{record.caseStatus}}</small>
+									
+													<div class="row" style="margin: 10px;" *ngIf="record.approverActionDateTime">
+														<img src="assets/images/calendar.png" height="20px !important"><strong
+															style="margin-left: 10px;">{{record.approverActionDateTime}}</strong>
+													</div>
+													<div class="row" style="margin-bottom: 10px;margin-top: 5px;" *ngIf="record.ownedBy">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{getTranslation('Updated By')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p>{{record.ownedBy}}</p>
+														</div>
+													</div>
+													<div class="row" style="margin-bottom: 10px;" *ngIf="record.approverComments">
+														<div class="col-md-5">
+															<strong style="margin-left: 10px;">{{getTranslation('Approver Comment')}} :</strong>
+														</div>
+														<div class="col-md-7 word-break Wbreak">
+															<p>{{record.approverComments}}</p>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>					
+							</div>							
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	</div>
+	</p-tabPanel> </p-tabView>
+</div>

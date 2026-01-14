@@ -1,0 +1,9 @@
+:host ::ng-deep .p-datatable .p-datatable-wrapper {
+    max-height: calc(100vh - 316px);
+    }
+    
+    ::ng-deep .p-datatable .p-datatable-thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    }

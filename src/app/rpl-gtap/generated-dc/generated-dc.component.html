@@ -1,0 +1,101 @@
+<div class="work-order-table gtap-table">
+	<p-table #dt1 [columns]="cols" [lazy]="true" [value]="tabledata" [paginator]="true" [rows]="this.pageSize"
+		[showCurrentPageReport]="true" [reorderableColumns]="true" class="mb-0 text-sm" [(first)]="this.first"
+		currentPageReportTemplate="{{getTranslation('Showing {first} to {last} of {totalRecords} entries')}}"
+		dataKey="soNumber" (onRowSelect)="onSelect($event)"
+		(onRowUnselect)="onSelect($event)" (onHeaderCheckboxToggle)="onSelect($event)"
+		[rowsPerPageOptions]="[20,50,100]" [totalRecords]="totalRecords" responsiveLayout="scroll" [loading]="isLoading"
+		[showPageLinks]="false" [showFirstLastIcon]="false" [customSort]="false" sortField="createdDateAndTime"
+		[sortOrder]="-1" [globalFilterFields]="['caseId', 'soNumber', 'machinceSerialNumber', 'city']"
+		(onLazyLoad)="paginate($event)" [ngStyle]="{ 'width': 'full-width'}"> <ng-template pTemplate="caption">
+			<div class="text-right custom-button">
+				<button class="pt-1 mr-2 p-button-sm p-button-outlined mt-1" pButton style="align-items: baseline;" [ngClass]="{'filter-applied': isFilterApplied()}"
+					pRipple (click)="showModalDialog(content)" icon="{{isFilterApplied() ? 'ri-filter-line' : 'ri-filter-off-line'}} text-base" label="">&nbsp; {{
+					getTranslation('Filter')}}</button>
+				<button class="mr-2 p-button-sm p-button p-button-outlined p-button-secondary mt-1 ml-2" pButton icon="ri-refresh-line" pTooltip="{{getTranslation('Reset')}}" style="align-items: baseline;"
+								pRipple (click)="reset()" ></button>
+				<!-- <button style="padding-bottom: 0.36rem !important;"
+					class="pt-1 p-button-sm p-button-outlined p-button-secondary mt-1" pButton
+					style="align-items: baseline;" pRipple (click)="getTableData(true)"
+					icon="ri-download-2-line text-base" label="" pTooltip="{{getTranslation('Excel')}}"></button> -->
+			</div>
+			<ng-template #content let-modal>
+				<div class="modal-header d-flex justify-content-start align-items-center px-4">
+					<div class="mr-auto">
+						<h5 class="modal-title">{{ getTranslation('Filters')}}</h5>
+					</div>
+					<div>
+						<!-- <span class="text-info cursor-pointer mr-2" (click)="reset()">{{
+							getTranslation('Reset')}}</span> -->
+						<img src="assets/images/close-icon.png" class="cursor-pointer"
+							(click)="modal.dismiss(getTranslation('Cross click'))" />
+					</div>
+				</div>
+				<div class="text-sm px-5 modal-body">
+					<div class="form-group">
+						<label class="text-xs font-weight-bold">{{ getTranslation(commonMessages.LABEL.DATE)}}</label>
+						<input type="text" name="calendar" #calendar="ngModel" ngxDaterangepickerMd
+							[(ngModel)]="calenderDate" [showCustomRangeLabel]="true" [alwaysShowCalendars]="false"
+							(ngModelChange)="onChange($event)" [ranges]="ranges" autocomplete="off"
+							[linkedCalendars]="false" [showClearButton]="true" [maxDate]="getMaxDate()"
+							[minDate]="getMinDate()" placeholder="{{getdefaultDate}}" class="form-control text-sm"
+							[locale]="{applyLabel: getTranslation('Apply'), format: 'YYYY/MM/DD'}">
+					</div>
+					<!-- <div class="form-group">
+						<div>{{getTranslation(commonMessages.LABEL.COMBINED_FILTER)}}</div>
+						<input type="text" (keyup)="applyCombineFilter($event)" (paste)="onPasteCombineFilter($event)"
+							placeholder="{{getTranslation(commonMessages.LABEL.SEARCH )}} {{getTranslation(commonMessages.LABEL.COMBINED_FILTER )}}"
+							class="form-control text-sm filter-control w-100" [(ngModel)]="combinedFilter">
+					</div> -->
+					<div class="mt-4 text-right">
+						<button type="button" class="p-element p-button-sm px-6 p-button p-component"
+							(click)="getTableData()">{{getTranslation('Submit')}}</button>
+					</div>
+				</div>
+			</ng-template>
+		</ng-template>
+		<ng-template pTemplate="header" let-columns>
+			<tr>
+				<th class="text-sm align-items-center justify-content-left action-column"
+					style="flex: 0 0 0; text-align: left;">
+					{{getTranslation(commonMessages.LABEL.ACTION)}}</th>
+				<th class="text-sm" pSortableColumn="{{col.field}}" *ngFor="let col of columns" pReorderableColumn
+					style="min-width: {{col.width}}; ">
+					<div class="flex align-items-top justify-content-left text-left nowrap">
+						{{getTranslation(col.header) }}
+						<p-sortIcon style="transform: scale(0.8)" field="{{col.field}}"></p-sortIcon>
+					</div>
+				</th>
+			</tr>
+		</ng-template>
+		<ng-template pTemplate="body" let-tabledata let-columns="columns">
+			<tr>
+				<td class="text-sm align-items-center justify-content-left flex-initial"
+					style="text-align: left; width: 40px;">
+					<label class="badge surface-200 mb-0"><i class="cursor-pointer pi pi-eye"
+						(click)="viewDC(tabledata)"></i></label>
+					<!-- <label class="badge surface-200 mb-0"><i class="cursor-pointer pi pi-print"
+						(click)="PrintDC(tabledata)"></i></label> -->
+					<label class="badge surface-200 mb-0 ml-3" [ngClass]="{'disable-edit': tabledata.status == 'Completed'}" ><i class="cursor-pointer pi pi-pencil text-primary"
+							(click)="openGeneraDCPopup(tabledata)"></i></label>
+				</td>
+				<td *ngFor="let col of columns" [pTooltip]="(col.tooltip ? tabledata[col.tooltip]: null)"
+					tooltipPosition="top" class="text-sm" style="min-width: {{col.width}};">
+					<span #noView>{{tabledata[col.field] ? tabledata[col.field] : 'NA'}}</span>
+				</td>
+			</tr>
+		</ng-template>
+		<ng-template pTemplate="emptymessage" let-visit_communication let-columns>
+			<tr>
+				<td [attr.colspan]="columns.length + 1">
+					<div class="no-record">
+						<img src="assets/images/RecordNotFound.png" width="120" class="img-bg" />
+						<h6 class="text-sm mt-2">{{getTranslation(commonMessages.MESSAGE.NO_RECORD_FOUND)}}</h6>
+					</div>
+				</td>
+			</tr>
+		</ng-template>
+	</p-table>
+</div>
+<app-generate-dc [isVisible]="showDcDialog" [action]="'Update'" [woAndLineIds]="selectedWO" [awbNo]="awbNo" *ngIf="showDcDialog"
+	(onConfirmEvent)="onDCPopupClose($event)"></app-generate-dc>

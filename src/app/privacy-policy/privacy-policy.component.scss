@@ -1,0 +1,183 @@
+.ww-privacy-disclaimer {
+    margin: 0 8em !important;
+    padding-top: 16px;
+}
+
+.whitetxt {
+    color: #fff;
+}
+
+.hero-brand-logo {
+    display: none;
+}
+
+.brandCampaign .hero-slideshow {
+    background-color: #0e1717;
+}
+
+.brandCampaign .scroll-fade.video,
+.brandCampaign .scroll-fade.image {
+    background: transparent !important;
+    position: absolute !important;
+    padding: 0 !important;
+    z-index: 1 !important;
+    top: 80px !important;
+    right: 50px !important;
+    left: inherit !important;
+    display: block !important;
+}
+
+.hero-description {
+    font-size: 1.7em !important;
+    line-height: 1.2em !important;
+    text-align: right !important;
+    font-weight: 300;
+}
+
+.hero-brand-logo {
+    display: none;
+}
+
+.hero-description {
+    font-size: 5em !important;
+    text-transform: uppercase !important;
+    line-height: 1.2em !important;
+    text-align: right !important;
+    font-weight: 300;
+}
+
+.hero-slideshow>div {
+    -webkit-transition: 1s;
+    -moz-transition: 1s;
+    -o-transition: 1s;
+    -ms-transition: 1s;
+    transition: 1s;
+}
+
+.hero-slideshow>div img {
+    width: 100%;
+    height: 100%;
+}
+
+.content {
+    padding: 10px 100px;
+    margin-bottom: 50px;
+
+    p {
+        font-size: 19px;
+    }
+
+    table,
+    th,
+    td {
+        font-size: 19px;
+        border: 1px solid black;
+        border-collapse: collapse;
+    }
+
+    table th {
+        text-align: center;
+    }
+
+    table ul {
+        padding: 0px 20px;
+    }
+
+    .ww-privacy-main-header1 {
+        font-size: 4em;
+        margin-top: 10px;
+        margin-bottom: 20px;
+        text-align: center;
+        color: rgb(85, 85, 85);
+    }
+}
+
+
+@media only screen and (min-device-width: 768px) and (max-device-width: 1024px) {
+    .content {
+        padding: 10px 40px;
+
+        p {
+            font-size: 17px;
+        }
+
+        table,
+        th,
+        td {
+            font-size: 17px;
+        }
+
+        .ww-privacy-main-header1 {
+            font-size: 2em;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: rgb(85, 85, 85);
+        }
+    }
+
+    .hero-description {
+        font-size: 2em !important;
+    }
+
+    .brandCampaign .scroll-fade.video,
+    .brandCampaign .scroll-fade.image {
+        top: 60px !important;
+    }
+
+}
+
+@media only screen and (min-device-width: 100px) and (max-device-width: 765px) {
+    .content {
+        padding: 10px 10px;
+
+        p {
+            font-size: 15px;
+        }
+
+        table,
+        th,
+        td {
+            font-size: 10px;
+        }
+
+        .ww-privacy-main-header1 {
+            font-size: 1.5em;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: rgb(85, 85, 85);
+        }
+    }
+    .hero-description {
+        font-size: 1em !important;
+    }
+
+    .brandCampaign .scroll-fade.video,
+    .brandCampaign .scroll-fade.image {
+        top: 45px !important;
+        right: 10px !important;
+    }
+}
+
+.lenovo-logo {
+    height: 40px;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    background: white;
+    z-index: 999999;
+    border-bottom: 1px solid #ddd;
+}
+
+.footer {
+    position: fixed;
+    bottom: 0px;
+    background: #333F48;
+    width: 100%;
+    z-index: 0;
+    height: 40px;
+    padding: 10px;
+    font-size: 0.875rem;
+    color: #ffffff;
+}

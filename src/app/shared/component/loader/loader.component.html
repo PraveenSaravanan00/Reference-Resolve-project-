@@ -1,0 +1,16 @@
+<div class="spinner-outer" [style.position]="positionValue">
+	<div class="spinner-bar">
+	  <div class="spinner-roller"  [ngClass]="{ 'small': isSmall }">
+	  	<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+		<div></div>
+	  </div>
+	  <div class="mt-3" [hidden]="!displayText">{{getTranslation('Processing data. Please wait..' )}}</div>
+	</div>
+	<div class="spinner-overlay" [style.position]="positionValue" [hidden]="!displayOverlay"></div>
+</div>
